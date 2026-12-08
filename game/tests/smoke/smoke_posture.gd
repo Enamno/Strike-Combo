@@ -73,6 +73,24 @@ func _run(arena: Node) -> void:
 	_check(player.is_vulnerable, "el golpe deja la postura en 0")
 	_check(_state(player) == &"Flinch", "el golpe que rompe la postura provoca retroceso")
 
+	# --- Golpe por la espalda: retroceso aunque tenga postura; de frente, no ---
+	await _wait(40)
+	player.stats.poise.refill()
+	player._set_vulnerable(false)
+	var attacker := Node3D.new()
+	arena.add_child(attacker)
+	var facing := player.get_facing_direction()
+	attacker.global_position = player.global_position + facing * 1.5   # de frente
+	player.hurtbox.receive_hit(hit, attacker)
+	await _wait(2)
+	_check(_state(player) == &"Move", "golpe de frente con postura: sin retroceso")
+	player.stats.poise.refill()
+	attacker.global_position = player.global_position - facing * 1.5   # por la espalda
+	player.hurtbox.receive_hit(hit, attacker)
+	await _wait(2)
+	_check(not player.is_vulnerable, "por la espalda la postura sigue sin romperse")
+	_check(_state(player) == &"Flinch", "golpe por la espalda: siempre retroceso")
+
 	if _errors.is_empty():
 		print("SMOKE OK: postura funcionando")
 	else:

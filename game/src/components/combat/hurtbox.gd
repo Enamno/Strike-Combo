@@ -57,6 +57,13 @@ func receive_hit(info: DamageInfo, source: Node3D) -> bool:
 func is_in_front(source: Node3D) -> bool:
 	if source == null or block == null:
 		return false
+	return is_within_front_arc(source, block.angle_degrees)
+
+
+## ¿El atacante está dentro del arco frontal de arc_degrees (centrado donde mira)?
+func is_within_front_arc(source: Node3D, arc_degrees: float) -> bool:
+	if source == null:
+		return true
 	var facing := facing_node if facing_node else owner as Node3D
 	var forward := -facing.global_basis.z
 	var to_source := source.global_position - facing.global_position
@@ -65,4 +72,4 @@ func is_in_front(source: Node3D) -> bool:
 	if to_source.is_zero_approx():
 		return true
 	var angle := rad_to_deg(forward.angle_to(to_source))
-	return angle <= block.angle_degrees * 0.5
+	return angle <= arc_degrees * 0.5

@@ -50,6 +50,9 @@ signal vulnerable_changed(is_vulnerable: bool)
 @export var posture_loss_attacking := 2.0   ## Atacando: se desgasta el doble
 @export var posture_loss_blocking := 1.0    ## Bloqueando: normal
 @export var posture_loss_idle := 1.5        ## Sin hacer ninguna acción (incluye caminar)
+## Arco frontal (grados). Un golpe desde fuera de él (la espalda: los otros 220°) siempre
+## provoca retroceso, sin importar la postura que le quede.
+@export_range(0.0, 360.0) var front_arc_degrees := 140.0
 
 @export_group("Muerte")
 @export var respawn_delay := 3.0
@@ -243,7 +246,8 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 	else:
 		DamageNumber.spawn(get_parent(), position_above, damage, received_damage_color, info.is_critical)
 
-	if is_vulnerable and not is_dead():
+	var from_behind := not hurtbox.is_within_front_arc(source, front_arc_degrees)
+	if (is_vulnerable or from_behind) and not is_dead():
 		state_machine.transition_to(&"Flinch", {"duration": flinch_duration, "from": source})
 
 
