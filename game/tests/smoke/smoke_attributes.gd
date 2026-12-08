@@ -9,6 +9,8 @@ var _errors: Array[String] = []
 func _initialize() -> void:
 	var arena: Node = load("res://scenes/levels/test_arena.tscn").instantiate()
 	arena.get_node("Enemies").free()   # sin enemigos: prueba aislada y repetible
+	# Atributos del jugador en 0: la prueba no depende de los valores que se ajusten en el editor
+	arena.get_node("Player/StatsComponent").attributes = Attributes.new()
 	root.add_child(arena)
 	_run.call_deferred(arena.get_node("Player"))
 
@@ -16,6 +18,19 @@ func _initialize() -> void:
 func _run(player: Player) -> void:
 	await _wait(15)
 	_check(is_equal_approx(player.stats.health.maximum, player.stats.attributes.max_health()), "vida máxima desde Constitución")
+
+	# --- El golpe del arma usa la Fuerza del que la empuña (no atributos en 0) ---
+	player.stats.attributes.strength = 40   # daño físico 20
+	var hitbox: Hitbox = player.equipment.get_weapon(EquipmentSlot.Slot.MAIN_HAND).hitbox
+	var dummy: Node = player.get_parent().get_node("Dummies").get_child(0)
+	var dealt := [0.0]
+	dummy.hurtbox.hit_received.connect(func(_i, _s, damage: float, _b) -> void: dealt[0] = damage, CONNECT_ONE_SHOT)
+	hitbox.activate(AttackData.new())
+	hitbox._try_hit(dummy.hurtbox)
+	hitbox.deactivate()
+	var expected_hit := StatFormulas.mitigate(player.get_attack_cost(EquipmentSlot.Slot.MAIN_HAND), dummy.stats.get_physical_armor())
+	_check(dealt[0] >= expected_hit - 0.01, "el arma usa la Fuerza del jugador (daño %s, esperado ≥ %s)" % [dealt[0], expected_hit])
+	player.stats.attributes.strength = 0
 
 	# --- Toque de Shift: evasión hacia atrás, cuesta según la distancia ---
 	var start := player.global_position
@@ -43,7 +58,7 @@ func _run(player: Player) -> void:
 
 	# --- Velocidad de ataque 3x (Destreza 20): el golpe dura un tercio ---
 	await _wait(30)
-	player.stats.attributes.dexterity = 20
+	player.stats.attributes.dexterity = 80
 	_press("attack_light")
 	await _wait(2)
 	_check(_state(player) == &"Attack", "ataca")

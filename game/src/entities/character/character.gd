@@ -46,6 +46,10 @@ signal vulnerable_changed(is_vulnerable: bool)
 @export var flinch_knockback := 0.5   ## Metros que empuja cada retroceso
 ## Postura (fracción) a la que debe volver para dejar de estar vulnerable.
 @export_range(0.0, 1.0) var vulnerable_recover_ratio := 0.5
+## Multiplicador de la postura que se pierde al recibir daño, según lo que esté haciendo.
+@export var posture_loss_attacking := 2.0   ## Atacando: se desgasta el doble
+@export var posture_loss_blocking := 1.0    ## Bloqueando: normal
+@export var posture_loss_idle := 1.5        ## Sin hacer ninguna acción (incluye caminar)
 
 @export_group("Muerte")
 @export var respawn_delay := 3.0
@@ -59,7 +63,6 @@ var received_damage_color := DamageNumber.COLOR_RECEIVED
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _spawn_transform: Transform3D
-var _broken_frame := -1   ## Frame en que se rompió la postura: ese golpe no provoca retroceso
 
 @onready var stats: StatsComponent = $StatsComponent
 @onready var equipment: EquipmentComponent = $EquipmentComponent
@@ -122,6 +125,15 @@ func get_evade_direction() -> Vector3:
 
 
 ## Estando vulnerable (sin postura) no se puede bloquear.
+## Cuánto se multiplica la pérdida de postura de un golpe según el estado actual.
+func get_posture_loss_multiplier() -> float:
+	if is_in_state(&"Attack"):
+		return posture_loss_attacking
+	if is_in_state(&"Block"):
+		return posture_loss_blocking
+	return posture_loss_idle
+
+
 func can_block() -> bool:
 	return not is_vulnerable and is_on_floor()
 
@@ -222,7 +234,8 @@ func respawn() -> void:
 
 # --- Señales -----------------------------------------------------------------
 
-## Muestra el daño recibido (o "BLOQUEADO") y, si estaba vulnerable, provoca el retroceso.
+## Muestra el daño recibido (o "BLOQUEADO"). Si queda sin postura (incluido el golpe
+## que la rompe) provoca el retroceso.
 func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: bool) -> void:
 	var position_above := global_position + Vector3.UP * 2.0
 	if blocked and damage < 0.5:
@@ -230,7 +243,7 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 	else:
 		DamageNumber.spawn(get_parent(), position_above, damage, received_damage_color, info.is_critical)
 
-	if is_vulnerable and _broken_frame != Engine.get_physics_frames() and not is_dead():
+	if is_vulnerable and not is_dead():
 		state_machine.transition_to(&"Flinch", {"duration": flinch_duration, "from": source})
 
 
@@ -241,11 +254,11 @@ func _on_guard_broken() -> void:
 	state_machine.transition_to(&"Stagger", {"duration": guard_break_duration})
 
 
-## Postura en 0: no aturde; queda vulnerable (sin bloqueo, cada golpe = retroceso).
+## Postura en 0: queda vulnerable (sin bloqueo). El golpe que la rompe y cada golpe
+## siguiente provocan retroceso; perderla sin recibir un golpe no lo provoca.
 func _on_poise_broken() -> void:
 	if is_dead():
 		return
-	_broken_frame = Engine.get_physics_frames()
 	_set_vulnerable(true)
 	DamageNumber.spawn_text(get_parent(), global_position + Vector3.UP * 2.3, "¡VULNERABLE!", Color(1.0, 0.45, 0.8))
 	if is_in_state(&"Block"):

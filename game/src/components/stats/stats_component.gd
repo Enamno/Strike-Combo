@@ -110,12 +110,13 @@ func mitigate(info: DamageInfo) -> float:
 	return StatFormulas.mitigate(info.amount, get_physical_armor(), info.penetration)
 
 
-## Aplica daño ya mitigado. La postura baja lo mismo que la vida:
+## Aplica daño ya mitigado. La postura baja lo mismo que la vida (× posture_multiplier,
+## que depende de lo que hace el personaje: ver Character.get_posture_loss_multiplier):
 ## más armadura = más difícil de romper.
-func apply_damage(damage: float) -> float:
+func apply_damage(damage: float, posture_multiplier := 1.0) -> float:
 	mark_in_combat()
 	health.reduce(damage)
-	poise.reduce(damage)
+	poise.reduce(damage * posture_multiplier)
 	return damage
 
 

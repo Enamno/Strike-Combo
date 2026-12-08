@@ -42,7 +42,10 @@ func receive_hit(info: DamageInfo, source: Node3D) -> bool:
 		if stats:
 			stats.stamina.reduce(absorbed)   # 1 de stamina por cada punto mitigado
 
-	var final_damage := stats.apply_damage(damage) if stats else damage
+	# La postura se desgasta más o menos según lo que hace (atacando, bloqueando, quieto)
+	var posture_multiplier: float = owner.get_posture_loss_multiplier() \
+			if owner and owner.has_method(&"get_posture_loss_multiplier") else 1.0
+	var final_damage := stats.apply_damage(damage, posture_multiplier) if stats else damage
 	hit_received.emit(info, source, final_damage, blocked)
 
 	if blocked and stats and stats.stamina.is_depleted():

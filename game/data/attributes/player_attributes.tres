@@ -4,4 +4,5 @@
 
 [resource]
 script = ExtResource("1_attr")
-dexterity = 20
+strength = 80
+dexterity = 40

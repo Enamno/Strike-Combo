@@ -33,7 +33,10 @@ var move_intent := Vector3.ZERO
 var block_intent := false
 var planned_hits := 1
 
-var target: Player
+var target: Character
+## Si se asigna, pelea contra este personaje en vez de buscar al jugador
+## (duelos IA contra IA, ej. tests/sim/balance_duel.gd).
+var forced_target: Character
 
 var _attack_cooldown_left := 0.0
 var _reaction_timer := -1.0
@@ -131,7 +134,8 @@ func respawn() -> void:
 # --- Interno -----------------------------------------------------------------
 
 func _acquire_target() -> void:
-	var player := get_tree().get_first_node_in_group(&"player") as Player
+	var player: Character = forced_target if forced_target \
+		else (get_tree().get_first_node_in_group(&"player") as Player)
 	if player == target:
 		return
 	if target and target.state_machine.state_changed.is_connected(_on_target_state_changed):

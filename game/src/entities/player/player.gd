@@ -68,11 +68,13 @@ func get_camera_forward() -> Vector3:
 
 
 ## Hacia dónde debe mirar el personaje:
-## siempre hacia la cámara, salvo al retroceder (S), que mira hacia atrás.
+## siempre hacia la cámara, salvo al retroceder (S) fuera de combate, que mira hacia atrás.
+## En combate (5 s tras dar o recibir daño) nunca se da vuelta: retrocede mirando al frente.
 ## A y D desplazan de lado sin girar el cuerpo.
 func get_desired_facing() -> Vector3:
 	var forward := get_camera_forward()
-	return -forward if get_input_vector().y > 0.0 else forward
+	var walking_back := get_input_vector().y > 0.0
+	return -forward if walking_back and not stats.is_in_combat() else forward
 
 
 ## ¿Shift mantenido el tiempo suficiente para correr (no es un toque)?

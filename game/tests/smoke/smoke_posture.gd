@@ -9,6 +9,8 @@ var _errors: Array[String] = []
 func _initialize() -> void:
 	var arena: Node = load("res://scenes/levels/test_arena.tscn").instantiate()
 	arena.get_node("Enemies").free()   # sin enemigos: prueba aislada y repetible
+	# Atributos del jugador en 0: la prueba no depende de los valores que se ajusten en el editor
+	arena.get_node("Player/StatsComponent").attributes = Attributes.new()
 	root.add_child(arena)
 	_run.call_deferred(arena)
 
@@ -20,10 +22,19 @@ func _run(arena: Node) -> void:
 	await _wait(15)
 
 	# --- Con postura: el golpe hace daño pero no interrumpe ---
+	var health_before := player.stats.health.current
+	var poise_before := player.stats.poise.current
 	player.hurtbox.receive_hit(hit, source)
+	var health_lost := health_before - player.stats.health.current
+	var poise_lost := poise_before - player.stats.poise.current
+	_check(is_equal_approx(poise_lost, health_lost * 1.5), "sin acción la postura baja un 50 %% más (%s vs %s)" % [poise_lost, health_lost])
 	await _wait(2)
 	_check(_state(player) == &"Move", "con postura no hay retroceso")
 	_check(not player.is_vulnerable, "aún no es vulnerable")
+
+	# --- Atacando: el doble; bloqueando: normal ---
+	_check(player.posture_loss_attacking == 2.0 and player.posture_loss_blocking == 1.0, "multiplicadores atacando ×2 / bloqueando ×1")
+	player.stats.poise.refill()
 
 	# --- Postura en 0: vulnerable, pero sin aturdimiento ---
 	player.stats.poise.reduce(1000.0)
@@ -51,6 +62,16 @@ func _run(arena: Node) -> void:
 	# --- Recupera el 50 % de postura: deja de ser vulnerable ---
 	player.stats.poise.restore(player.stats.poise.maximum * 0.5)
 	_check(not player.is_vulnerable, "al 50 % de postura deja de ser vulnerable")
+
+	# --- El golpe que rompe la postura también provoca retroceso ---
+	player.stats.poise.refill()
+	player.stats.poise.reduce(player.stats.poise.maximum - 1.0)
+	await _wait(2)
+	_check(not player.is_vulnerable, "con 1 de postura aún no es vulnerable")
+	player.hurtbox.receive_hit(hit, source)
+	await _wait(2)
+	_check(player.is_vulnerable, "el golpe deja la postura en 0")
+	_check(_state(player) == &"Flinch", "el golpe que rompe la postura provoca retroceso")
 
 	if _errors.is_empty():
 		print("SMOKE OK: postura funcionando")

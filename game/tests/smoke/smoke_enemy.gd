@@ -9,6 +9,8 @@ var _errors: Array[String] = []
 func _initialize() -> void:
 	var arena: Node = load("res://scenes/levels/test_arena.tscn").instantiate()
 	arena.get_node("Dummies").free()   # solo jugador y enemigo
+	# Atributos del jugador en 0: la prueba no depende de los valores que se ajusten en el editor
+	arena.get_node("Player/StatsComponent").attributes = Attributes.new()
 	root.add_child(arena)
 	_run.call_deferred(arena)
 
