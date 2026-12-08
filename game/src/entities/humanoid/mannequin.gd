@@ -1,0 +1,198 @@
+## Cuerpo humanoide articulado (provisorio, hecho con formas simples).
+##
+## Anima por código, sin archivos de animación:
+## - Piernas: ciclo de paso según la velocidad del CharacterBody3D; pose de salto en el aire.
+## - Brazos: balanceo al caminar; golpes (por brazo) y guardia mediante tweens.
+##
+## Articulaciones: Hips → Chest → ShoulderR/L → ElbowR/L → HandR/L
+##                 Hips → HipR/L → KneeR/L → FootR/L
+## Sockets de equipo: MainHandSocket, OffHandSocket, HelmetSocket, ChestSocket,
+##                    CapeSocket, KneeSocketR/L, FootSocketR/L.
+##
+## Convención de ángulos (grados):
+##   hombro X+ = levantar el brazo hacia adelante · hombro Y+ = llevarlo hacia el centro (brazo derecho)
+##   codo X+ = doblar el antebrazo hacia adelante · cadera X+ = pierna adelante · rodilla X- = doblar
+class_name Mannequin
+extends Node3D
+
+enum ArmSide { RIGHT, LEFT }
+
+const IDLE_SHOULDER := Vector3(15.0, 0.0, 8.0)   ## Z = separación del cuerpo
+const IDLE_ELBOW := 50.0                          ## Codo doblado: el arma apunta adelante-abajo
+const GUARD_SHOULDER := Vector3(60.0, 30.0, 0.0)
+const GUARD_ELBOW := 90.0
+const THRUST_YAW := 8.0                           ## Golpe recto: apunta un poco al centro
+const HIT_CHEST_TILT := 25.0                     ## Torso hacia atrás al recibir un golpe
+const HIT_SHOULDER := Vector3(-25.0, 0.0, 45.0)  ## Brazos abiertos hacia atrás
+
+## Cuerpo físico del que se lee la velocidad para animar las piernas.
+@export var body: CharacterBody3D
+## Color de la ropa (torso y brazos). Distingue al jugador de los enemigos.
+@export var body_color := Color(0.2, 0.45, 0.85)
+@export var stride_frequency := 2.4    ## Radianes del ciclo de paso por metro recorrido
+@export var leg_swing_degrees := 28.0
+@export var arm_swing_degrees := 18.0
+
+@onready var _chest: Node3D = $Hips/Chest
+@onready var _shoulders := {ArmSide.RIGHT: $Hips/Chest/ShoulderR, ArmSide.LEFT: $Hips/Chest/ShoulderL}
+@onready var _elbows := {ArmSide.RIGHT: $Hips/Chest/ShoulderR/ElbowR, ArmSide.LEFT: $Hips/Chest/ShoulderL/ElbowL}
+@onready var _hips := {ArmSide.RIGHT: $Hips/HipR, ArmSide.LEFT: $Hips/HipL}
+@onready var _knees := {ArmSide.RIGHT: $Hips/HipR/KneeR, ArmSide.LEFT: $Hips/HipL/KneeL}
+
+var _busy := {ArmSide.RIGHT: false, ArmSide.LEFT: false}   ## Brazo ocupado (golpe o guardia)
+var _tweens := {}
+var _phase := 0.0
+
+
+func _ready() -> void:
+	_apply_body_color()
+	for side in ArmSide.values():
+		_set_arm(side, _idle_shoulder(side), IDLE_ELBOW)
+
+
+## Material propio por instancia (el de la escena se comparte entre todos los maniquíes).
+func _apply_body_color() -> void:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = body_color
+	for path in ["Hips/Chest/Torso", "Hips/Chest/ShoulderR/UpperArm", "Hips/Chest/ShoulderL/UpperArm"]:
+		(get_node(path) as MeshInstance3D).material_override = material
+
+
+func _process(delta: float) -> void:
+	var speed := 0.0
+	var airborne := false
+	if body:
+		speed = Vector2(body.velocity.x, body.velocity.z).length()
+		airborne = not body.is_on_floor()
+	_phase += delta * speed * stride_frequency
+	_animate_legs(delta, speed, airborne)
+	_animate_free_arms(speed)
+
+
+# --- API para los estados -----------------------------------------------------
+
+## Golpe con un brazo, sincronizado con los tiempos del AttackData.
+## speed = velocidad de ataque (2.0 = el golpe dura la mitad).
+func play_attack(side: ArmSide, attack: AttackData, speed := 1.0) -> void:
+	var startup := attack.startup_time / speed
+	var active := attack.active_time / speed
+	var recovery := attack.recovery_time / speed
+	_busy[side] = true
+	var s := _side_sign(side)
+	var tween := _new_tween(side)
+
+	if attack.motion == AttackData.Motion.THRUST:
+		_tween_arm(tween, side, Vector3(45.0, THRUST_YAW * s, 0.0), 110.0, startup)
+		_tween_arm(tween, side, Vector3(88.0, THRUST_YAW * s, 0.0), 0.0, active)
+	else:   # SWING: barrido horizontal con el brazo al frente
+		_tween_arm(tween, side, Vector3(90.0, attack.swing_from_degrees * s, 0.0), attack.elbow_bend_degrees, startup)
+		_tween_arm(tween, side, Vector3(90.0, attack.swing_to_degrees * s, 0.0), attack.elbow_bend_degrees, active)
+
+	_tween_arm(tween, side, _idle_shoulder(side), IDLE_ELBOW, recovery)
+	tween.tween_callback(_release_arm.bind(side))
+
+
+## Recibir un golpe (retroceso): el torso se echa atrás y los brazos se abren.
+func play_hit(duration: float) -> void:
+	var hit_time := minf(0.08, duration * 0.3)
+	var chest := create_tween()
+	chest.tween_property(_chest, "rotation_degrees:x", HIT_CHEST_TILT, hit_time)
+	chest.tween_property(_chest, "rotation_degrees:x", 0.0, duration - hit_time)
+	for side in ArmSide.values():
+		_busy[side] = true
+		var shoulder := HIT_SHOULDER
+		shoulder.z *= _side_sign(side)
+		var tween := _new_tween(side)
+		_tween_arm(tween, side, shoulder, 20.0, hit_time)
+		_tween_arm(tween, side, _idle_shoulder(side), IDLE_ELBOW, duration - hit_time)
+		tween.tween_callback(_release_arm.bind(side))
+
+
+## Vuelve rápido a la pose de reposo (al salir del ataque antes de tiempo).
+func end_attacks() -> void:
+	for side in ArmSide.values():
+		if _busy[side]:
+			var tween := _new_tween(side)
+			_tween_arm(tween, side, _idle_shoulder(side), IDLE_ELBOW, 0.12)
+			tween.tween_callback(_release_arm.bind(side))
+
+
+func set_guard(active: bool) -> void:
+	for side in ArmSide.values():
+		var tween := _new_tween(side)
+		if active:
+			_busy[side] = true
+			var shoulder := GUARD_SHOULDER
+			shoulder.y *= _side_sign(side)
+			_tween_arm(tween, side, shoulder, GUARD_ELBOW, 0.1)
+		else:
+			_tween_arm(tween, side, _idle_shoulder(side), IDLE_ELBOW, 0.12)
+			tween.tween_callback(_release_arm.bind(side))
+
+
+# --- Locomoción ---------------------------------------------------------------
+
+func _animate_legs(delta: float, speed: float, airborne: bool) -> void:
+	var blend := clampf(delta * 15.0, 0.0, 1.0)
+	if airborne:
+		_blend_leg(ArmSide.RIGHT, 25.0, -50.0, blend)
+		_blend_leg(ArmSide.LEFT, -10.0, -20.0, blend)
+		return
+
+	var intensity := clampf(speed / 4.0, 0.0, 1.5)
+	for side in ArmSide.values():
+		var cycle := _phase + (0.0 if side == ArmSide.RIGHT else PI)
+		var hip := sin(cycle) * leg_swing_degrees * intensity
+		var knee := -maxf(0.0, -cos(cycle)) * 40.0 * intensity   # dobla al llevar la pierna atrás
+		_blend_leg(side, hip, knee, blend)
+
+
+func _animate_free_arms(speed: float) -> void:
+	var intensity := clampf(speed / 4.0, 0.0, 1.5)
+	for side in ArmSide.values():
+		if _busy[side]:
+			continue
+		# Cada brazo se balancea opuesto a su pierna.
+		var cycle := _phase + (PI if side == ArmSide.RIGHT else 0.0)
+		var shoulder := _idle_shoulder(side)
+		shoulder.x += sin(cycle) * arm_swing_degrees * intensity
+		_set_arm(side, shoulder, IDLE_ELBOW)
+
+
+# --- Utilidades ---------------------------------------------------------------
+
+func _blend_leg(side: ArmSide, hip_x: float, knee_x: float, weight: float) -> void:
+	_hips[side].rotation_degrees.x = lerpf(_hips[side].rotation_degrees.x, hip_x, weight)
+	_knees[side].rotation_degrees.x = lerpf(_knees[side].rotation_degrees.x, knee_x, weight)
+
+
+func _set_arm(side: ArmSide, shoulder: Vector3, elbow: float) -> void:
+	_shoulders[side].rotation_degrees = shoulder
+	_elbows[side].rotation_degrees.x = elbow
+
+
+func _tween_arm(tween: Tween, side: ArmSide, shoulder: Vector3, elbow: float, duration: float) -> void:
+	tween.tween_property(_shoulders[side], "rotation_degrees", shoulder, duration)
+	tween.parallel().tween_property(_elbows[side], "rotation_degrees:x", elbow, duration)
+
+
+func _new_tween(side: ArmSide) -> Tween:
+	var previous: Tween = _tweens.get(side)
+	if previous and previous.is_valid():
+		previous.kill()
+	var tween := create_tween()
+	_tweens[side] = tween
+	return tween
+
+
+func _release_arm(side: ArmSide) -> void:
+	_busy[side] = false
+
+
+func _idle_shoulder(side: ArmSide) -> Vector3:
+	return Vector3(IDLE_SHOULDER.x, 0.0, IDLE_SHOULDER.z * _side_sign(side))
+
+
+## +1 brazo derecho, -1 izquierdo: refleja ángulos laterales.
+func _side_sign(side: ArmSide) -> float:
+	return 1.0 if side == ArmSide.RIGHT else -1.0

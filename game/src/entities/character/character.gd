@@ -1,0 +1,268 @@
+## Base de todo personaje que combate (jugador y enemigos).
+##
+## Reúne los componentes (stats, equipo, hurtbox, estados, cuerpo) y las acciones
+## básicas que combinan los estados compartidos de src/entities/character/states/.
+## Ambos bandos siguen las mismas reglas: stamina, combos, bloqueo, postura y peso.
+##
+## Las subclases definen de dónde sale la intención:
+##   Player -> teclado/mouse      Enemy -> IA
+## sobrescribiendo get_move_direction(), get_attack_direction() y wants_block().
+class_name Character
+extends CharacterBody3D
+
+signal vulnerable_changed(is_vulnerable: bool)
+
+@export_group("Movimiento")
+@export var walk_speed := 4.0
+@export var acceleration := 30.0     ## m/s² al empezar a moverse
+@export var deceleration := 40.0     ## m/s² al frenar
+@export var turn_speed := 12.0       ## Qué tan rápido gira el cuerpo
+## Multiplica la gravedad global (Configuración del proyecto → Física → 3D) solo para este personaje.
+@export var gravity_multiplier := 1.0
+
+@export_group("Esquiva")
+@export var dodge_speed := 9.0
+@export var dodge_duration := 0.35
+@export var dodge_recovery := 0.15
+@export var iframe_start := 0.05
+@export var iframe_duration := 0.25
+
+@export_group("Costos de stamina")
+@export var dodge_stamina_cost := 20.0
+@export var dodge_cancel_extra_cost := 5.0      ## Extra por cancelar la recuperación de un ataque
+@export var exhausted_speed_multiplier := 0.6   ## Velocidad al estar agotado
+
+@export_group("Evasión (sin invencibilidad)")
+@export var evade_duration := 0.2
+@export var evade_recovery := 0.05
+@export var evade_stamina_per_meter := 4.0   ## 10 de stamina por cada 2,5 m
+
+@export_group("Bloqueo, postura y aturdimiento")
+@export_range(0.0, 1.0) var block_stamina_regen_multiplier := 0.4   ## Regeneración de stamina al bloquear
+@export var guard_break_duration := 1.2   ## Aturdido al romperse la guardia
+## Retroceso al ser golpeado estando vulnerable. Debe durar al menos lo que el golpe
+## más rápido a velocidad base (jab: 0,45 s) para que el atacante alcance a pegar otra vez.
+@export var flinch_duration := 0.45
+@export var flinch_knockback := 0.5   ## Metros que empuja cada retroceso
+## Postura (fracción) a la que debe volver para dejar de estar vulnerable.
+@export_range(0.0, 1.0) var vulnerable_recover_ratio := 0.5
+
+@export_group("Muerte")
+@export var respawn_delay := 3.0
+
+## Estado al que se vuelve tras atacar, bloquear, esquivar o aturdirse.
+var idle_state := &"Move"
+## Sin postura: puede actuar pero no bloquear, y cada golpe le provoca un retroceso.
+var is_vulnerable := false
+## Color de los números del daño que recibe este personaje.
+var received_damage_color := DamageNumber.COLOR_RECEIVED
+
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _spawn_transform: Transform3D
+var _broken_frame := -1   ## Frame en que se rompió la postura: ese golpe no provoca retroceso
+
+@onready var stats: StatsComponent = $StatsComponent
+@onready var equipment: EquipmentComponent = $EquipmentComponent
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var state_machine: StateMachine = $StateMachine
+@onready var body: Mannequin = $Visual/Body   ## Cuerpo humanoide: anima golpes, guardia y pasos
+@onready var visual: Node3D = $Visual         ## Rota para mirar; el cuerpo físico no rota
+
+
+func _ready() -> void:
+	_spawn_transform = global_transform
+	hurtbox.hit_received.connect(_on_hit_received)
+	hurtbox.guard_broken.connect(_on_guard_broken)
+	stats.poise.depleted.connect(_on_poise_broken)
+	stats.poise.changed.connect(_on_poise_changed)
+	stats.health.depleted.connect(_on_died)
+
+
+# --- Intención (las subclases la definen) ------------------------------------
+
+## Hacia dónde quiere moverse (Vector3.ZERO = quieto).
+func get_move_direction() -> Vector3:
+	return Vector3.ZERO
+
+
+## Hacia dónde salen sus golpes.
+func get_attack_direction() -> Vector3:
+	return get_facing_direction()
+
+
+## ¿Quiere seguir bloqueando?
+func wants_block() -> bool:
+	return false
+
+
+# --- Consultas ---------------------------------------------------------------
+
+func can_afford(stamina_cost: float) -> bool:
+	return stats.stamina.can_spend(stamina_cost)
+
+
+## Multiplicador de velocidad: Destreza × penalización por peso del equipo.
+func get_speed_multiplier() -> float:
+	return stats.attributes.move_speed() * equipment.get_speed_multiplier()
+
+
+## Distancia de la evasión (Destreza).
+func get_evade_distance() -> float:
+	return stats.attributes.evade_distance()
+
+
+## Costo de evadir: proporcional a la distancia; sube con el peso del equipo.
+func get_evade_cost() -> float:
+	return get_evade_distance() * evade_stamina_per_meter * equipment.get_dodge_cost_multiplier()
+
+
+## Hacia dónde evade. Por defecto, hacia atrás (las subclases pueden cambiarlo).
+func get_evade_direction() -> Vector3:
+	return -get_facing_direction()
+
+
+## Estando vulnerable (sin postura) no se puede bloquear.
+func can_block() -> bool:
+	return not is_vulnerable and is_on_floor()
+
+
+## Golpes del ataque según lo que hay en cada mano (ver ComboSequence).
+## Sin ningún arma se usan los puños.
+func get_combo_steps() -> Array[Dictionary]:
+	if not equipment.has_any_weapon():
+		var off_free := equipment.is_empty(EquipmentSlot.Slot.OFF_HAND)
+		return ComboSequence.build_unarmed(equipment.unarmed_weapon, off_free)
+	var main := equipment.get_item(EquipmentSlot.Slot.MAIN_HAND) as WeaponData
+	var off := equipment.get_item(EquipmentSlot.Slot.OFF_HAND) as WeaponData
+	return ComboSequence.build(main, off)
+
+
+## ¿Hay golpes disponibles (armas o puños) y alcanza la stamina para el primero?
+func can_start_attack() -> bool:
+	var steps := get_combo_steps()
+	return not steps.is_empty() and can_afford(get_attack_cost(steps[0].hand))
+
+
+## Costo de stamina de un golpe = ataque base (daño físico + bono del arma de esa mano).
+## Se paga al lanzarlo, acierte o no.
+func get_attack_cost(hand: EquipmentSlot.Slot) -> float:
+	var weapon := equipment.get_weapon(hand)
+	var bonus := weapon.data.damage_bonus if weapon and weapon.data else 0.0
+	return stats.get_attack_power(bonus)
+
+
+## Costo de esquivar: sube con el peso del equipo.
+func get_dodge_cost() -> float:
+	return dodge_stamina_cost * equipment.get_dodge_cost_multiplier()
+
+
+## Hacia dónde mira el cuerpo (el frente es -Z).
+func get_facing_direction() -> Vector3:
+	var forward := -visual.global_basis.z
+	forward.y = 0.0
+	return forward.normalized()
+
+
+func is_in_state(state_name: StringName) -> bool:
+	return state_machine.current_state != null and state_machine.current_state.name == state_name
+
+
+func is_dead() -> bool:
+	return stats.is_dead()
+
+
+# --- Acciones ----------------------------------------------------------------
+
+func apply_gravity(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= _gravity * gravity_multiplier * delta
+
+
+## Acelera (o frena) la velocidad horizontal hacia direction * speed.
+func accelerate_towards(direction: Vector3, speed: float, delta: float) -> void:
+	var rate := acceleration if direction != Vector3.ZERO else deceleration
+	var horizontal := Vector2(velocity.x, velocity.z)
+	var target := Vector2(direction.x, direction.z) * speed
+	horizontal = horizontal.move_toward(target, rate * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.y
+
+
+## Gira el cuerpo suavemente hacia la dirección.
+func face_direction(direction: Vector3, delta: float) -> void:
+	if direction == Vector3.ZERO:
+		return
+	var target_yaw := atan2(-direction.x, -direction.z)
+	visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, turn_speed * delta)
+
+
+## Gira el cuerpo de inmediato (al iniciar un ataque).
+func snap_facing(direction: Vector3) -> void:
+	if direction != Vector3.ZERO:
+		visual.rotation.y = atan2(-direction.x, -direction.z)
+
+
+## Brazos en guardia (ambos antebrazos al frente).
+func set_block_pose(active: bool) -> void:
+	body.set_guard(active)
+
+
+## Vuelve al punto de inicio con todo restaurado (lo llama el estado Dead).
+func respawn() -> void:
+	global_transform = _spawn_transform
+	velocity = Vector3.ZERO
+	visual.rotation = Vector3.ZERO
+	stats.health.refill()
+	stats.stamina.refill()
+	stats.poise.refill()
+	hurtbox.invulnerable = false
+	_set_vulnerable(false)
+	state_machine.transition_to(idle_state)
+
+
+# --- Señales -----------------------------------------------------------------
+
+## Muestra el daño recibido (o "BLOQUEADO") y, si estaba vulnerable, provoca el retroceso.
+func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: bool) -> void:
+	var position_above := global_position + Vector3.UP * 2.0
+	if blocked and damage < 0.5:
+		DamageNumber.spawn_text(get_parent(), position_above, "BLOQUEADO", Color(0.75, 0.85, 1.0))
+	else:
+		DamageNumber.spawn(get_parent(), position_above, damage, received_damage_color, info.is_critical)
+
+	if is_vulnerable and _broken_frame != Engine.get_physics_frames() and not is_dead():
+		state_machine.transition_to(&"Flinch", {"duration": flinch_duration, "from": source})
+
+
+func _on_guard_broken() -> void:
+	if is_dead():
+		return
+	DamageNumber.spawn_text(get_parent(), global_position + Vector3.UP * 2.3, "¡GUARDIA ROTA!", Color(1.0, 0.6, 0.2))
+	state_machine.transition_to(&"Stagger", {"duration": guard_break_duration})
+
+
+## Postura en 0: no aturde; queda vulnerable (sin bloqueo, cada golpe = retroceso).
+func _on_poise_broken() -> void:
+	if is_dead():
+		return
+	_broken_frame = Engine.get_physics_frames()
+	_set_vulnerable(true)
+	DamageNumber.spawn_text(get_parent(), global_position + Vector3.UP * 2.3, "¡VULNERABLE!", Color(1.0, 0.45, 0.8))
+	if is_in_state(&"Block"):
+		state_machine.transition_to(idle_state)
+
+
+func _on_poise_changed(current: float, maximum: float) -> void:
+	if is_vulnerable and current >= maximum * vulnerable_recover_ratio:
+		_set_vulnerable(false)
+
+
+func _set_vulnerable(value: bool) -> void:
+	if is_vulnerable == value:
+		return
+	is_vulnerable = value
+	vulnerable_changed.emit(value)
+
+
+func _on_died() -> void:
+	state_machine.transition_to(&"Dead")

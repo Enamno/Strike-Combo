@@ -1,0 +1,10 @@
+# Godot guarda todo con saltos de línea LF: mantenerlos así en Windows
+* text=auto eol=lf
+*.bat text eol=crlf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.wav binary
+*.ogg binary
+*.glb binary

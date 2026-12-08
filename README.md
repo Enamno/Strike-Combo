@@ -1,0 +1,133 @@
+# Combat Prototype
+
+Juego 3D en tercera persona de combate táctico: combos limitados y gestión de **stamina**, **mana** y **postura**.
+
+- **Motor:** Godot 4 (portable, autocontenido) · **Lenguaje:** GDScript
+- **Docker:** solo para exportar y correr tests (sin interfaz gráfica)
+
+## Inicio rápido
+
+```powershell
+.\tools\setup-godot.ps1     # descarga Godot en tools/godot (una sola vez)
+.\tools\open-editor.ps1     # abre el proyecto en el editor
+```
+
+## Docker (exportar y tests)
+
+```powershell
+docker compose run --rm test             # corre game/tests/unit
+docker compose run --rm export-windows   # genera builds/windows/
+docker compose run --rm export-linux     # genera builds/linux/
+```
+
+## Estructura
+
+```
+proyect/
+├── tools/                      Scripts de utilidad
+│   ├── setup-godot.ps1         Descarga Godot portable
+│   ├── open-editor.ps1         Abre el editor con el proyecto
+│   └── godot/                  Godot + su configuración (ignorado por git)
+├── docker-compose.yml          Servicios: test, export-windows, export-linux
+├── docker/
+│   ├── Dockerfile              Godot headless + plantillas de exportación
+│   └── scripts/                export.sh, test.sh (corren dentro del contenedor)
+└── game/                       Proyecto Godot
+    ├── project.godot
+    ├── assets/                 Recursos externos (sin lógica)
+    │   ├── models/             Modelos 3D (.glb)
+    │   ├── textures/
+    │   ├── audio/
+    │   └── fonts/
+    ├── data/                   Datos de balanceo (.tres) — se editan sin tocar código
+    │   ├── stats/              StatsData: vida/stamina/mana/postura por personaje
+    │   ├── armor/              ArmorData: casco, pechera, rodilleras, botas, capa
+    │   ├── blocks/             BlockStats sin armas (las armas traen el suyo)
+    │   ├── weapons/            WeaponData: un archivo por arma
+    │   └── attacks/            AttackData: un archivo por golpe del combo
+    ├── scenes/
+    │   └── levels/             Niveles / escenarios de prueba
+    ├── src/                    Código (.gd) y escenas (.tscn) de cada sistema
+    │   ├── core/
+    │   │   └── state_machine/  Máquina de estados genérica
+    │   ├── components/         Piezas reutilizables entre personajes
+    │   │   ├── attributes/     Attributes (6 atributos → 24 estadísticas), StatFormulas (daño, reducciones)
+    │   │   ├── stats/          StatsComponent, ResourcePool, PoolConfig, StatsData
+    │   │   ├── combat/         Hitbox (hace daño), Hurtbox (recibe daño)
+    │   │   └── equipment/      EquipmentComponent: equipa piezas y aplica sus efectos
+    │   ├── debug/              Herramientas de desarrollo (EquipmentDebug: teclas 1–5)
+    │   ├── equipment/          EquipmentSlot, EquipmentData, HandItemData, ArmorData, BlockStats, EquipmentStats
+    │   │   └── armor/          Visuales provisorios de cada armadura
+    │   ├── entities/
+    │   │   ├── character/      Character: base común de jugador y enemigos
+    │   │   │   └── states/     Estados compartidos: Attack, Block, Dodge, Stagger, Dead
+    │   │   ├── player/         Player, CameraRig
+    │   │   │   └── states/     Move + versiones con input de Attack y Block
+    │   │   ├── humanoid/       Mannequin: cuerpo articulado + animación por código
+    │   │   ├── training_dummy/ Muñeco de práctica (se reinicia solo; ataque opcional para practicar el bloqueo)
+    │   │   └── enemies/        Enemy (IA táctica)
+    │   │       └── states/     Chase (perseguir/atacar), Recover (alejarse a recuperar), EnemyAttack
+    │   ├── weapons/            Weapon, WeaponData, ShieldData, AttackData, AttackTimeline, ComboSequence
+    │   │   ├── sword/          Espada (una mano)
+    │   │   ├── greatsword/     Mandoble (dos manos)
+    │   │   ├── shield/         Escudo de madera
+    │   │   └── fist/           Puño (hitbox; se usa sin armas)
+    │   └── ui/
+    │       ├── hud/            HUD del jugador (barras + aviso de agotado)
+    │       ├── components/     StatBar (barra reutilizable)
+    │       └── world/          UI en el mundo 3D: DamageNumber
+    ├── export_presets.cfg      Presets de exportación (Windows, Linux)
+    └── tests/
+        ├── test_runner.gd      Ejecuta todos los tests
+        ├── test_case.gd        Clase base con assert_eq, assert_true...
+        ├── unit/               Un archivo test_*.gd por sistema
+        └── smoke/              Escenas reales con input simulado
+```
+
+## Controles
+
+| Tecla | Acción |
+|---|---|
+| WASD | Moverse (relativo a la cámara) |
+| Mouse | Girar la cámara |
+| Shift (mantener) | Correr (1,75 × caminar) |
+| Shift (toque) | Evadir: paso rápido atrás, o de lado si te mueves con A/D. Sin invencibilidad; cuesta 4 de stamina por metro |
+| Espacio | Saltar |
+| Clic izquierdo | Atacar (con dos armas alterna manos) |
+| Clic derecho (mantener) | Bloquear: frontal, cuesta stamina; sin stamina se rompe la guardia |
+| 1 – 5 | *(prueba)* 1 Espada+Escudo · 2 Dos espadas · 3 Mandoble · 4 Sin armas · 5 Armadura |
+| Ctrl | Esquivar con invencibilidad breve (sin dirección = paso atrás) |
+| Esc | Liberar / capturar el mouse |
+
+Las acciones se definen en `game/project.godot` (sección `[input]`) y se pueden editar en *Proyecto → Configuración del proyecto → Mapa de entrada*.
+
+## Equipamiento
+
+6 categorías: **Armas** (mano derecha + mano izquierda), **Casco**, **Pechera**, **Rodilleras**, **Botas**, **Capa**.
+Todos los espacios son opcionales.
+
+**Manos:**
+- Arma de **una mano** (espada): en cualquier mano; se pueden llevar dos.
+- Arma de **dos manos** (mandoble): ocupa ambas manos.
+- **Escudo**: cuenta como arma, solo en la mano izquierda.
+- **Clic izquierdo ataca**: con un arma, su combo; con dos armas, alterna manos (D, I, D, I, final D).
+- **Sin armas: puños** (directo D, directo I, gancho D). Con solo escudo, golpea el puño derecho.
+- **Clic derecho siempre bloquea**: se usa el mejor bloqueo entre ambas manos (escudo > armas > sin armas).
+
+- **Armadura:** la del equipo se suma a la armadura física (10 base + Fuerza). Daño final = `A² / (A + D)`, con `D = max(0, armadura − penetración)`.
+- **Ataque:** daño físico (Fuerza) + bono del arma (espada +5, mandoble +12). Cada golpe cuesta esa misma cantidad de stamina al lanzarlo.
+- **Bloqueo:** cuesta 1 de stamina por cada punto de daño absorbido.
+- **Postura:** baja con el daño recibido (tras armadura y bloqueo). Con postura, los golpes no te interrumpen.
+  En 0 quedas **vulnerable**: no puedes bloquear y cada golpe te provoca un **retroceso** (0,45 s sin acciones, empuje 0,5 m).
+  Dejas de ser vulnerable al recuperar el 50 %. La armadura también da postura extra.
+- **Peso:** respecto a la capacidad de carga (60). Con carga completa: −20 % velocidad,
+  −40 % regeneración de stamina, +60 % costo de esquiva.
+- **Atributos:** cada personaje con un `Attributes` (data/attributes/) saca de ahí vida, stamina, maná, postura,
+  sus regeneraciones, velocidad de movimiento y de ataque, y distancia de evasión.
+- **Fuera de combate:** la vida y el maná solo se regeneran tras 5 s sin dar ni recibir daño.
+
+## Convenciones
+
+- Archivos y carpetas en `snake_case`; clases (`class_name`) en `PascalCase`.
+- Cada escena va junto a su script: `player.tscn` + `player.gd`.
+- Los números de balanceo van en `data/`, nunca escritos a mano en el código.

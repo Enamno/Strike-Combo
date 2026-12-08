@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShieldData" format=3 uid="uid://cwfwrxu6xy5ol"]
+
+[ext_resource type="Script" uid="uid://oi8v1tax3ipq" path="res://src/weapons/shield_data.gd" id="1_shield"]
+[ext_resource type="PackedScene" path="res://src/weapons/shield/wooden_shield.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://cr55ifjdvofou" path="res://src/equipment/block_stats.gd" id="9_block"]
+
+[sub_resource type="Resource" id="Block"]
+script = ExtResource("9_block")
+damage_reduction = 1.0
+angle_degrees = 140.0
+move_speed_multiplier = 0.6
+
+[resource]
+script = ExtResource("1_shield")
+block = SubResource("Block")
+display_name = "Escudo de madera"
+weight = 4.0
+scene = ExtResource("2_scene")

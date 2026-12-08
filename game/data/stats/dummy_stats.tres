@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StatsData" format=3 uid="uid://ba8d2ptic454"]
+
+[ext_resource type="Script" uid="uid://dbt7ii0xm4nii" path="res://src/components/stats/stats_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://djeudwp05e14s" path="res://src/components/stats/pool_config.gd" id="2_pool"]
+
+[sub_resource type="Resource" id="Pool_health"]
+script = ExtResource("2_pool")
+maximum = 200.0
+
+[sub_resource type="Resource" id="Pool_mana"]
+script = ExtResource("2_pool")
+maximum = 1.0
+start_ratio = 0.0
+
+[sub_resource type="Resource" id="Pool_poise"]
+script = ExtResource("2_pool")
+maximum = 40.0
+regen_rate = 10.0
+regen_delay = 2.0
+
+[sub_resource type="Resource" id="Pool_stamina"]
+script = ExtResource("2_pool")
+
+[resource]
+script = ExtResource("1_data")
+health = SubResource("Pool_health")
+stamina = SubResource("Pool_stamina")
+mana = SubResource("Pool_mana")
+poise = SubResource("Pool_poise")

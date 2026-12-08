@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://c58k6bjmx6s0h"]
+
+[ext_resource type="Script" uid="uid://cfxfkbcs75y4f" path="res://src/weapons/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://bdt4t1nky1kc3" path="res://src/weapons/attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://data/attacks/sword_light_1.tres" id="3_hit1"]
+[ext_resource type="Resource" path="res://data/attacks/sword_light_2.tres" id="4_hit2"]
+[ext_resource type="Resource" path="res://data/attacks/sword_light_3.tres" id="5_hit3"]
+[ext_resource type="PackedScene" path="res://src/weapons/sword/sword.tscn" id="6_scene"]
+[ext_resource type="Script" uid="uid://cr55ifjdvofou" path="res://src/equipment/block_stats.gd" id="9_block"]
+
+[sub_resource type="Resource" id="Block"]
+script = ExtResource("9_block")
+damage_reduction = 0.6
+
+[resource]
+script = ExtResource("1_weapon")
+combo = Array[ExtResource("2_attack")]([ExtResource("3_hit1"), ExtResource("4_hit2"), ExtResource("5_hit3")])
+damage_bonus = 5.0
+block = SubResource("Block")
+display_name = "Espada"
+weight = 5.0
+scene = ExtResource("6_scene")

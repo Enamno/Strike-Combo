@@ -1,0 +1,123 @@
+## Componente que da vida, stamina, mana y postura a cualquier personaje.
+## Se agrega como hijo (jugador, enemigos, muñeco de prueba) y se le asigna un StatsData.
+## Los atributos (Attributes) definen el daño, la armadura y los críticos.
+class_name StatsComponent
+extends Node
+
+@export var data: StatsData
+## Si se asigna, los máximos y regeneraciones de los pools salen de los atributos
+## (Constitución, Sabiduría, Carisma). Si es null se usan atributos en 0 solo para el
+## daño, y los pools salen tal cual de 'data' (muñecos de práctica).
+@export var attributes: Attributes
+
+## Segundos sin dar ni recibir daño para que la vida y el maná se regeneren.
+const OUT_OF_COMBAT_TIME := 5.0
+
+var health: ResourcePool
+var stamina: ResourcePool
+var mana: ResourcePool
+var poise: ResourcePool
+
+## Armadura extra del equipo. La asigna EquipmentComponent.
+var bonus_armor := 0.0
+
+var _combat_timer := 0.0
+var _pools_from_attributes := false
+var _initialized := false
+
+
+func _ready() -> void:
+	setup()
+
+
+## Crea los pools a partir de 'data'. Se puede llamar de nuevo para reiniciar los valores.
+func setup() -> void:
+	if data == null:
+		push_error("StatsComponent: falta asignar 'data' (StatsData).")
+		return
+	_combat_timer = 0.0
+	if not _initialized:   # se decide una vez: ¿tiene atributos propios?
+		_initialized = true
+		_pools_from_attributes = attributes != null
+		if attributes == null:
+			attributes = Attributes.new()
+	if not _pools_from_attributes:
+		health = ResourcePool.new(data.health)
+		stamina = ResourcePool.new(data.stamina)
+		mana = ResourcePool.new(data.mana)
+		poise = ResourcePool.new(data.poise)
+		return
+	health = ResourcePool.new(_derive(data.health, attributes.max_health(), attributes.health_regen()))
+	stamina = ResourcePool.new(_derive(data.stamina, attributes.max_stamina(), attributes.stamina_regen()))
+	mana = ResourcePool.new(_derive(data.mana, attributes.max_mana(), attributes.mana_regen()))
+	poise = ResourcePool.new(_derive(data.poise, attributes.max_posture(), attributes.posture_regen()))
+
+
+## Copia de la config de 'data' con máximo y regeneración de los atributos
+## (el resto: retrasos, sobregiro, agotamiento, sigue saliendo de 'data').
+static func _derive(base: PoolConfig, maximum: float, regen: float) -> PoolConfig:
+	var config: PoolConfig = base.duplicate()
+	config.maximum = maximum
+	config.regen_rate = regen
+	return config
+
+
+func _physics_process(delta: float) -> void:
+	if health == null:
+		return
+	_combat_timer -= delta
+	stamina.tick(delta)
+	poise.tick(delta)
+	if not is_in_combat():   # vida y maná: solo fuera de combate
+		health.tick(delta)
+		mana.tick(delta)
+
+
+## En combate durante OUT_OF_COMBAT_TIME s tras dar o recibir daño.
+func is_in_combat() -> bool:
+	return _combat_timer > 0.0
+
+
+func mark_in_combat() -> void:
+	_combat_timer = OUT_OF_COMBAT_TIME
+
+
+# --- Ataque ---
+
+## Ataque base: daño físico + bono del arma. También es el costo de stamina del golpe.
+func get_attack_power(weapon_bonus := 0.0) -> float:
+	return attributes.physical_damage() + weapon_bonus
+
+
+## Calcula un golpe saliente (tira el crítico).
+func roll_damage(attack: AttackData, weapon_bonus := 0.0) -> DamageInfo:
+	mark_in_combat()   # se llama al conectar un golpe
+	var info := DamageInfo.create(attack, get_attack_power(weapon_bonus), attributes.physical_penetration())
+	if randf() < attributes.crit_chance():
+		info.is_critical = true
+		info.amount *= attributes.crit_damage()
+	return info
+
+
+# --- Defensa ---
+
+func get_physical_armor() -> float:
+	return attributes.physical_armor() + bonus_armor
+
+
+## Daño que llega tras la armadura: A² / (A + D), con penetración.
+func mitigate(info: DamageInfo) -> float:
+	return StatFormulas.mitigate(info.amount, get_physical_armor(), info.penetration)
+
+
+## Aplica daño ya mitigado. La postura baja lo mismo que la vida:
+## más armadura = más difícil de romper.
+func apply_damage(damage: float) -> float:
+	mark_in_combat()
+	health.reduce(damage)
+	poise.reduce(damage)
+	return damage
+
+
+func is_dead() -> bool:
+	return health != null and health.is_depleted()

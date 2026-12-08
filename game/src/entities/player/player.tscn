@@ -1,0 +1,110 @@
+[gd_scene format=3 uid="uid://b5uw5c1vou7rs"]
+
+[ext_resource type="Script" uid="uid://bhci6o1uiodep" path="res://src/entities/player/player.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://cimankxengjg5" path="res://src/entities/player/camera_rig.gd" id="2_camera"]
+[ext_resource type="Script" uid="uid://dkuqarbditox7" path="res://src/components/stats/stats_component.gd" id="3_stats"]
+[ext_resource type="Resource" uid="uid://ckwwt04dt3suh" path="res://data/stats/player_stats.tres" id="4_stats_data"]
+[ext_resource type="Script" uid="uid://cou8gvt3j50x7" path="res://src/components/combat/hurtbox.gd" id="5_hurtbox"]
+[ext_resource type="Script" uid="uid://b04251l58d63d" path="res://src/core/state_machine/state_machine.gd" id="6_fsm"]
+[ext_resource type="Script" uid="uid://djdmueddqafw5" path="res://src/entities/player/states/move_state.gd" id="7_move"]
+[ext_resource type="Script" uid="uid://d1gq4ru8is3xr" path="res://src/entities/player/states/player_attack_state.gd" id="8_attack"]
+[ext_resource type="Script" uid="uid://16u3wg37kgcg" path="res://src/entities/character/states/dodge_state.gd" id="9_dodge"]
+[ext_resource type="Script" uid="uid://b8lkf0jg6g74x" path="res://src/components/equipment/equipment_component.gd" id="10_equipment"]
+[ext_resource type="Script" uid="uid://bpqpcrm0360ne" path="res://src/equipment/armor_data.gd" id="11_armor_data"]
+[ext_resource type="Resource" uid="uid://c58k6bjmx6s0h" path="res://data/weapons/sword.tres" id="12_sword"]
+[ext_resource type="Resource" path="res://data/armor/iron_helmet.tres" id="13_helmet"]
+[ext_resource type="Resource" path="res://data/armor/leather_chest.tres" id="14_chest"]
+[ext_resource type="Resource" path="res://data/armor/leather_kneepads.tres" id="15_knees"]
+[ext_resource type="Resource" path="res://data/armor/leather_boots.tres" id="16_boots"]
+[ext_resource type="Resource" path="res://data/armor/travel_cape.tres" id="17_cape"]
+[ext_resource type="Resource" uid="uid://cwfwrxu6xy5ol" path="res://data/weapons/wooden_shield.tres" id="18_shield"]
+[ext_resource type="Script" uid="uid://cndacrr6fy50g" path="res://src/entities/player/states/player_block_state.gd" id="19_block"]
+[ext_resource type="Script" uid="uid://bcbcyi1ih8qc5" path="res://src/entities/character/states/stagger_state.gd" id="20_stagger"]
+[ext_resource type="Resource" path="res://data/blocks/unarmed_block.tres" id="21_unarmed_block"]
+[ext_resource type="Resource" path="res://data/weapons/fists.tres" id="22_fists"]
+[ext_resource type="PackedScene" path="res://src/entities/humanoid/mannequin.tscn" id="23_mannequin"]
+[ext_resource type="Script" uid="uid://cd6jslmt3ijwo" path="res://src/entities/character/states/dead_state.gd" id="24_dead"]
+[ext_resource type="Script" uid="uid://clc1rphdm5ddf" path="res://src/entities/character/states/flinch_state.gd" id="40_flinch"]
+[ext_resource type="Resource" uid="uid://cqwya8rwyswo5" path="res://data/attributes/player_attributes.tres" id="41_attr"]
+[ext_resource type="Script" uid="uid://bj6i632kwg3q7" path="res://src/entities/character/states/evade_state.gd" id="42_evade"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.3
+height = 1.8
+
+[node name="Player" type="CharacterBody3D" unique_id=663826506]
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=830231101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="StatsComponent" type="Node" parent="." unique_id=685901684]
+script = ExtResource("3_stats")
+data = ExtResource("4_stats_data")
+attributes = ExtResource("41_attr")
+
+[node name="EquipmentComponent" type="Node" parent="." unique_id=1495903269 node_paths=PackedStringArray("stats", "sockets_root", "wielder")]
+script = ExtResource("10_equipment")
+stats = NodePath("../StatsComponent")
+sockets_root = NodePath("../Visual")
+wielder = NodePath("..")
+unarmed_weapon = ExtResource("22_fists")
+unarmed_block = ExtResource("21_unarmed_block")
+starting_main_hand = ExtResource("12_sword")
+starting_off_hand = ExtResource("18_shield")
+starting_armor = Array[ExtResource("11_armor_data")]([ExtResource("13_helmet"), ExtResource("14_chest"), ExtResource("15_knees"), ExtResource("16_boots"), ExtResource("17_cape")])
+
+[node name="Hurtbox" type="Area3D" parent="." unique_id=232629598 node_paths=PackedStringArray("stats", "facing_node")]
+script = ExtResource("5_hurtbox")
+stats = NodePath("../StatsComponent")
+facing_node = NodePath("../Visual")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox" unique_id=1659038149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="StateMachine" type="Node" parent="." unique_id=400287369 node_paths=PackedStringArray("initial_state")]
+script = ExtResource("6_fsm")
+initial_state = NodePath("Move")
+
+[node name="Move" type="Node" parent="StateMachine" unique_id=2098310313]
+script = ExtResource("7_move")
+
+[node name="Attack" type="Node" parent="StateMachine" unique_id=644607899]
+script = ExtResource("8_attack")
+
+[node name="Block" type="Node" parent="StateMachine" unique_id=343491225]
+script = ExtResource("19_block")
+
+[node name="Stagger" type="Node" parent="StateMachine" unique_id=601180954]
+script = ExtResource("20_stagger")
+
+[node name="Flinch" type="Node" parent="StateMachine" unique_id=1733091996]
+script = ExtResource("40_flinch")
+
+[node name="Evade" type="Node" parent="StateMachine" unique_id=1416486382]
+script = ExtResource("42_evade")
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=1840650854]
+script = ExtResource("24_dead")
+
+[node name="Dodge" type="Node" parent="StateMachine" unique_id=1445687968]
+script = ExtResource("9_dodge")
+
+[node name="Visual" type="Node3D" parent="." unique_id=202479068]
+
+[node name="Body" parent="Visual" unique_id=1349793368 node_paths=PackedStringArray("body") instance=ExtResource("23_mannequin")]
+body = NodePath("../..")
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=590751417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+script = ExtResource("2_camera")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig" unique_id=50898334]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.258819, 0, -0.258819, 0.9659258, 0, 0, 0)
+spring_length = 4.0
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D" unique_id=1359840531]
+fov = 70.0

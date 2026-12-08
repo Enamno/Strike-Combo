@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://src/weapons/attack_data.gd" id="2_attack"]
+[ext_resource type="PackedScene" path="res://src/weapons/fist/fist.tscn" id="3_scene"]
+[ext_resource type="Resource" path="res://data/attacks/fist_jab_1.tres" id="4_hit1"]
+[ext_resource type="Resource" path="res://data/attacks/fist_jab_2.tres" id="5_hit2"]
+[ext_resource type="Resource" path="res://data/attacks/fist_hook.tres" id="6_hit3"]
+
+; Puños: no es equipamiento; se usa automáticamente sin armas en las manos.
+; Combo: directo derecho, directo izquierdo, gancho derecho.
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Puños"
+scene = ExtResource("3_scene")
+combo = Array[ExtResource("2_attack")]([ExtResource("4_hit1"), ExtResource("5_hit2"), ExtResource("6_hit3")])

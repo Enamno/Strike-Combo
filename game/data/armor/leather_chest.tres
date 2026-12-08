@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://src/equipment/armor_data.gd" id="1_armor"]
+[ext_resource type="PackedScene" path="res://src/equipment/armor/chest_basic.tscn" id="2_scene"]
+
+; slot: 2 = Casco, 3 = Pechera, 4 = Rodilleras, 5 = Botas, 6 = Capa (ver EquipmentSlot)
+[resource]
+script = ExtResource("1_armor")
+display_name = "Pechera de cuero"
+slot = 3
+weight = 6.0
+scene = ExtResource("2_scene")
+defense = 12.0
+poise_bonus = 8.0

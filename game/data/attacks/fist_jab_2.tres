@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/attack_data.gd" id="1_attack"]
+
+; motion: 0 = barrido, 1 = golpe recto
+[resource]
+script = ExtResource("1_attack")
+startup_time = 0.12
+active_time = 0.08
+recovery_time = 0.25
+combo_window = 0.22
+lunge_speed = 1.5
+motion = 1
+swing_from_degrees = 0.0
+swing_to_degrees = 0.0
+elbow_bend_degrees = 0.0

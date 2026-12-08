@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/attack_data.gd" id="1_attack"]
+
+; Golpe del muñeco de práctica. Los tiempos los controla el propio muñeco
+; (aviso, golpe, recuperación); aquí solo importan daño y postura.
+[resource]
+script = ExtResource("1_attack")

@@ -1,0 +1,65 @@
+## Zona que RECIBE golpes. Aplica el daño (tras armadura y bloqueo) a la vida y la postura.
+##
+## Bloqueo: mientras 'block' no sea null, los golpes que llegan de frente
+## (dentro de block.angle_degrees) se absorben en parte a cambio de stamina (1 por punto absorbido).
+## Si la stamina se agota al bloquear, la guardia se rompe.
+class_name Hurtbox
+extends Area3D
+
+signal hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: bool)   ## damage = final, tras armadura y bloqueo
+signal guard_broken
+
+const LAYER := 1 << 3   ## Capa 4: "hurtboxes" (ver project.godot)
+
+@export var stats: StatsComponent
+## Nodo cuyo frente (-Z) define hacia dónde se bloquea. Si es null, usa el owner.
+@export var facing_node: Node3D
+
+## Mientras sea true ignora los golpes (frames de invencibilidad de la esquiva).
+var invulnerable := false
+## Bloqueo activo (null = no está bloqueando). Lo asigna el estado Block del personaje.
+var block: BlockStats
+
+
+func _init() -> void:
+	collision_layer = LAYER
+	collision_mask = 0
+	monitoring = false
+	monitorable = true
+
+
+## Devuelve true si el golpe se aplicó (bloqueado o no).
+func receive_hit(info: DamageInfo, source: Node3D) -> bool:
+	if invulnerable:
+		return false
+
+	var damage := stats.mitigate(info) if stats else info.amount
+	var blocked := block != null and is_in_front(source)
+
+	if blocked:
+		var absorbed := damage * block.damage_reduction
+		damage -= absorbed
+		if stats:
+			stats.stamina.reduce(absorbed)   # 1 de stamina por cada punto mitigado
+
+	var final_damage := stats.apply_damage(damage) if stats else damage
+	hit_received.emit(info, source, final_damage, blocked)
+
+	if blocked and stats and stats.stamina.is_depleted():
+		guard_broken.emit()
+	return true
+
+
+## ¿El atacante está dentro del arco que cubre el bloqueo?
+func is_in_front(source: Node3D) -> bool:
+	if source == null or block == null:
+		return false
+	var facing := facing_node if facing_node else owner as Node3D
+	var forward := -facing.global_basis.z
+	var to_source := source.global_position - facing.global_position
+	forward.y = 0.0
+	to_source.y = 0.0
+	if to_source.is_zero_approx():
+		return true
+	var angle := rad_to_deg(forward.angle_to(to_source))
+	return angle <= block.angle_degrees * 0.5

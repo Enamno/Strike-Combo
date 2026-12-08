@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BlockStats" format=3]
+
+[ext_resource type="Script" path="res://src/equipment/block_stats.gd" id="1_block"]
+
+; Bloqueo con los brazos (sin armas): absorbe poco y cansa mucho.
+[resource]
+script = ExtResource("1_block")
+damage_reduction = 0.3
+angle_degrees = 70.0
+move_speed_multiplier = 0.6

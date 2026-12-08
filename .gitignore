@@ -1,0 +1,13 @@
+# Godot portable (se descarga con tools/setup-godot.ps1)
+tools/godot/
+
+# Caché e importaciones de Godot
+game/.godot/
+*.import.tmp
+
+# Builds exportadas
+builds/
+
+# Sistema
+Thumbs.db
+.DS_Store

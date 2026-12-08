@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://src/ui/components/stat_bar.gd" id="2_bar"]
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Controls" type="Label" parent="."]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 900.0
+offset_bottom = 56.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "WASD mover · Shift correr · Espacio saltar · Clic izq. atacar · Clic der. bloquear (mantener) · Ctrl esquivar · Esc mouse
+[Prueba] 1 Espada+Escudo · 2 Dos espadas · 3 Mandoble · 4 Sin armas · 5 Quitar/poner armadura"
+
+[node name="Stats" type="VBoxContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -180.0
+offset_right = 324.0
+offset_bottom = -24.0
+grow_vertical = 0
+theme_override_constants/separation = 6
+
+[node name="EquipmentLabel" type="Label" parent="Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+
+[node name="ExhaustedLabel" type="Label" parent="Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.55, 0.15, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "¡AGOTADO!"
+
+[node name="HealthBar" type="ProgressBar" parent="Stats"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+script = ExtResource("2_bar")
+label_text = "Vida"
+fill_color = Color(0.85, 0.2, 0.2, 1)
+
+[node name="StaminaBar" type="ProgressBar" parent="Stats"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+script = ExtResource("2_bar")
+label_text = "Stamina"
+fill_color = Color(0.3, 0.75, 0.3, 1)
+
+[node name="ManaBar" type="ProgressBar" parent="Stats"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+script = ExtResource("2_bar")
+label_text = "Mana"
+fill_color = Color(0.25, 0.45, 0.95, 1)
+
+[node name="PoiseBar" type="ProgressBar" parent="Stats"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+script = ExtResource("2_bar")
+label_text = "Postura"
+fill_color = Color(0.9, 0.8, 0.25, 1)

@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://data/attributes/bandit_attributes.tres" id="41_attr"]
+[ext_resource type="Script" path="res://src/entities/enemies/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://src/components/stats/stats_component.gd" id="2_stats"]
+[ext_resource type="Resource" path="res://data/stats/enemy_stats.tres" id="3_stats_data"]
+[ext_resource type="Script" path="res://src/components/equipment/equipment_component.gd" id="4_equipment"]
+[ext_resource type="Script" path="res://src/equipment/armor_data.gd" id="5_armor_data"]
+[ext_resource type="Resource" path="res://data/weapons/sword.tres" id="6_sword"]
+[ext_resource type="Resource" path="res://data/weapons/wooden_shield.tres" id="7_shield"]
+[ext_resource type="Resource" path="res://data/weapons/fists.tres" id="8_fists"]
+[ext_resource type="Resource" path="res://data/blocks/unarmed_block.tres" id="9_unarmed_block"]
+[ext_resource type="Resource" path="res://data/armor/iron_helmet.tres" id="10_helmet"]
+[ext_resource type="Resource" path="res://data/armor/leather_chest.tres" id="11_chest"]
+[ext_resource type="Script" path="res://src/components/combat/hurtbox.gd" id="12_hurtbox"]
+[ext_resource type="Script" path="res://src/core/state_machine/state_machine.gd" id="13_fsm"]
+[ext_resource type="Script" path="res://src/entities/enemies/states/chase_state.gd" id="14_chase"]
+[ext_resource type="Script" path="res://src/entities/enemies/states/recover_state.gd" id="15_recover"]
+[ext_resource type="Script" path="res://src/entities/enemies/states/enemy_attack_state.gd" id="16_attack"]
+[ext_resource type="Script" path="res://src/entities/character/states/block_state.gd" id="17_block"]
+[ext_resource type="Script" path="res://src/entities/character/states/dodge_state.gd" id="18_dodge"]
+[ext_resource type="Script" path="res://src/entities/character/states/stagger_state.gd" id="19_stagger"]
+[ext_resource type="Script" path="res://src/entities/character/states/flinch_state.gd" id="40_flinch"]
+[ext_resource type="Script" path="res://src/entities/character/states/dead_state.gd" id="20_dead"]
+[ext_resource type="PackedScene" path="res://src/entities/humanoid/mannequin.tscn" id="21_mannequin"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.3
+height = 1.8
+
+[node name="Enemy" type="CharacterBody3D"]
+script = ExtResource("1_enemy")
+respawn_delay = 4.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="StatsComponent" type="Node" parent="."]
+script = ExtResource("2_stats")
+data = ExtResource("3_stats_data")
+attributes = ExtResource("41_attr")
+
+[node name="EquipmentComponent" type="Node" parent="." node_paths=PackedStringArray("stats", "sockets_root", "wielder")]
+script = ExtResource("4_equipment")
+stats = NodePath("../StatsComponent")
+sockets_root = NodePath("../Visual")
+wielder = NodePath("..")
+unarmed_weapon = ExtResource("8_fists")
+unarmed_block = ExtResource("9_unarmed_block")
+starting_main_hand = ExtResource("6_sword")
+starting_off_hand = ExtResource("7_shield")
+starting_armor = Array[ExtResource("5_armor_data")]([ExtResource("10_helmet"), ExtResource("11_chest")])
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("stats", "facing_node")]
+script = ExtResource("12_hurtbox")
+stats = NodePath("../StatsComponent")
+facing_node = NodePath("../Visual")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("13_fsm")
+initial_state = NodePath("Chase")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("14_chase")
+
+[node name="Recover" type="Node" parent="StateMachine"]
+script = ExtResource("15_recover")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("16_attack")
+
+[node name="Block" type="Node" parent="StateMachine"]
+script = ExtResource("17_block")
+
+[node name="Dodge" type="Node" parent="StateMachine"]
+script = ExtResource("18_dodge")
+
+[node name="Stagger" type="Node" parent="StateMachine"]
+script = ExtResource("19_stagger")
+
+[node name="Flinch" type="Node" parent="StateMachine"]
+script = ExtResource("40_flinch")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("20_dead")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" parent="Visual" node_paths=PackedStringArray("body") instance=ExtResource("21_mannequin")]
+body = NodePath("../..")
+body_color = Color(0.75, 0.15, 0.15, 1)
+
+[node name="StatusLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.004
+font_size = 40
+outline_size = 10

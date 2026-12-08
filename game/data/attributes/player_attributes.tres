@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="Attributes" format=3 uid="uid://cqwya8rwyswo5"]
+
+[ext_resource type="Script" uid="uid://ctuwipt6h0567" path="res://src/components/attributes/attributes.gd" id="1_attr"]
+
+[resource]
+script = ExtResource("1_attr")
+dexterity = 20

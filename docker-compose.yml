@@ -1,0 +1,27 @@
+# Uso (desde e:\proyect):
+#   docker compose run --rm test             -> corre los tests
+#   docker compose run --rm export-windows   -> builds/windows/
+#   docker compose run --rm export-linux     -> builds/linux/
+
+x-godot: &godot
+  image: combat-prototype/godot:4.7.2
+  build:
+    context: ./docker
+    args:
+      GODOT_VERSION: "4.7.2"
+      GODOT_RELEASE: stable
+  volumes:
+    - ./:/project
+
+services:
+  test:
+    <<: *godot
+    command: ["sh", "/project/docker/scripts/test.sh"]
+
+  export-windows:
+    <<: *godot
+    command: ["sh", "/project/docker/scripts/export.sh", "Windows Desktop", "windows/CombatPrototype.exe"]
+
+  export-linux:
+    <<: *godot
+    command: ["sh", "/project/docker/scripts/export.sh", "Linux", "linux/CombatPrototype.x86_64"]
