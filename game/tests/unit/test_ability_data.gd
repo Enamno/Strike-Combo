@@ -55,7 +55,7 @@ func test_dano_magico_usa_defensa_magica() -> void:
 
 
 func test_golpe_de_energia_cargado() -> void:
-	var ability := load("res://data/abilities/intelligence/energy_strike.tres") as EnergyStrike
+	var ability := load("res://data/abilities/intelligence/energy_strike.tres") as AreaAbility
 	assert_true(ability != null, "energy_strike.tres carga")
 	assert_eq(ability.cost_resource, AbilityData.CostResource.MANA, "cuesta maná")
 	assert_eq(ability.cost_amount, 20.0, "20 de maná")

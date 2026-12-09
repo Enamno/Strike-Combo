@@ -162,9 +162,13 @@ func can_start_attack() -> bool:
 ## Costo de stamina de un golpe = ataque base (daño físico + bono del arma de esa mano).
 ## Se paga al lanzarlo, acierte o no.
 func get_attack_cost(hand: EquipmentSlot.Slot) -> float:
+	return stats.get_attack_power(get_weapon_bonus(hand))
+
+
+## Daño extra del arma en esa mano (0 sin arma).
+func get_weapon_bonus(hand: EquipmentSlot.Slot = EquipmentSlot.Slot.MAIN_HAND) -> float:
 	var weapon := equipment.get_weapon(hand)
-	var bonus := weapon.data.damage_bonus if weapon and weapon.data else 0.0
-	return stats.get_attack_power(bonus)
+	return weapon.data.damage_bonus if weapon and weapon.data else 0.0
 
 
 ## Costo de esquivar: sube con el peso del equipo.
@@ -257,7 +261,14 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 		DamageNumber.spawn(get_parent(), position_above, damage, received_damage_color, info.is_critical)
 
 	var from_behind := not hurtbox.is_within_front_arc(source, front_arc_degrees)
-	if (is_vulnerable or from_behind) and not is_dead():
+	if is_vulnerable or from_behind or info.force_flinch:
+		force_flinch(source)
+
+
+## Retroceso inmediato (sin acciones durante flinch_duration), empujado lejos de 'source'.
+## Lo usan los golpes recibidos y habilidades como Grito de guerra.
+func force_flinch(source: Node3D) -> void:
+	if not is_dead():
 		state_machine.transition_to(&"Flinch", {"duration": flinch_duration, "from": source})
 
 

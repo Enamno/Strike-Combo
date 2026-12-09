@@ -34,7 +34,7 @@ func receive_hit(info: DamageInfo, source: Node3D) -> bool:
 		return false
 
 	var damage := stats.mitigate(info) if stats else info.amount
-	var blocked := block != null and is_in_front(source)
+	var blocked := block != null and not info.ignores_block and is_in_front(source)
 
 	if blocked:
 		var absorbed := damage * block.damage_reduction
@@ -45,6 +45,7 @@ func receive_hit(info: DamageInfo, source: Node3D) -> bool:
 	# La postura se desgasta más o menos según lo que hace (atacando, bloqueando, quieto)
 	var posture_multiplier: float = owner.get_posture_loss_multiplier() \
 			if owner and owner.has_method(&"get_posture_loss_multiplier") else 1.0
+	posture_multiplier *= info.posture_multiplier
 	var final_damage := stats.apply_damage(damage, posture_multiplier) if stats else damage
 	hit_received.emit(info, source, final_damage, blocked)
 

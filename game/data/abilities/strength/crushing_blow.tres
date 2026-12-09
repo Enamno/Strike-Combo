@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AreaAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/area_ability.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+display_name = "Golpe aplastante"
+description = "Un golpe lento y brutal al frente: doble daño y quita el doble de postura."
+attribute = "strength"
+cost_resource = 1
+cost_amount = 30.0
+cooldown = 8.0
+cast_time = 0.6
+damage_multiplier = 2.0
+posture_multiplier = 2.0
+offset = 1.4
+radius = 1.1
+max_targets = 1

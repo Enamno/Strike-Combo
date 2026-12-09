@@ -49,7 +49,7 @@ proyect/
     ├── scenes/
     │   └── levels/             Niveles / escenarios de prueba
     ├── src/                    Código (.gd) y escenas (.tscn) de cada sistema
-    │   ├── abilities/          AbilityData (costo, enfriamiento, emisión, arma requerida), AbilityLibrary (catálogo)
+    │   ├── abilities/          AbilityData (costo, enfriamiento, emisión, arma requerida), AreaAbility (golpes en área), AbilityLibrary (catálogo)
     │   ├── core/
     │   │   └── state_machine/  Máquina de estados genérica
     │   ├── components/         Piezas reutilizables entre personajes
