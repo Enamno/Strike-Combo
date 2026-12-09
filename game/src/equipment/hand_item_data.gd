@@ -3,6 +3,10 @@ class_name HandItemData
 extends EquipmentData
 
 enum Handedness { ONE_HANDED, TWO_HANDED }
+## Tipo de objeto. Algunas habilidades exigen ciertas categorías (ver AbilityData).
+enum Category { UNARMED, SWORD, GREATSWORD, DAGGER, AXE, SHIELD, STAFF, ORB, GLOVES }
+
+@export var category: Category = Category.SWORD
 
 ## Una mano: va en cualquier mano (se pueden llevar dos).
 ## Dos manos: ocupa ambas manos; solo se equipa en la mano derecha.

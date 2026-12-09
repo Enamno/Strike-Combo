@@ -27,6 +27,10 @@
 [ext_resource type="Script" uid="uid://clc1rphdm5ddf" path="res://src/entities/character/states/flinch_state.gd" id="40_flinch"]
 [ext_resource type="Resource" uid="uid://cqwya8rwyswo5" path="res://data/attributes/player_attributes.tres" id="41_attr"]
 [ext_resource type="Script" uid="uid://bj6i632kwg3q7" path="res://src/entities/character/states/evade_state.gd" id="42_evade"]
+[ext_resource type="Script" path="res://src/components/abilities/ability_component.gd" id="90_abilities"]
+[ext_resource type="Script" path="res://src/abilities/ability_data.gd" id="92_ability_data"]
+[ext_resource type="Resource" path="res://data/abilities/intelligence/energy_strike.tres" id="93_energy_strike"]
+[ext_resource type="Script" path="res://src/entities/character/states/cast_state.gd" id="91_cast"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.3
@@ -54,6 +58,12 @@ unarmed_block = ExtResource("21_unarmed_block")
 starting_main_hand = ExtResource("12_sword")
 starting_off_hand = ExtResource("18_shield")
 starting_armor = Array[ExtResource("11_armor_data")]([ExtResource("13_helmet"), ExtResource("14_chest"), ExtResource("15_knees"), ExtResource("16_boots"), ExtResource("17_cape")])
+
+[node name="AbilityComponent" type="Node" parent="." node_paths=PackedStringArray("stats", "equipment")]
+script = ExtResource("90_abilities")
+stats = NodePath("../StatsComponent")
+equipment = NodePath("../EquipmentComponent")
+actives = Array[ExtResource("92_ability_data")]([ExtResource("93_energy_strike"), null, null, null])
 
 [node name="Hurtbox" type="Area3D" parent="." unique_id=232629598 node_paths=PackedStringArray("stats", "facing_node")]
 script = ExtResource("5_hurtbox")
@@ -85,6 +95,9 @@ script = ExtResource("40_flinch")
 
 [node name="Evade" type="Node" parent="StateMachine" unique_id=1416486382]
 script = ExtResource("42_evade")
+
+[node name="Cast" type="Node" parent="StateMachine"]
+script = ExtResource("91_cast")
 
 [node name="Dead" type="Node" parent="StateMachine" unique_id=1840650854]
 script = ExtResource("24_dead")

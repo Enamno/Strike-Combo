@@ -55,7 +55,7 @@ func _run(arena: Node) -> void:
 	_press("attack_light")
 	await _wait(3)
 	_check(_state(player) == &"Flinch", "durante el retroceso no puede atacar")
-	await _wait(40)
+	await _wait(110)
 	_check(_state(player) == &"Move", "el retroceso termina")
 	_check(player.global_position.distance_to(start) > 0.3, "el retroceso lo empuja")
 
@@ -74,7 +74,7 @@ func _run(arena: Node) -> void:
 	_check(_state(player) == &"Flinch", "el golpe que rompe la postura provoca retroceso")
 
 	# --- Golpe por la espalda: retroceso aunque tenga postura; de frente, no ---
-	await _wait(40)
+	await _wait(110)
 	player.stats.poise.refill()
 	player._set_vulnerable(false)
 	var attacker := Node3D.new()

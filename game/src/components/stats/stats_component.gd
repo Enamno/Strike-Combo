@@ -99,15 +99,25 @@ func roll_damage(attack: AttackData, weapon_bonus := 0.0) -> DamageInfo:
 	return info
 
 
+## Daño mágico saliente: daño mágico (Inteligencia) × multiplicador, con penetración mágica. Sin crítico.
+func roll_magic_damage(power_multiplier := 1.0) -> DamageInfo:
+	mark_in_combat()
+	var info := DamageInfo.create(null, attributes.magic_damage() * power_multiplier, attributes.magic_penetration())
+	info.type = DamageInfo.Type.MAGIC
+	return info
+
+
 # --- Defensa ---
 
 func get_physical_armor() -> float:
 	return attributes.physical_armor() + bonus_armor
 
 
-## Daño que llega tras la armadura: A² / (A + D), con penetración.
+## Daño que llega tras la defensa: A² / (A + D), con penetración.
+## Físico usa la armadura física; mágico, la defensa mágica (Sabiduría).
 func mitigate(info: DamageInfo) -> float:
-	return StatFormulas.mitigate(info.amount, get_physical_armor(), info.penetration)
+	var defense := attributes.magic_defense() if info.type == DamageInfo.Type.MAGIC else get_physical_armor()
+	return StatFormulas.mitigate(info.amount, defense, info.penetration)
 
 
 ## Aplica daño ya mitigado. La postura baja lo mismo que la vida (× posture_multiplier,

@@ -30,7 +30,7 @@ func _run(arena: Node) -> void:
 	_check(player.stats.health.current < health, "su ataque debe dañar al jugador")
 
 	# --- Reacciona bloqueando cuando el jugador ataca ---
-	await _wait_until(func() -> bool: return enemy.is_in_state(&"Chase"), 200)
+	await _wait_until(func() -> bool: return enemy.is_in_state(&"Chase"), 400)   # combo de 3 golpes: hasta 5 s
 	player.stats.health.refill()
 	player.stats.stamina.refill()
 	enemy.stats.stamina.refill()

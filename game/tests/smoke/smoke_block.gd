@@ -41,7 +41,7 @@ func _run(arena: Node) -> void:
 	_check(player.stats.health.current < health, "un golpe por la espalda no se bloquea")
 	await _wait(2)
 	_check(_state(player) == &"Flinch", "un golpe por la espalda saca del bloqueo (retroceso)")
-	await _wait(40)   # termina el retroceso; con el clic derecho mantenido vuelve a bloquear
+	await _wait(110)   # termina el retroceso; con el clic derecho mantenido vuelve a bloquear
 	_check(_state(player) == &"Block", "tras el retroceso vuelve a bloquear")
 
 	# --- Guardia rota: golpes frontales hasta agotar la stamina ---

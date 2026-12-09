@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://cfxfkbcs75y4f" path="res://src/weapons/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Script" uid="uid://bdt4t1nky1kc3" path="res://src/weapons/attack_data.gd" id="2_attack"]
 [ext_resource type="PackedScene" path="res://src/weapons/greatsword/greatsword.tscn" id="3_scene"]
-[ext_resource type="Resource" path="res://data/attacks/greatsword_heavy_1.tres" id="4_hit1"]
-[ext_resource type="Resource" path="res://data/attacks/greatsword_heavy_2.tres" id="5_hit2"]
+[ext_resource type="Resource" uid="uid://cdcmcbwsg4woh" path="res://data/attacks/greatsword_heavy_1.tres" id="4_hit1"]
+[ext_resource type="Resource" uid="uid://bwcgt77j5we8w" path="res://data/attacks/greatsword_heavy_2.tres" id="5_hit2"]
 [ext_resource type="Script" uid="uid://cr55ifjdvofou" path="res://src/equipment/block_stats.gd" id="9_block"]
 
 [sub_resource type="Resource" id="Block"]
@@ -17,6 +17,7 @@ move_speed_multiplier = 0.4
 script = ExtResource("1_weapon")
 combo = Array[ExtResource("2_attack")]([ExtResource("4_hit1"), ExtResource("5_hit2")])
 damage_bonus = 12.0
+category = 2
 handedness = 1
 block = SubResource("Block")
 display_name = "Mandoble"

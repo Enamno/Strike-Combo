@@ -1,6 +1,6 @@
 ## Atajos de prueba para cambiar el equipo sin menú (solo para desarrollo).
-##   1: Espada + Escudo     2: Dos espadas     3: Mandoble (dos manos)
-##   4: Sin armas           5: Quitar / poner toda la armadura
+##   F1: Espada + Escudo    F2: Dos espadas    F3: Mandoble (dos manos)
+##   F4: Sin armas          F5: Quitar / poner toda la armadura
 class_name EquipmentDebug
 extends Node
 
@@ -23,18 +23,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var equipment := player.equipment
 	match event.physical_keycode:
-		KEY_1:
+		KEY_F1:
 			equipment.equip(SWORD, EquipmentSlot.Slot.MAIN_HAND)
 			equipment.equip(SHIELD, EquipmentSlot.Slot.OFF_HAND)
-		KEY_2:
+		KEY_F2:
 			equipment.equip(SWORD, EquipmentSlot.Slot.MAIN_HAND)
 			equipment.equip(SWORD, EquipmentSlot.Slot.OFF_HAND)
-		KEY_3:
+		KEY_F3:
 			equipment.equip(GREATSWORD, EquipmentSlot.Slot.MAIN_HAND)
-		KEY_4:
+		KEY_F4:
 			equipment.unequip(EquipmentSlot.Slot.MAIN_HAND)
 			equipment.unequip(EquipmentSlot.Slot.OFF_HAND)
-		KEY_5:
+		KEY_F5:
 			_toggle_armor(equipment)
 
 

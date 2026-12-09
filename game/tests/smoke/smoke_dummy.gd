@@ -26,7 +26,7 @@ func _run(arena: Node) -> void:
 	_check(is_equal_approx(player.stats.mana.current, player.stats.mana.maximum), "el maná empieza lleno")
 
 	_press("attack_light")
-	await _wait(30)
+	await _wait(50)
 
 	var dummy_max := dummy.stats.health.maximum
 	_check(dummy.stats.health.current < dummy_max, "el golpe debe dañar al muñeco")
@@ -42,7 +42,7 @@ func _run(arena: Node) -> void:
 	_check(player.equipment.get_weapon(EquipmentSlot.Slot.MAIN_HAND) != null, "sin armas debe haber puño derecho")
 	var health_before := dummy.stats.health.current
 	_press("attack_light")
-	await _wait(20)
+	await _wait(50)
 	_check(dummy.stats.health.current < health_before, "el puñetazo debe dañar al muñeco")
 
 	if _errors.is_empty():

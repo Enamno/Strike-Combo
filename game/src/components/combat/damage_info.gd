@@ -8,6 +8,9 @@ var amount := 0.0             ## Ataque A (daño físico + bono del arma, × cr�
 var penetration := 0.0        ## Se resta a la armadura del objetivo
 var is_critical := false
 
+enum Type { PHYSICAL, MAGIC }
+var type := Type.PHYSICAL      ## Físico: contra armadura física. Mágico: contra defensa mágica
+
 
 static func create(attack_data: AttackData, attack_amount: float, pen := 0.0) -> DamageInfo:
 	var info := DamageInfo.new()

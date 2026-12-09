@@ -23,6 +23,8 @@
 [ext_resource type="Script" path="res://src/entities/character/states/flinch_state.gd" id="40_flinch"]
 [ext_resource type="Script" path="res://src/entities/character/states/dead_state.gd" id="20_dead"]
 [ext_resource type="PackedScene" path="res://src/entities/humanoid/mannequin.tscn" id="21_mannequin"]
+[ext_resource type="Script" path="res://src/components/abilities/ability_component.gd" id="90_abilities"]
+[ext_resource type="Script" path="res://src/entities/character/states/cast_state.gd" id="91_cast"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.3
@@ -51,6 +53,11 @@ unarmed_block = ExtResource("9_unarmed_block")
 starting_main_hand = ExtResource("6_sword")
 starting_off_hand = ExtResource("7_shield")
 starting_armor = Array[ExtResource("5_armor_data")]([ExtResource("10_helmet"), ExtResource("11_chest")])
+
+[node name="AbilityComponent" type="Node" parent="." node_paths=PackedStringArray("stats", "equipment")]
+script = ExtResource("90_abilities")
+stats = NodePath("../StatsComponent")
+equipment = NodePath("../EquipmentComponent")
 
 [node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("stats", "facing_node")]
 script = ExtResource("12_hurtbox")
@@ -85,6 +92,9 @@ script = ExtResource("19_stagger")
 
 [node name="Flinch" type="Node" parent="StateMachine"]
 script = ExtResource("40_flinch")
+
+[node name="Cast" type="Node" parent="StateMachine"]
+script = ExtResource("91_cast")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("20_dead")

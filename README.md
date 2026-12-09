@@ -44,23 +44,26 @@ proyect/
     │   ├── armor/              ArmorData: casco, pechera, rodilleras, botas, capa
     │   ├── blocks/             BlockStats sin armas (las armas traen el suyo)
     │   ├── weapons/            WeaponData: un archivo por arma
-    │   └── attacks/            AttackData: un archivo por golpe del combo
+    │   ├── attacks/            AttackData: un archivo por golpe del combo
+    │   └── abilities/          AbilityData: un archivo por habilidad (4 activas + 1 pasiva por atributo)
     ├── scenes/
     │   └── levels/             Niveles / escenarios de prueba
     ├── src/                    Código (.gd) y escenas (.tscn) de cada sistema
+    │   ├── abilities/          AbilityData (costo, enfriamiento, emisión, arma requerida)
     │   ├── core/
     │   │   └── state_machine/  Máquina de estados genérica
     │   ├── components/         Piezas reutilizables entre personajes
     │   │   ├── attributes/     Attributes (6 atributos → 24 estadísticas), StatFormulas (daño, reducciones)
     │   │   ├── stats/          StatsComponent, ResourcePool, PoolConfig, StatsData
+    │   │   ├── abilities/      AbilityComponent: 4 activas (1-4) + 1 pasiva, enfriamientos y costos
     │   │   ├── combat/         Hitbox (hace daño), Hurtbox (recibe daño)
     │   │   └── equipment/      EquipmentComponent: equipa piezas y aplica sus efectos
-    │   ├── debug/              Herramientas de desarrollo (EquipmentDebug: teclas 1–5)
+    │   ├── debug/              Herramientas de desarrollo (EquipmentDebug: teclas F1–F5)
     │   ├── equipment/          EquipmentSlot, EquipmentData, HandItemData, ArmorData, BlockStats, EquipmentStats
     │   │   └── armor/          Visuales provisorios de cada armadura
     │   ├── entities/
     │   │   ├── character/      Character: base común de jugador y enemigos
-    │   │   │   └── states/     Estados compartidos: Attack, Block, Dodge, Stagger, Dead
+    │   │   │   └── states/     Estados compartidos: Attack, Block, Dodge, Stagger, Dead, Cast (habilidades)
     │   │   ├── player/         Player, CameraRig
     │   │   │   └── states/     Move + versiones con input de Attack y Block
     │   │   ├── humanoid/       Mannequin: cuerpo articulado + animación por código
@@ -73,8 +76,8 @@ proyect/
     │   │   ├── shield/         Escudo de madera
     │   │   └── fist/           Puño (hitbox; se usa sin armas)
     │   └── ui/
-    │       ├── hud/            HUD del jugador (barras + aviso de agotado)
-    │       ├── components/     StatBar (barra reutilizable)
+    │       ├── hud/            HUD del jugador (barras, aviso de agotado, AbilityBar)
+    │       ├── components/     StatBar (barra reutilizable), AbilitySlotView (espacio de habilidad)
     │       └── world/          UI en el mundo 3D: DamageNumber
     ├── export_presets.cfg      Presets de exportación (Windows, Linux)
     └── tests/

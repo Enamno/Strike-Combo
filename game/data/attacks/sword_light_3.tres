@@ -1,13 +1,12 @@
-[gd_resource type="Resource" script_class="AttackData" format=3]
+[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://dqmxlxrlhglpk"]
 
-[ext_resource type="Script" path="res://src/weapons/attack_data.gd" id="1_attack"]
+[ext_resource type="Script" uid="uid://bdt4t1nky1kc3" path="res://src/weapons/attack_data.gd" id="1_attack"]
 
-; Golpe final: más lento, más fuerte, más caro y con recuperación larga (castigo si falla).
 [resource]
 script = ExtResource("1_attack")
-startup_time = 0.35
+startup_time = 0.6
 active_time = 0.15
-recovery_time = 0.65
+recovery_time = 0.92
 combo_window = 0.0
 lunge_speed = 5.0
 swing_from_degrees = -110.0

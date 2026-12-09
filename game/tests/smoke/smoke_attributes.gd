@@ -62,7 +62,7 @@ func _run(player: Player) -> void:
 	_press("attack_light")
 	await _wait(2)
 	_check(_state(player) == &"Attack", "ataca")
-	await _wait(20)   # espada: 0,72 s normal → 0,24 s a 3x
+	await _wait(40)   # golpe: 1,67 s normal (100 frames) → 0,56 s a 3x (33 frames)
 	_check(_state(player) == &"Move", "con 3x de velocidad el golpe termina antes")
 	player.stats.attributes.dexterity = 0
 

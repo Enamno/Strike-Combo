@@ -41,8 +41,8 @@ signal vulnerable_changed(is_vulnerable: bool)
 @export_range(0.0, 1.0) var block_stamina_regen_multiplier := 0.4   ## Regeneración de stamina al bloquear
 @export var guard_break_duration := 1.2   ## Aturdido al romperse la guardia
 ## Retroceso al ser golpeado estando vulnerable. Debe durar al menos lo que el golpe
-## más rápido a velocidad base (jab: 0,45 s) para que el atacante alcance a pegar otra vez.
-@export var flinch_duration := 0.45
+## golpe a velocidad base (1,67 s, igual para todas las armas) para que el atacante alcance a pegar otra vez.
+@export var flinch_duration := 1.7
 @export var flinch_knockback := 0.5   ## Metros que empuja cada retroceso
 ## Postura (fracción) a la que debe volver para dejar de estar vulnerable.
 @export_range(0.0, 1.0) var vulnerable_recover_ratio := 0.5
@@ -69,6 +69,7 @@ var _spawn_transform: Transform3D
 
 @onready var stats: StatsComponent = $StatsComponent
 @onready var equipment: EquipmentComponent = $EquipmentComponent
+@onready var abilities: AbilityComponent = $AbilityComponent   ## 4 activas (1-4) + 1 pasiva
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var state_machine: StateMachine = $StateMachine
 @onready var body: Mannequin = $Visual/Body   ## Cuerpo humanoide: anima golpes, guardia y pasos
@@ -223,6 +224,15 @@ func set_block_pose(active: bool) -> void:
 
 
 ## Vuelve al punto de inicio con todo restaurado (lo llama el estado Dead).
+## Lanza la habilidad activa del espacio (0-3) si se puede. Devuelve true si empezó.
+## Se llama desde un estado libre (Move en el jugador, la IA en los enemigos).
+func try_use_ability(slot: int) -> bool:
+	if not abilities.can_use(slot):
+		return false
+	state_machine.transition_to(&"Cast", {"slot": slot})
+	return true
+
+
 func respawn() -> void:
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO

@@ -20,7 +20,7 @@ regen_delay = 2.0
 [sub_resource type="Resource" id="Pool_stamina"]
 script = ExtResource("2_pool")
 regen_rate = 35.0
-regen_delay = 0.8
+regen_delay = 1.7
 allow_overdraw = true
 overdraw_limit = 30.0
 exhausts = true

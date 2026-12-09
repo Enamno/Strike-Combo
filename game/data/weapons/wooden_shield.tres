@@ -12,6 +12,7 @@ move_speed_multiplier = 0.6
 
 [resource]
 script = ExtResource("1_shield")
+category = 5
 block = SubResource("Block")
 display_name = "Escudo de madera"
 weight = 4.0

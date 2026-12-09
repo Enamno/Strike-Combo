@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_attack")
-startup_time = 0.22
-active_time = 0.1
-recovery_time = 0.45
+startup_time = 0.6
+active_time = 0.15
+recovery_time = 0.92
 combo_window = 0.0
 lunge_speed = 2.5
 swing_to_degrees = 30.0

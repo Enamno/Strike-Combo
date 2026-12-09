@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnergyStrike" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/intelligence/energy_strike.gd" id="1_ability"]
+
+; Habilidad de prueba para validar el sistema de habilidades.
+[resource]
+script = ExtResource("1_ability")
+display_name = "Golpe de energía"
+description = "Libera energía justo enfrente: daño mágico a todo lo que alcance."
+attribute = "intelligence"
+cost_resource = 2
+cost_amount = 20.0
+cooldown = 4.0
+cast_time = 0.5

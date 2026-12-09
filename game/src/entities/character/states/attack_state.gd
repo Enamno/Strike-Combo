@@ -3,7 +3,8 @@
 ##
 ## - Cada golpe cuesta stamina al empezar. Sin stamina, la cadena se corta.
 ## - queue_next_attack() pide el siguiente golpe: se acepta desde la fase activa
-##   y se ejecuta al abrirse la ventana de combo.
+##   hasta que cierra la ventana de combo, y se ejecuta al terminar la recuperación
+##   (ritmo base: 1 golpe cada ~1,67 s = 0,6 golpes/s; la Destreza lo acelera).
 ## - El golpe final no encadena: hay que aguantar la recuperación completa
 ##   o cancelarla esquivando (try_dodge_cancel, cuesta stamina extra).
 ##
@@ -65,9 +66,9 @@ func physics_update(delta: float) -> void:
 	if _timeline.phase != previous_phase:
 		_on_phase_changed(_timeline.phase)
 
-	if _input_buffered and _timeline.is_in_combo_window():
-		_try_chain()
 	if _timeline.is_finished():
+		if _input_buffered and _try_chain():   # el siguiente golpe arranca al terminar la recuperación
+			return
 		state_machine.transition_to(character.idle_state)
 		return
 

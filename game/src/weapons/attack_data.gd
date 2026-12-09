@@ -2,8 +2,9 @@
 ##
 ## Línea de tiempo de un golpe:
 ##   [ startup ] -> [ active ] -> [ recovery ]
-##                  hitbox ON     vulnerable; los primeros 'combo_window' s
-##                                permiten encadenar el siguiente golpe
+##                  hitbox ON     vulnerable; pedir el siguiente golpe en los primeros
+##                                'combo_window' s lo encadena al terminar la recuperación
+## Base para todas las armas: 0,6 + 0,15 + 0,92 = 1,67 s por golpe (0,6 golpes/s).
 class_name AttackData
 extends Resource
 

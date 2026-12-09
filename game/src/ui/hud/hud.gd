@@ -1,4 +1,5 @@
-## HUD del jugador: barras de vida, stamina, mana y postura, más el aviso de agotamiento.
+## HUD del jugador: barras de vida, stamina, mana y postura, aviso de agotamiento
+## y barra de habilidades (AbilityBar).
 class_name Hud
 extends CanvasLayer
 
@@ -20,6 +21,7 @@ func _ready() -> void:
 	if not player.is_node_ready():
 		await player.ready
 	_bind(player.stats)
+	(%AbilityBar as AbilityBar).bind(player)
 	player.equipment.equipment_changed.connect(func(_s: EquipmentSlot.Slot, _i: EquipmentData) -> void: _update_equipment_label())
 	_update_equipment_label()
 

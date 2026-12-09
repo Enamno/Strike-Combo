@@ -14,6 +14,11 @@ func handle_input(event: InputEvent) -> void:
 	elif player.is_evade_tap(event) and player.is_on_floor() \
 			and player.can_afford(player.get_evade_cost()):
 		state_machine.transition_to(&"Evade")
+	else:
+		for slot in AbilityComponent.SLOT_COUNT:   # teclas 1-4
+			if event.is_action_pressed("ability_%d" % (slot + 1)):
+				player.try_use_ability(slot)
+				return
 
 
 func physics_update(delta: float) -> void:

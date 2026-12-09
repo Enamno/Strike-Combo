@@ -19,18 +19,20 @@ func _run(player: Player) -> void:
 
 	# --- Combo completo: 3 golpes encadenados en la fase activa de cada uno ---
 	_press("attack_light")
-	await _wait(16)   # ~0.27 s: fase activa del golpe 1
+	await _wait(2)
+	_check_almost(player.stats.stamina.current, 100.0 - 15.0, "costo del golpe al empezar (10 daño + 5 espada)")
+	await _wait(38)   # ~0.67 s: fase activa del golpe 1 (0,6-0,75 s)
 	_check(_state(player) == &"Attack", "el clic debe iniciar el ataque")
 	_press("attack_light")
-	await _wait(20)   # golpe 2 en fase activa
+	await _wait(100)  # golpe 2 (empieza al terminar el 1, a los 1,67 s) en fase activa
 	_press("attack_light")
-	await _wait(8)    # golpe 3 iniciado
+	await _wait(64)   # golpe 3 iniciado
 	_check(_state(player) == &"Attack", "debe seguir atacando")
-	_check_almost(player.stats.stamina.current, 100.0 - 3 * 15.0, "stamina tras el combo (10 daño + 5 espada por golpe)")
+	_check(player.state_machine.get_node("Attack").get_step_index() == 2, "el combo llega al tercer golpe")
 
 	# --- Un 4º clic no debe hacer nada: el combo es limitado ---
 	_press("attack_light")
-	await _wait(80)
+	await _wait(110)
 	_check(_state(player) == &"Move", "al terminar el combo vuelve a Move")
 
 	# --- Esquiva con i-frames ---
@@ -67,10 +69,10 @@ func _run(player: Player) -> void:
 	_check(player.equipment.get_weapon(EquipmentSlot.Slot.OFF_HAND) != null, "espada en la izquierda")
 	var attack_state = player.state_machine.get_node("Attack")
 	_press("attack_light")
-	await _wait(16)
+	await _wait(40)
 	_check(attack_state.current_hand == EquipmentSlot.Slot.MAIN_HAND, "el primer golpe es con la derecha")
 	_press("attack_light")
-	await _wait(10)
+	await _wait(70)   # el golpe 2 empieza a los 100 frames
 	_check(attack_state.current_hand == EquipmentSlot.Slot.OFF_HAND, "el segundo golpe es con la izquierda")
 
 	if _errors.is_empty():

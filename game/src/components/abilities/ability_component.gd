@@ -1,0 +1,122 @@
+## Habilidades equipadas de un personaje: 4 activas (teclas 1-4) y 1 pasiva.
+## Lo usan igual el jugador y los enemigos. Lleva los enfriamientos y paga los costos;
+## lanzar la habilidad (emisión, efecto) lo hace el estado de lanzamiento.
+class_name AbilityComponent
+extends Node
+
+const SLOT_COUNT := 4
+
+signal ability_equipped(slot: int, ability: AbilityData)   ## slot -1 = pasiva
+signal cooldown_started(slot: int, duration: float)
+signal ability_cast(slot: int, ability: AbilityData)         ## Salió (terminó la emisión)
+signal cast_interrupted(slot: int, ability: AbilityData)     ## Retroceso/aturdimiento durante la emisión
+
+@export var stats: StatsComponent
+@export var equipment: EquipmentComponent
+## Habilidades iniciales (se pueden dejar vacías; null = espacio libre).
+@export var actives: Array[AbilityData] = [null, null, null, null]
+@export var passive: AbilityData
+
+var _cooldowns: Array[float] = [0.0, 0.0, 0.0, 0.0]
+
+
+func _ready() -> void:
+	actives.resize(SLOT_COUNT)
+	for slot in SLOT_COUNT:
+		if actives[slot] and actives[slot].is_passive():
+			push_warning("AbilityComponent: '%s' es pasiva, no va en un espacio activo" % actives[slot].display_name)
+			actives[slot] = null
+	if passive and not passive.is_passive():
+		push_warning("AbilityComponent: '%s' es activa, no va en el espacio pasivo" % passive.display_name)
+		passive = null
+
+
+func _physics_process(delta: float) -> void:
+	for slot in SLOT_COUNT:
+		_cooldowns[slot] = maxf(0.0, _cooldowns[slot] - delta)
+
+
+## Equipa una activa en un espacio (0-3). null lo vacía. Devuelve false si no es válida.
+func equip_active(slot: int, ability: AbilityData) -> bool:
+	if slot < 0 or slot >= SLOT_COUNT or (ability and ability.is_passive()):
+		return false
+	actives[slot] = ability
+	_cooldowns[slot] = 0.0
+	ability_equipped.emit(slot, ability)
+	return true
+
+
+## Equipa la pasiva (solo 1). null la quita.
+func equip_passive(ability: AbilityData) -> bool:
+	if ability and not ability.is_passive():
+		return false
+	passive = ability
+	ability_equipped.emit(-1, ability)
+	return true
+
+
+func get_active(slot: int) -> AbilityData:
+	return actives[slot] if slot >= 0 and slot < SLOT_COUNT else null
+
+
+func get_cooldown_remaining(slot: int) -> float:
+	return _cooldowns[slot]
+
+
+## Se puede usar: hay habilidad, no está en enfriamiento, el arma cumple y alcanza el recurso.
+func can_use(slot: int) -> bool:
+	var ability := get_active(slot)
+	if ability == null or _cooldowns[slot] > 0.0:
+		return false
+	return ability.allows_categories(get_hand_categories()) and can_pay(ability)
+
+
+## Paga el costo (al empezar la emisión). Devuelve false si no alcanza.
+func pay_cost(slot: int) -> bool:
+	var ability := get_active(slot)
+	if ability == null or not can_pay(ability):
+		return false
+	var pool := _cost_pool(ability)
+	if pool:
+		pool.spend(ability.cost_amount)
+	return true
+
+
+## Inicia el enfriamiento (al salir la habilidad, o al interrumpirse la emisión).
+func start_cooldown(slot: int) -> void:
+	var ability := get_active(slot)
+	if ability == null:
+		return
+	_cooldowns[slot] = ability.get_cooldown(stats.attributes)
+	cooldown_started.emit(slot, _cooldowns[slot])
+
+
+func can_pay(ability: AbilityData) -> bool:
+	var pool := _cost_pool(ability)
+	if pool == null or ability.cost_amount <= 0.0:
+		return true
+	if ability.cost_resource == AbilityData.CostResource.HEALTH:
+		return pool.current > ability.cost_amount   # pagar con vida nunca mata
+	return pool.can_spend(ability.cost_amount)
+
+
+## Categorías de lo que hay en las manos (sin nada = UNARMED).
+func get_hand_categories() -> Array:
+	var categories := []
+	if equipment:
+		for slot in [EquipmentSlot.Slot.MAIN_HAND, EquipmentSlot.Slot.OFF_HAND]:
+			var item: HandItemData = equipment.get_item(slot) as HandItemData
+			if item:
+				categories.append(item.category)
+	if categories.is_empty():
+		categories.append(HandItemData.Category.UNARMED)
+	return categories
+
+
+func _cost_pool(ability: AbilityData) -> ResourcePool:
+	match ability.cost_resource:
+		AbilityData.CostResource.STAMINA: return stats.stamina
+		AbilityData.CostResource.MANA: return stats.mana
+		AbilityData.CostResource.HEALTH: return stats.health
+		AbilityData.CostResource.POSTURE: return stats.poise
+	return null
