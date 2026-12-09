@@ -17,7 +17,8 @@ signal cast_interrupted(slot: int, ability: AbilityData)     ## Retroceso/aturdi
 @export var actives: Array[AbilityData] = [null, null, null, null]
 @export var passive: AbilityData
 
-var _cooldowns: Array[float] = [0.0, 0.0, 0.0, 0.0]
+## Enfriamiento restante por habilidad (no por espacio: reequiparla o moverla no lo reinicia).
+var _cooldowns := {}   # AbilityData -> segundos
 
 
 func _ready() -> void:
@@ -32,16 +33,22 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	for slot in SLOT_COUNT:
-		_cooldowns[slot] = maxf(0.0, _cooldowns[slot] - delta)
+	for ability in _cooldowns.keys():
+		_cooldowns[ability] -= delta
+		if _cooldowns[ability] <= 0.0:
+			_cooldowns.erase(ability)
 
 
 ## Equipa una activa en un espacio (0-3). null lo vacía. Devuelve false si no es válida.
+## Si ya estaba en otro espacio, se mueve (no puede estar dos veces).
 func equip_active(slot: int, ability: AbilityData) -> bool:
 	if slot < 0 or slot >= SLOT_COUNT or (ability and ability.is_passive()):
 		return false
+	var previous := find_slot(ability) if ability else -1
+	if previous != -1 and previous != slot:
+		actives[previous] = null
+		ability_equipped.emit(previous, null)
 	actives[slot] = ability
-	_cooldowns[slot] = 0.0
 	ability_equipped.emit(slot, ability)
 	return true
 
@@ -59,14 +66,24 @@ func get_active(slot: int) -> AbilityData:
 	return actives[slot] if slot >= 0 and slot < SLOT_COUNT else null
 
 
+## Espacio donde está equipada la habilidad (-1 = no está).
+func find_slot(ability: AbilityData) -> int:
+	return actives.find(ability)
+
+
 func get_cooldown_remaining(slot: int) -> float:
-	return _cooldowns[slot]
+	return _cooldowns.get(get_active(slot), 0.0)
+
+
+## Olvida todos los enfriamientos (para pruebas y al reaparecer).
+func reset_cooldowns() -> void:
+	_cooldowns.clear()
 
 
 ## Se puede usar: hay habilidad, no está en enfriamiento, el arma cumple y alcanza el recurso.
 func can_use(slot: int) -> bool:
 	var ability := get_active(slot)
-	if ability == null or _cooldowns[slot] > 0.0:
+	if ability == null or _cooldowns.has(ability):
 		return false
 	return ability.allows_categories(get_hand_categories()) and can_pay(ability)
 
@@ -87,8 +104,8 @@ func start_cooldown(slot: int) -> void:
 	var ability := get_active(slot)
 	if ability == null:
 		return
-	_cooldowns[slot] = ability.get_cooldown(stats.attributes)
-	cooldown_started.emit(slot, _cooldowns[slot])
+	_cooldowns[ability] = ability.get_cooldown(stats.attributes)
+	cooldown_started.emit(slot, _cooldowns[ability])
 
 
 func can_pay(ability: AbilityData) -> bool:

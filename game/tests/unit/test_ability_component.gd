@@ -66,3 +66,22 @@ func test_requisito_de_arma_sin_equipo() -> void:
 	ability.required_categories = [HandItemData.Category.UNARMED]
 	assert_true(c.can_use(0), "a puños cumple 'sin arma'")
 	c.free()
+
+
+func test_mover_no_duplica_ni_reinicia_enfriamiento() -> void:
+	var c := _make_component()
+	var ability := _make_ability()
+	c.equip_active(0, ability)
+	c.start_cooldown(0)
+	c.equip_active(2, ability)
+	assert_eq(c.get_active(0), null, "se movió: ya no está en el espacio 1")
+	assert_eq(c.find_slot(ability), 2, "ahora está en el espacio 3")
+	assert_true(c.get_cooldown_remaining(2) > 0.0, "moverla no reinicia el enfriamiento")
+	c.free()
+
+
+func test_catalogo_incluye_golpe_de_energia() -> void:
+	var actives := AbilityLibrary.load_kind(AbilityData.Kind.ACTIVE)
+	var names := actives.map(func(a: AbilityData) -> String: return a.display_name)
+	assert_true("Golpe de energía" in names, "el catálogo carga data/abilities/")
+	assert_true(AbilityLibrary.load_kind(AbilityData.Kind.PASSIVE).all(func(a: AbilityData) -> bool: return a.is_passive()), "pasivas filtradas")

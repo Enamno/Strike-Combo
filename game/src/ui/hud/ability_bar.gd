@@ -7,7 +7,6 @@ var _abilities: AbilityComponent
 var _character: Character
 var _slots: Array[AbilitySlotView] = []
 var _passive_slot: AbilitySlotView
-var _cooldown_totals: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _cast_bar: ProgressBar
 var _name_label: Label
 
@@ -49,7 +48,6 @@ func _init() -> void:
 func bind(character: Character) -> void:
 	_character = character
 	_abilities = character.abilities
-	_abilities.cooldown_started.connect(func(slot: int, duration: float) -> void: _cooldown_totals[slot] = duration)
 
 
 func _process(_delta: float) -> void:
@@ -61,7 +59,8 @@ func _process(_delta: float) -> void:
 		var remaining := _abilities.get_cooldown_remaining(slot)
 		view.ability = _abilities.get_active(slot)
 		view.cooldown_seconds = remaining
-		view.cooldown_ratio = remaining / _cooldown_totals[slot] if _cooldown_totals[slot] > 0.0 else 0.0
+		var total: float = view.ability.get_cooldown(_character.stats.attributes) if view.ability else 0.0
+		view.cooldown_ratio = clampf(remaining / total, 0.0, 1.0) if total > 0.0 else 0.0
 		view.usable = _abilities.can_use(slot)
 		view.highlighted = cast_state != null and cast_state.get_slot() == slot
 		view.queue_redraw()

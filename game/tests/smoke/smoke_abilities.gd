@@ -59,7 +59,7 @@ func _run(arena: Node) -> void:
 	_check(_state(player) == &"Move", "en enfriamiento no se lanza")
 
 	# --- Retroceso durante la emisión: no sale, enfriamiento igual ---
-	abilities.equip_active(0, ability)   # reinicia el enfriamiento
+	abilities.reset_cooldowns()
 	_press("ability_1")
 	await _wait(10)
 	player.stats.poise.reduce(1000.0)   # vulnerable: el golpe provoca retroceso

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://src/ui/components/stat_bar.gd" id="2_bar"]
 [ext_resource type="Script" path="res://src/ui/hud/ability_bar.gd" id="3_abilities"]
+[ext_resource type="Script" path="res://src/ui/menus/ability_menu.gd" id="4_menu"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -15,7 +16,7 @@ offset_bottom = 56.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 13
-text = "WASD mover · Shift correr · Espacio saltar · Clic izq. atacar · Clic der. bloquear (mantener) · Ctrl esquivar · Esc mouse · 1-4 habilidades
+text = "WASD mover · Shift correr · Espacio saltar · Clic izq. atacar · Clic der. bloquear (mantener) · Ctrl esquivar · Esc mouse · 1-4 habilidades · K menú de habilidades
 [Prueba] F1 Espada+Escudo · F2 Dos espadas · F3 Mandoble · F4 Sin armas · F5 Quitar/poner armadura"
 
 [node name="Stats" type="VBoxContainer" parent="."]
@@ -90,3 +91,7 @@ offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
 script = ExtResource("3_abilities")
+
+[node name="AbilityMenu" type="Control" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4_menu")
