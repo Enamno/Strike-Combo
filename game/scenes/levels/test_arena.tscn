@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud/hud.tscn" id="3_hud"]
 [ext_resource type="Script" uid="uid://b0h1q60np7j3c" path="res://src/debug/equipment_debug.gd" id="4_equipment_debug"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/enemy.tscn" id="5_enemy"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/unarmed_bandit.tscn" id="6_unarmed_bandit"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 
@@ -97,6 +98,9 @@ attack_enabled = true
 
 [node name="Bandit" parent="Enemies" unique_id=1595540190 instance=ExtResource("5_enemy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -11)
+
+[node name="UnarmedBandit" parent="Enemies" instance=ExtResource("6_unarmed_bandit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -12)
 
 [node name="Player" parent="." unique_id=446010434 instance=ExtResource("1_player")]
 jump_velocity = 7.0
