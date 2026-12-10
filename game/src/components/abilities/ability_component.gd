@@ -93,9 +93,10 @@ func pay_cost(slot: int) -> bool:
 	var ability := get_active(slot)
 	if ability == null or not can_pay(ability):
 		return false
-	var pool := _cost_pool(ability)
-	if pool:
-		pool.spend(ability.cost_amount)
+	for pair in ability.get_costs():
+		var pool := _pool_for(pair[0])
+		if pool:
+			pool.spend(pair[1])
 	return true
 
 
@@ -108,13 +109,18 @@ func start_cooldown(slot: int) -> void:
 	cooldown_started.emit(slot, _cooldowns[ability])
 
 
+## Tiene que alcanzar para todos sus costos (p. ej. stamina y maná).
 func can_pay(ability: AbilityData) -> bool:
-	var pool := _cost_pool(ability)
-	if pool == null or ability.cost_amount <= 0.0:
-		return true
-	if ability.cost_resource == AbilityData.CostResource.HEALTH:
-		return pool.current > ability.cost_amount   # pagar con vida nunca mata
-	return pool.can_spend(ability.cost_amount)
+	for pair in ability.get_costs():
+		var pool := _pool_for(pair[0])
+		if pool == null:
+			continue
+		if pair[0] == AbilityData.CostResource.HEALTH:
+			if pool.current <= pair[1]:   # pagar con vida nunca mata
+				return false
+		elif not pool.can_spend(pair[1]):
+			return false
+	return true
 
 
 ## Categorías de lo que hay en las manos (sin nada = UNARMED).
@@ -130,8 +136,8 @@ func get_hand_categories() -> Array:
 	return categories
 
 
-func _cost_pool(ability: AbilityData) -> ResourcePool:
-	match ability.cost_resource:
+func _pool_for(resource: AbilityData.CostResource) -> ResourcePool:
+	match resource:
 		AbilityData.CostResource.STAMINA: return stats.stamina
 		AbilityData.CostResource.MANA: return stats.mana
 		AbilityData.CostResource.HEALTH: return stats.health

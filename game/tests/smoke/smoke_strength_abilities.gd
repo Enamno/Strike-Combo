@@ -1,5 +1,5 @@
 ## Prueba de humo de las habilidades de área de Fuerza contra el Bandido (con la IA calmada):
-## Golpe aplastante (2× daño y postura), Torbellino (alrededor), Golpe al suelo (daño + retroceso)
+## Golpe aplastante (120% daño), Torbellino (alrededor), Golpe al suelo (daño + retroceso)
 ## y Grito de guerra (retroceso sin daño).
 ## Uso: godot --headless --path game --script res://tests/smoke/smoke_strength_abilities.gd
 extends SceneTree
@@ -23,14 +23,12 @@ func _run(arena: Node) -> void:
 	_bandit.dodge_chance = 0.0
 	await _wait(15)
 
-	# --- Golpe aplastante: doble daño y doble postura que un golpe normal de la misma fuerza ---
+	# --- Golpe aplastante: 120% del daño ---
 	await _prepare(Vector3(0, 0, -1.6))
 	var health := _bandit.stats.health.current
-	var poise := _bandit.stats.poise.current
 	await _cast("strength/crushing_blow", 45)
 	var lost := health - _bandit.stats.health.current
 	_check(lost > 0.0, "el golpe aplastante daña")
-	_check(poise - _bandit.stats.poise.current > lost * 1.5, "quita más postura que vida (×2)")
 
 	# --- Torbellino: alcanza a un enemigo que está detrás ---
 	await _prepare(Vector3(0, 0, 1.8))

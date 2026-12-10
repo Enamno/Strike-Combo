@@ -5,13 +5,16 @@
 [resource]
 script = ExtResource("1_ability")
 display_name = "Golpe al suelo"
-description = "Golpea el suelo: una onda al frente daña y hace retroceder a todos los que alcanza."
+description = "Golpea el suelo: una onda al frente inflige {daño} de daño y hace retroceder a todos los que alcanza."
 attribute = "strength"
 cost_resource = 1
-cost_amount = 40.0
+cost_amount = 14.0
 cooldown = 14.0
 cast_time = 0.5
 force_flinch = true
 radius = 4.0
+target = 2
+offense_percent = 100.0
+control_percent = 100.0
 arc_degrees = 90.0
 flash_color = Color(0.75, 0.55, 0.3, 0.5)

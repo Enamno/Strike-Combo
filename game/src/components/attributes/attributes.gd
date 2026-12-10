@@ -21,6 +21,8 @@ const STATS_PER_ATTRIBUTE := 4
 const MAX_ATTRIBUTE_POINTS := MAX_STAT_POINTS * STATS_PER_ATTRIBUTE   ## 80
 const POINTS_PER_LEVEL := 4
 const MAX_CRIT_CHANCE := 0.5
+const ATTACK_SPEED_BASE := 10.0   ## Velocidad de ataque que equivale a 1,0x
+const MOVE_SPEED_BASE := 40.0     ## Velocidad de movimiento que equivale a 1,0x
 
 ## Puntos de atributo (0..80, múltiplos de 4).
 @export_storage var strength := 0:       ## Fuerza
@@ -48,8 +50,8 @@ const _TABLE := [
 		["penetración_física", &"physical_penetration", 0.0, 1.0, 1.0],
 		["daño_crítico_x", &"crit_damage", 1.5, 0.025, 1.0]]],
 	[&"dexterity", "Destreza", "des_", [
-		["velocidad_ataque_x", &"attack_speed", 1.0, 0.1, 1.0],
-		["velocidad_movimiento_x", &"move_speed", 1.0, 0.025, 1.0],
+		["velocidad_ataque", &"attack_speed", 10.0, 1.0, 1.0],
+		["velocidad_movimiento", &"move_speed", 40.0, 1.0, 1.0],
 		["prob_crítico_%", &"crit_chance", 0.0, 0.025, 100.0],
 		["evasión_metros", &"evade_distance", 2.5, 0.1, 1.0]]],
 	[&"constitution", "Constitución", "con_", [
@@ -150,8 +152,10 @@ func physical_penetration() -> float: return _stat(&"physical_penetration")
 func crit_damage() -> float: return _stat(&"crit_damage")                ## Multiplicador
 
 # --- Destreza ---
-func attack_speed() -> float: return _stat(&"attack_speed")              ## Multiplicador (tiempos ÷ esto)
-func move_speed() -> float: return _stat(&"move_speed")                  ## Multiplicador (caminar y correr)
+func attack_speed() -> float: return _stat(&"attack_speed")              ## Entero 10..30 (escala habilidades)
+func move_speed() -> float: return _stat(&"move_speed")                  ## Entero 40..60 (escala movilidad)
+func attack_speed_multiplier() -> float: return attack_speed() / ATTACK_SPEED_BASE  ## Tiempos ÷ esto
+func move_speed_multiplier() -> float: return move_speed() / MOVE_SPEED_BASE        ## Caminar y correr
 func crit_chance() -> float: return minf(_stat(&"crit_chance"), MAX_CRIT_CHANCE)
 func evade_distance() -> float: return _stat(&"evade_distance")          ## Metros
 

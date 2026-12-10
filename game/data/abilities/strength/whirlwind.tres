@@ -5,10 +5,12 @@
 [resource]
 script = ExtResource("1_ability")
 display_name = "Torbellino"
-description = "Gira con el arma golpeando a todos los que estén alrededor."
+description = "Gira con el arma infligiendo {daño} de daño a todos los que estén alrededor."
 attribute = "strength"
 cost_resource = 1
-cost_amount = 35.0
+cost_amount = 11.0
 cooldown = 10.0
 cast_time = 0.3
 radius = 2.5
+target = 2
+offense_percent = 100.0

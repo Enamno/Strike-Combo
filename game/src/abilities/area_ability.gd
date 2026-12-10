@@ -2,9 +2,12 @@
 ## (opcionalmente solo dentro de un arco al frente). Base de Golpe aplastante, Torbellino,
 ## Golpe al suelo, Grito de guerra y Golpe de energía: cada una es un .tres con sus números.
 ##
-## Daño físico = ataque base (daño físico + bono del arma, puede ser crítico) × damage_multiplier.
-## Daño mágico = daño mágico (Inteligencia) × damage_multiplier.
+## Sin daño base: el daño es offense_percent (grupo Balance) del daño del personaje.
+## Daño físico = ataque base (daño físico + bono del arma, puede ser crítico) × offense_percent / 100.
+## Daño mágico = daño mágico (Inteligencia) × offense_percent / 100.
+## En la descripción, {daño} muestra el valor real (ver AbilityData.describe).
 ## Sin daño = solo efectos (p. ej. retroceso del Grito de guerra).
+@tool
 class_name AreaAbility
 extends AbilityData
 
@@ -12,7 +15,6 @@ enum DamageKind { PHYSICAL, MAGIC, NONE }
 
 @export_group("Efecto")
 @export var damage_kind := DamageKind.PHYSICAL
-@export var damage_multiplier := 1.0
 @export var posture_multiplier := 1.0   ## × la postura que quita el golpe
 @export var force_flinch := false       ## Retroceso aunque el objetivo tenga postura
 
@@ -22,6 +24,20 @@ enum DamageKind { PHYSICAL, MAGIC, NONE }
 @export_range(1.0, 360.0) var arc_degrees := 360.0   ## Arco al frente; 360 = en todas direcciones
 @export var max_targets := 0            ## 0 = todos los que alcance; 1 = solo el más cercano
 @export var flash_color := Color(1.0, 0.75, 0.3, 0.5)
+
+
+## Fracción del daño del personaje que hace (120% = 1,2).
+func damage_scale() -> float:
+	return offense_percent / 100.0
+
+
+func get_scaled_values(stats: StatsComponent, weapon_bonus: float) -> Dictionary:
+	match damage_kind:
+		DamageKind.PHYSICAL:
+			return {"daño": [stats.get_attack_power(weapon_bonus) * damage_scale(), offense_percent, "daño físico"]}
+		DamageKind.MAGIC:
+			return {"daño": [stats.attributes.magic_damage() * damage_scale(), offense_percent, "daño mágico"]}
+	return {}
 
 
 func activate(caster: Character) -> void:
@@ -75,10 +91,10 @@ func _hit(caster: Character, target: Hurtbox) -> void:
 		return
 	var info: DamageInfo
 	if damage_kind == DamageKind.MAGIC:
-		info = caster.stats.roll_magic_damage(damage_multiplier)
+		info = caster.stats.roll_magic_damage(damage_scale())
 	else:
 		info = caster.stats.roll_damage(null, caster.get_weapon_bonus())
-		info.amount *= damage_multiplier
+		info.amount *= damage_scale()
 	info.posture_multiplier = posture_multiplier
 	info.force_flinch = force_flinch
 	target.receive_hit(info, caster)

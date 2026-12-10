@@ -13,7 +13,7 @@ var player: Player
 var _selected: AbilityData
 var _tabs: TabContainer
 var _details_name: Label
-var _details_text: Label
+var _details_text: ScaledTextLabel
 var _equip_button: Button
 var _slot_buttons: Array[Button] = []
 var _passive_button: Button
@@ -158,7 +158,7 @@ func _refresh_slots() -> void:
 func _describe(ability: AbilityData) -> String:
 	var lines: Array[String] = []
 	if ability.description != "":
-		lines.append(ability.description)
+		lines.append(ability.describe(player.stats, player.get_weapon_bonus()))
 		lines.append("")
 	lines.append("Atributo: %s" % AbilityLibrary.ATTRIBUTE_NAMES.get(ability.attribute, ability.attribute))
 	if not ability.is_passive():
@@ -175,10 +175,14 @@ func _describe(ability: AbilityData) -> String:
 
 
 func _cost_text(ability: AbilityData) -> String:
-	if ability.cost_resource == AbilityData.CostResource.NONE or ability.cost_amount <= 0.0:
+	var costs := ability.get_costs()
+	if costs.is_empty():
 		return "ninguno"
 	var resource_names := ["", "stamina", "maná", "vida", "postura"]
-	return "%d de %s" % [roundi(ability.cost_amount), resource_names[ability.cost_resource]]
+	var parts: Array[String] = []
+	for pair in costs:
+		parts.append("%d de %s" % [roundi(pair[1]), resource_names[pair[0]]])
+	return " + ".join(parts)
 
 
 # --- Construcción de la interfaz -----------------------------------------------
@@ -237,7 +241,9 @@ func _build() -> void:
 	body.add_child(details)
 	_details_name = _label("", 18, Color(1, 0.85, 0.4))
 	details.add_child(_details_name)
-	_details_text = _label("", 14, Color(0.9, 0.9, 0.9))
+	_details_text = ScaledTextLabel.new()
+	_details_text.add_theme_font_size_override("normal_font_size", 14)
+	_details_text.add_theme_color_override("default_color", Color(0.9, 0.9, 0.9))
 	_details_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_details_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	details.add_child(_details_text)

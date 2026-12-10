@@ -85,3 +85,19 @@ func test_catalogo_incluye_golpe_de_energia() -> void:
 	var names := actives.map(func(a: AbilityData) -> String: return a.display_name)
 	assert_true("Golpe de energía" in names, "el catálogo carga data/abilities/")
 	assert_true(AbilityLibrary.load_kind(AbilityData.Kind.PASSIVE).all(func(a: AbilityData) -> bool: return a.is_passive()), "pasivas filtradas")
+
+
+func test_coste_mixto_paga_ambos() -> void:
+	var c := _make_component()
+	var ability := _make_ability(AbilityData.CostResource.STAMINA, 6.0)
+	ability.extra_cost_resource = AbilityData.CostResource.MANA
+	ability.extra_cost_amount = 6.0
+	c.equip_active(0, ability)
+	var stamina := c.stats.stamina.current
+	var mana := c.stats.mana.current
+	assert_true(c.pay_cost(0), "paga")
+	assert_eq(c.stats.stamina.current, stamina - 6.0, "6 de stamina")
+	assert_eq(c.stats.mana.current, mana - 6.0, "6 de maná")
+	ability.extra_cost_amount = 1000.0
+	assert_false(c.can_pay(ability), "si falta uno de los dos, no se usa")
+	c.free()

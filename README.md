@@ -49,7 +49,7 @@ proyect/
     ├── scenes/
     │   └── levels/             Niveles / escenarios de prueba
     ├── src/                    Código (.gd) y escenas (.tscn) de cada sistema
-    │   ├── abilities/          AbilityData (costo, enfriamiento, emisión, arma requerida), AreaAbility (golpes en área), AbilityLibrary (catálogo)
+    │   ├── abilities/          AbilityData (costo, enfriamiento, emisión, arma requerida), AreaAbility (golpes en área), AbilityLibrary (catálogo), AbilityBalance (fórmula de eficiencia; ver docs/Spell Balance.xlsx)
     │   ├── core/
     │   │   └── state_machine/  Máquina de estados genérica
     │   ├── components/         Piezas reutilizables entre personajes
@@ -78,7 +78,7 @@ proyect/
     │   └── ui/
     │       ├── hud/            HUD del jugador (barras, aviso de agotado, AbilityBar)
     │       ├── menus/          AbilityMenu (tecla K: ver y equipar habilidades)
-    │       ├── components/     StatBar (barra reutilizable), AbilitySlotView (espacio de habilidad)
+    │       ├── components/     StatBar (barra reutilizable), AbilitySlotView (espacio de habilidad), ScaledTextLabel (valores escalados en naranja + globo con %)
     │       └── world/          UI en el mundo 3D: DamageNumber
     ├── export_presets.cfg      Presets de exportación (Windows, Linux)
     └── tests/

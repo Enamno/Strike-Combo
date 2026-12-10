@@ -110,7 +110,7 @@ func can_afford(stamina_cost: float) -> bool:
 
 ## Multiplicador de velocidad: Destreza × penalización por peso del equipo.
 func get_speed_multiplier() -> float:
-	return stats.attributes.move_speed() * equipment.get_speed_multiplier()
+	return stats.attributes.move_speed_multiplier() * equipment.get_speed_multiplier()
 
 
 ## Distancia de la evasión (Destreza).

@@ -58,7 +58,7 @@ func test_golpe_de_energia_cargado() -> void:
 	var ability := load("res://data/abilities/intelligence/energy_strike.tres") as AreaAbility
 	assert_true(ability != null, "energy_strike.tres carga")
 	assert_eq(ability.cost_resource, AbilityData.CostResource.MANA, "cuesta maná")
-	assert_eq(ability.cost_amount, 20.0, "20 de maná")
+	assert_eq(ability.cost_amount, 12.0, "12 de maná")
 
 
 func test_armas_tienen_categoria() -> void:
@@ -66,3 +66,103 @@ func test_armas_tienen_categoria() -> void:
 	assert_eq((load("res://data/weapons/greatsword.tres") as HandItemData).category, Category.GREATSWORD, "mandoble")
 	assert_eq((load("res://data/weapons/wooden_shield.tres") as HandItemData).category, Category.SHIELD, "escudo")
 	assert_eq((load("res://data/weapons/fists.tres") as HandItemData).category, Category.UNARMED, "puños")
+
+
+# --- Balance (eficiencia) -----------------------------------------------------------
+
+func test_eficiencia_de_referencia_es_1() -> void:
+	# Tabla de alcances: daño = coste, enfriamiento 6, emisión 0,6.
+	for percent in [120.0, 100.0, 80.0, 60.0]:
+		var e := AbilityBalance.efficiency(percent, AbilityBalance.Target.UNDIRECTED, percent / 10.0, 6.0, 0.6)
+		assert_almost_eq(e, 1.0, 0.001, "referencia %d%%" % percent)
+
+
+func test_objetivo_multiplica_la_eficiencia() -> void:
+	var e := AbilityBalance.efficiency(60.0, AbilityBalance.Target.DIRECTED, 6.0, 6.0, 0.6)
+	assert_almost_eq(e, 1.2, 0.001, "dirigido ×1,2")
+	e = AbilityBalance.efficiency(60.0, AbilityBalance.Target.DIRECTED, 7.2, 6.0, 0.6)
+	assert_almost_eq(e, 1.0, 0.001, "subiendo el coste vuelve a 1")
+
+
+func test_mas_barata_exige_mas_enfriamiento() -> void:
+	var e := AbilityBalance.efficiency(60.0, AbilityBalance.Target.UNDIRECTED, 3.0, 12.0, 0.6)
+	assert_almost_eq(e, 1.0, 0.001, "mitad de coste con el doble de enfriamiento")
+
+
+func test_componentes_se_suman() -> void:
+	var ability := AbilityData.new()
+	ability.cost_resource = AbilityData.CostResource.STAMINA
+	ability.cost_amount = 12.0
+	ability.cooldown = 6.0
+	ability.cast_time = 0.6
+	ability.offense_percent = 50.0
+	ability.control_percent = 40.0
+	ability.mobility_percent = 30.0
+	assert_almost_eq(ability.efficiency(), 1.0, 0.001, "50 + 40 + 30 = 120")
+	assert_true(AbilityBalance.is_balanced(ability.efficiency()), "dentro del margen")
+
+
+func test_gratis_es_infinita() -> void:
+	var e := AbilityBalance.efficiency(100.0, AbilityBalance.Target.UNDIRECTED, 0.0, 6.0, 0.6)
+	assert_true(is_inf(e), "sin coste = desbalanceada")
+
+
+# --- Daño escalado y descripción ------------------------------------------------------
+
+func _stats_with(attributes: Attributes) -> StatsComponent:
+	var stats := StatsComponent.new()
+	stats.data = load("res://data/stats/player_stats.tres")
+	stats.attributes = attributes
+	stats.setup()
+	return stats
+
+
+func test_dano_escala_con_la_estadistica() -> void:
+	var ability := AreaAbility.new()
+	ability.offense_percent = 120.0
+	var stats := _stats_with(Attributes.new())   # daño físico 10
+	var value: Array = ability.get_scaled_values(stats, 0.0)["daño"]
+	assert_almost_eq(value[0], 12.0, 0.001, "120% de 10")
+	value = ability.get_scaled_values(stats, 5.0)["daño"]
+	assert_almost_eq(value[0], 18.0, 0.001, "120% de (10 + 5 del arma)")
+	stats.free()
+
+
+func test_descripcion_muestra_valor_y_porcentaje() -> void:
+	var ability := AreaAbility.new()
+	ability.offense_percent = 120.0
+	ability.description = "Inflige {daño} de daño."
+	var stats := _stats_with(Attributes.new())
+	var text := ability.describe(stats, 0.0)
+	assert_true(text.contains("]12[/color]"), "muestra 12")
+	assert_true(text.contains('hint="120%|daño físico"'), "el % va en el globo")
+	assert_false(text.contains("{daño}"), "no queda el marcador")
+	stats.free()
+
+
+func test_sin_dano_no_tiene_valores() -> void:
+	var ability := AreaAbility.new()
+	ability.damage_kind = AreaAbility.DamageKind.NONE
+	var stats := _stats_with(Attributes.new())
+	assert_true(ability.get_scaled_values(stats, 0.0).is_empty(), "Grito de guerra no escala daño")
+	stats.free()
+
+
+func test_coste_mixto_se_suma() -> void:
+	var ability := AbilityData.new()
+	ability.cost_resource = AbilityData.CostResource.STAMINA
+	ability.cost_amount = 6.0
+	ability.extra_cost_resource = AbilityData.CostResource.MANA
+	ability.extra_cost_amount = 6.0
+	ability.cooldown = 6.0
+	ability.cast_time = 0.6
+	ability.offense_percent = 120.0
+	assert_eq(ability.get_costs().size(), 2, "dos costos")
+	assert_almost_eq(ability.efficiency(), 1.0, 0.001, "6 + 6 = 12 para 120%")
+
+
+## Toda habilidad activa del juego debe quedar balanceada (E ≈ 1).
+func test_todas_las_habilidades_balanceadas() -> void:
+	for ability in AbilityLibrary.load_kind(AbilityData.Kind.ACTIVE):
+		assert_true(AbilityBalance.is_balanced(ability.efficiency()),
+			"%s: eficiencia %.2f" % [ability.display_name, ability.efficiency()])
