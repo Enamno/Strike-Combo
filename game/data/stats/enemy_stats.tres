@@ -14,7 +14,7 @@ maximum = 1.0
 script = ExtResource("2_pool")
 maximum = 40.0
 regen_rate = 12.0
-regen_delay = 2.0
+regen_delay = 1.1
 
 [sub_resource type="Resource" id="Pool_stamina"]
 script = ExtResource("2_pool")
