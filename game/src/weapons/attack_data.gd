@@ -4,7 +4,7 @@
 ##   [ startup ] -> [ active ] -> [ recovery ]
 ##                  hitbox ON     vulnerable; pedir el siguiente golpe en los primeros
 ##                                'combo_window' s lo encadena al terminar la recuperación
-## Base para todas las armas: 0,6 + 0,15 + 0,92 = 1,67 s por golpe (0,6 golpes/s).
+## Base para todas las armas: 0,35 + 0,1 + 0,55 = 1 s por golpe (1 golpe/s).
 class_name AttackData
 extends Resource
 

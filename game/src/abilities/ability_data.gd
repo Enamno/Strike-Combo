@@ -59,8 +59,8 @@ func total_cost() -> float:
 @export var offense_percent := 0.0     ## Ofensiva: 100% = 10 de daño
 @export var defense_percent := 0.0     ## Defensiva: 100% = 10 de daño bloqueado
 @export var utility_percent := 0.0     ## Utilidad: 100% = 10 HP curados
-@export var control_percent := 0.0     ## Control: 100% = 1,67 s de aturdimiento
-@export var mobility_percent := 0.0    ## Movilidad: 100% = 6,7 m
+@export var control_percent := 0.0     ## Control: 100% = 1 s de aturdimiento
+@export var mobility_percent := 0.0    ## Movilidad: 100% = 4 m
 
 
 # --- Descripción con valores escalados ---------------------------------------------

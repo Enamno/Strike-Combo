@@ -4,7 +4,7 @@
 ## - Cada golpe cuesta stamina al empezar. Sin stamina, la cadena se corta.
 ## - queue_next_attack() pide el siguiente golpe: se acepta desde la fase activa
 ##   hasta que cierra la ventana de combo, y se ejecuta al terminar la recuperación
-##   (ritmo base: 1 golpe cada ~1,67 s = 0,6 golpes/s; la Destreza lo acelera).
+##   (ritmo base: 1 golpe por segundo; la Destreza lo acelera).
 ## - El golpe final no encadena: hay que aguantar la recuperación completa
 ##   o cancelarla esquivando (try_dodge_cancel, cuesta stamina extra).
 ##

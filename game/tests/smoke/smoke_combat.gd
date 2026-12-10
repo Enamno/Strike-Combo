@@ -21,18 +21,18 @@ func _run(player: Player) -> void:
 	_press("attack_light")
 	await _wait(2)
 	_check_almost(player.stats.stamina.current, 100.0 - 15.0, "costo del golpe al empezar (10 daño + 5 espada)")
-	await _wait(38)   # ~0.67 s: fase activa del golpe 1 (0,6-0,75 s)
+	await _wait(22)   # ~0.4 s: fase activa del golpe 1 (0,35-0,45 s)
 	_check(_state(player) == &"Attack", "el clic debe iniciar el ataque")
 	_press("attack_light")
-	await _wait(100)  # golpe 2 (empieza al terminar el 1, a los 1,67 s) en fase activa
+	await _wait(60)   # golpe 2 (empieza al terminar el 1, a 1 s) en fase activa
 	_press("attack_light")
-	await _wait(64)   # golpe 3 iniciado
+	await _wait(40)   # golpe 3 iniciado (a los 2 s)
 	_check(_state(player) == &"Attack", "debe seguir atacando")
 	_check(player.state_machine.get_node("Attack").get_step_index() == 2, "el combo llega al tercer golpe")
 
 	# --- Un 4º clic no debe hacer nada: el combo es limitado ---
 	_press("attack_light")
-	await _wait(110)
+	await _wait(66)
 	_check(_state(player) == &"Move", "al terminar el combo vuelve a Move")
 
 	# --- Esquiva con i-frames ---

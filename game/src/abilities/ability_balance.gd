@@ -1,11 +1,11 @@
 ## Fórmula de eficiencia para balancear habilidades (ver docs/Spell Balance.xlsx).
 ##
-## Unidad común: 100% = 1 golpe básico de un personaje con 0 puntos (10 de daño, 1,67 s).
+## Unidad común: 100% = 1 golpe básico de un personaje con 0 puntos (10 de daño, 1 s).
 ##   Ofensiva  100% = 10 de daño
-##   Control   100% = 1,67 s de aturdimiento o retroceso (cancela 1 golpe)
+##   Control   100% = 1 s de aturdimiento o retroceso (cancela 1 golpe)
 ##   Defensiva 100% = 10 de daño bloqueado o escudo
 ##   Utilidad  100% = 10 HP curados
-##   Movilidad 100% = 6,7 m (caminar 4 m/s × 1,67 s)
+##   Movilidad 100% = 4 m (caminar 4 m/s × 1 s)
 ##
 ##        (Σ componentes %) × M_objetivo
 ## E = ─────────────────────────────────────────────

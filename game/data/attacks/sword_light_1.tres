@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_attack")
-startup_time = 0.6
-active_time = 0.15
-recovery_time = 0.92
-combo_window = 0.92
+startup_time = 0.35
+active_time = 0.1
+recovery_time = 0.55
+combo_window = 0.55

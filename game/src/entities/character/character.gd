@@ -41,8 +41,8 @@ signal vulnerable_changed(is_vulnerable: bool)
 @export_range(0.0, 1.0) var block_stamina_regen_multiplier := 0.4   ## Regeneración de stamina al bloquear
 @export var guard_break_duration := 1.2   ## Aturdido al romperse la guardia
 ## Retroceso al ser golpeado estando vulnerable. Debe durar al menos lo que el golpe
-## golpe a velocidad base (1,67 s, igual para todas las armas) para que el atacante alcance a pegar otra vez.
-@export var flinch_duration := 1.7
+## golpe a velocidad base (1 s, igual para todas las armas) para que el atacante alcance a pegar otra vez.
+@export var flinch_duration := 1.1
 @export var flinch_knockback := 0.5   ## Metros que empuja cada retroceso
 ## Postura (fracción) a la que debe volver para dejar de estar vulnerable.
 @export_range(0.0, 1.0) var vulnerable_recover_ratio := 0.5
