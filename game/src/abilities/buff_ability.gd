@@ -17,7 +17,8 @@ func get_scaled_values(stats: StatsComponent, _weapon_bonus: float) -> Dictionar
 	var power := stats.attributes.kindness() / 10.0
 	var values := {}
 	for pair in [["daño", effect.physical_damage_percent], ["daño_recibido", effect.damage_taken_percent],
-			["armadura", effect.armor_percent]]:
+			["armadura", effect.armor_percent], ["velocidad", effect.attack_speed_percent],
+			["movimiento", effect.move_speed_percent]]:
 		if pair[1] != 0.0:
 			# % real, y qué % de la Amabilidad es (30% con Amabilidad 10 = 300% de Amabilidad)
 			values[pair[0]] = [absf(pair[1]) * power, absf(pair[1]) * 10.0, "Amabilidad"]

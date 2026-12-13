@@ -61,6 +61,7 @@ func total_cost() -> float:
 @export var utility_percent := 0.0     ## Utilidad: 100% = 10 HP curados
 @export var control_percent := 0.0     ## Control: 100% = 1 s de aturdimiento
 @export var mobility_percent := 0.0    ## Movilidad: 100% = 4 m
+@export var other_percent := 0.0       ## Otros efectos valorados a mano (p. ej. ignorar armadura)
 
 
 # --- Descripción con valores escalados ---------------------------------------------
@@ -94,7 +95,7 @@ static func _number(value: float) -> String:
 
 
 func total_percent() -> float:
-	return offense_percent + defense_percent + utility_percent + control_percent + mobility_percent
+	return offense_percent + defense_percent + utility_percent + control_percent + mobility_percent + other_percent
 
 
 ## Eficiencia (debe ser ≈ 1). Ver AbilityBalance.

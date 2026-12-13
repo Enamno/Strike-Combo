@@ -14,6 +14,7 @@ var type := Type.PHYSICAL      ## Físico: contra armadura física. Mágico: con
 var posture_multiplier := 1.0  ## Multiplica la postura que quita (p. ej. Golpe aplastante ×2)
 var force_flinch := false      ## Provoca retroceso aunque el objetivo tenga postura
 var ignores_block := false     ## Atraviesa el bloqueo (Rompeguardias)
+var armor_ignore := 0.0        ## Fracción de la defensa que se ignora (0,5 = la mitad)
 
 
 static func create(attack_data: AttackData, attack_amount: float, pen := 0.0) -> DamageInfo:

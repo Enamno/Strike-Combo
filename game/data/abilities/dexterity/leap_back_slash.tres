@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ChargeAbility" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/abilities/charge_ability.gd" id="1_ability"]
+[ext_resource type="Script" path="res://src/abilities/area_ability.gd" id="2_area"]
+
+[sub_resource type="Resource" id="Resource_strike"]
+script = ExtResource("2_area")
+display_name = "Corte"
+offense_percent = 100.0
+radius = 2.0
+arc_degrees = 120.0
+max_targets = 1
+flash_color = Color(0.7, 1, 0.6, 0.4)
+
+[resource]
+script = ExtResource("1_ability")
+pre_strike = SubResource("Resource_strike")
+display_name = "Salto atrás y corte"
+description = "Cortas al enemigo de enfrente ({daño} de daño) y saltas {distancia} m hacia atrás."
+attribute = "dexterity"
+cost_resource = 1
+cost_amount = 19.0
+cooldown = 10.0
+offense_percent = 100.0
+mobility_percent = 100.0
+speed = 16.0
+hits_on_contact = false
+backwards = true

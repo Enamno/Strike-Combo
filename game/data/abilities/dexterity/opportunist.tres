@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="OpportunistPassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/opportunist.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Oportunista"
+description = "+25% de daño al golpear por la espalda."
+attribute = "dexterity"
+kind = 1

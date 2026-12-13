@@ -28,3 +28,13 @@ static func of(node: Node) -> PassiveAbility:
 	if character == null or character.abilities == null:
 		return null
 	return character.abilities.passive as PassiveAbility
+
+
+## Multiplica el costo de stamina de la evasión (Pies ligeros).
+func evade_cost_multiplier() -> float:
+	return 1.0
+
+
+## Al empezar una evasión con Shift (Flujo).
+func on_evade(_character: Character) -> void:
+	pass

@@ -108,9 +108,15 @@ func can_afford(stamina_cost: float) -> bool:
 	return stats.stamina.can_spend(stamina_cost)
 
 
-## Multiplicador de velocidad: Destreza × penalización por peso del equipo.
+## Multiplicador de velocidad: Destreza × penalización por peso del equipo × efectos activos.
 func get_speed_multiplier() -> float:
-	return stats.attributes.move_speed_multiplier() * equipment.get_speed_multiplier()
+	return stats.attributes.move_speed_multiplier() * equipment.get_speed_multiplier() \
+			* stats.effects.move_speed_multiplier()
+
+
+## Multiplicador de velocidad de ataque: Destreza × efectos activos (Frenesí, Flujo).
+func get_attack_speed_multiplier() -> float:
+	return stats.attributes.attack_speed_multiplier() * stats.effects.attack_speed_multiplier()
 
 
 ## Distancia de la evasión (Destreza).
@@ -119,8 +125,11 @@ func get_evade_distance() -> float:
 
 
 ## Costo de evadir: proporcional a la distancia; sube con el peso del equipo.
+## Efectos (Danza esquiva) y la pasiva (Pies ligeros) lo pueden bajar.
 func get_evade_cost() -> float:
-	return get_evade_distance() * evade_stamina_per_meter * equipment.get_dodge_cost_multiplier()
+	var passive := PassiveAbility.of(self)
+	return get_evade_distance() * evade_stamina_per_meter * equipment.get_dodge_cost_multiplier() \
+			* stats.effects.evade_cost_multiplier() * (passive.evade_cost_multiplier() if passive else 1.0)
 
 
 ## Hacia dónde evade. Por defecto, hacia atrás (las subclases pueden cambiarlo).

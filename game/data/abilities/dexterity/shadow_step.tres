@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChargeAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/charge_ability.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+display_name = "Paso sombrío"
+description = "Te desplazas rápidamente {distancia} m hacia donde apuntas."
+attribute = "dexterity"
+cost_resource = 1
+cost_amount = 18.0
+cooldown = 8.0
+mobility_percent = 150.0
+speed = 20.0
+hits_on_contact = false

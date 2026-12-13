@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="LightFeetPassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/light_feet.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Pies ligeros"
+description = "Evadir cuesta la mitad de stamina."
+attribute = "dexterity"
+kind = 1

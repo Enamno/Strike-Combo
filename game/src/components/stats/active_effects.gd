@@ -18,7 +18,7 @@ var _entries: Array[Entry] = []
 
 
 ## Aplica un efecto, o lo renueva si ya lo tenía de esa misma fuente.
-## kindness = Amabilidad de quien lo lanza.
+## kindness = potencia de quien lo lanza: Amabilidad (mejoras) o Rencor (debilitaciones).
 func apply(effect: StatusEffect, kindness := 10.0, source: Object = null) -> void:
 	var entry := _find(effect, source)
 	if entry == null:
@@ -80,6 +80,18 @@ func armor_multiplier() -> float:
 	return _multiplier(&"armor_percent")
 
 
+func attack_speed_multiplier() -> float:
+	return _multiplier(&"attack_speed_percent")
+
+
+func move_speed_multiplier() -> float:
+	return _multiplier(&"move_speed_percent")
+
+
+func evade_cost_multiplier() -> float:
+	return _multiplier(&"evade_cost_percent")
+
+
 func prevents_posture_loss() -> bool:
 	return _entries.any(func(e: Entry) -> bool: return e.effect.no_posture_loss)
 
@@ -109,3 +121,8 @@ func _find(effect: StatusEffect, source: Object) -> Entry:
 		if entry.effect == effect and entry.source == source:
 			return entry
 	return null
+
+
+## Efectos en curso (copia), en el orden en que se aplicaron. Para el HUD.
+func get_entries() -> Array[Entry]:
+	return _entries.duplicate()

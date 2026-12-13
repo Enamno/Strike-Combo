@@ -1,4 +1,4 @@
-## Pasivas de Fuerza: ganchos de PassiveAbility (sin escena: se llaman directo).
+## Pasivas (Fuerza, Destreza): ganchos de PassiveAbility sin escena (se llaman directo).
 extends "res://tests/test_case.gd"
 
 const DIR := "res://data/abilities/strength/"
@@ -22,3 +22,13 @@ func test_aplastar_postura_solo_golpes_basicos() -> void:
 	var skill := DamageInfo.create(null, 10.0)
 	passive.modify_outgoing(skill, null, null)
 	assert_eq(skill.posture_multiplier, 1.0, "las habilidades no")
+
+
+func test_hoja_certera_penetracion_en_golpes_basicos() -> void:
+	var passive := load("res://data/abilities/dexterity/true_edge.tres") as PassiveAbility
+	var info := _basic_hit()
+	passive.modify_outgoing(info, null, null)
+	assert_eq(info.penetration, 5.0, "+5 de penetración")
+	var skill := DamageInfo.create(null, 10.0)
+	passive.modify_outgoing(skill, null, null)
+	assert_eq(skill.penetration, 0.0, "las habilidades no")

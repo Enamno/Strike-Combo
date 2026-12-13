@@ -17,6 +17,17 @@ enum DamageKind { PHYSICAL, MAGIC, NONE }
 @export var damage_kind := DamageKind.PHYSICAL
 @export var posture_multiplier := 1.0   ## × la postura que quita el golpe
 @export var force_flinch := false       ## Retroceso aunque el objetivo tenga postura
+@export_range(0.0, 1.0) var armor_ignore := 0.0   ## Fracción de la armadura que ignora
+## Debilitación que aplica a cada objetivo alcanzado (escala con el Rencor de quien la lanza).
+@export var target_effect: StatusEffect
+
+@export_group("Varios golpes")
+## offense_percent se reparte entre los golpes (Ráfaga: 200% en 5 golpes = 40% cada uno).
+@export var hit_count := 1
+@export var hit_interval := 0.12
+## Parte del daño que sale de la velocidad de ataque en vez del daño físico
+## (0,5 = mitad y mitad: 20% daño + 20% vel. ataque por golpe).
+@export_range(0.0, 1.0) var attack_speed_share := 0.0
 
 @export_group("Área")
 @export var offset := 0.0               ## Metros hacia adelante del centro (0 = alrededor del personaje)
@@ -26,27 +37,46 @@ enum DamageKind { PHYSICAL, MAGIC, NONE }
 @export var flash_color := Color(1.0, 0.75, 0.3, 0.5)
 
 
-## Fracción del daño del personaje que hace (120% = 1,2).
+## Fracción del daño del personaje que hace CADA golpe (120% en 1 golpe = 1,2).
 func damage_scale() -> float:
-	return offense_percent / 100.0
+	return offense_percent / 100.0 / maxi(1, hit_count)
+
+
+## Daño físico de un golpe (antes del crítico y de los efectos).
+func physical_hit_power(stats: StatsComponent, weapon_bonus: float) -> float:
+	var base := stats.get_attack_power(weapon_bonus) * (1.0 - attack_speed_share) \
+			+ stats.attributes.attack_speed() * attack_speed_share
+	return base * damage_scale()
 
 
 func get_scaled_values(stats: StatsComponent, weapon_bonus: float) -> Dictionary:
+	var percent := offense_percent / maxi(1, hit_count)
+	var values := {}
 	match damage_kind:
 		DamageKind.PHYSICAL:
-			return {"daño": [stats.get_attack_power(weapon_bonus) * damage_scale(), offense_percent, "daño físico"]}
+			var source := "daño físico" if attack_speed_share == 0.0 else "daño físico y velocidad de ataque"
+			values["daño"] = [physical_hit_power(stats, weapon_bonus), percent, source]
 		DamageKind.MAGIC:
-			return {"daño": [stats.attributes.magic_damage() * damage_scale(), offense_percent, "daño mágico"]}
-	return {}
+			values["daño"] = [stats.attributes.magic_damage() * damage_scale(), percent, "daño mágico"]
+	if target_effect:
+		var power := stats.attributes.spite() / 10.0
+		values["ralentiza"] = [absf(target_effect.move_speed_percent) * power,
+			absf(target_effect.move_speed_percent) * 10.0, "Rencor"]
+	return values
 
 
 func activate(caster: Character) -> void:
 	var direction := caster.get_attack_direction()
 	direction.y = 0.0
 	direction = direction.normalized()
-	for target in find_targets(caster, direction):
-		_hit(caster, target)
-	_spawn_flash(caster, direction)
+	for i in maxi(1, hit_count):
+		if i > 0:
+			await caster.get_tree().create_timer(hit_interval, false, true).timeout
+			if not is_instance_valid(caster) or caster.is_dead() or caster.is_in_state(&"Flinch"):
+				return   # un retroceso corta la ráfaga
+		for target in find_targets(caster, direction):
+			_hit(caster, target)
+		_spawn_flash(caster, direction)
 
 
 ## Hurtboxes alcanzados (sin el propio), del más cercano al más lejano.
@@ -93,11 +123,14 @@ func _hit(caster: Character, target: Hurtbox) -> void:
 	if damage_kind == DamageKind.MAGIC:
 		info = caster.stats.roll_magic_damage(damage_scale())
 	else:
-		info = caster.stats.roll_damage(null, caster.get_weapon_bonus())
-		info.amount *= damage_scale()
+		var bonus := caster.get_weapon_bonus()
+		info = caster.stats.roll_damage(null, bonus)   # con crítico y efectos (Furia)
+		info.amount *= physical_hit_power(caster.stats, bonus) / maxf(0.001, caster.stats.get_attack_power(bonus))
 	info.posture_multiplier = posture_multiplier
 	info.force_flinch = force_flinch
-	target.receive_hit(info, caster)
+	info.armor_ignore = armor_ignore
+	if target.receive_hit(info, caster) and target_effect and target.stats:
+		target.stats.effects.apply(target_effect, caster.stats.attributes.spite(), caster)
 
 
 ## Destello provisorio que marca el área (esfera que se expande y desaparece).

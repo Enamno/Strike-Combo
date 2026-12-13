@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TrueEdgePassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/true_edge.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Hoja certera"
+description = "Tus golpes básicos ignoran 5 más de armadura."
+attribute = "dexterity"
+kind = 1

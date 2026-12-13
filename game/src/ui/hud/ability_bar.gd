@@ -1,5 +1,6 @@
 ## Barra de habilidades del HUD: 4 activas (teclas 1-4) + 1 pasiva (P),
-## con una barra de carga encima mientras se lanza una habilidad.
+## con una barra de carga encima mientras se lanza una habilidad y, más arriba, los
+## efectos activos (EffectIconView).
 class_name AbilityBar
 extends VBoxContainer
 
@@ -9,12 +10,19 @@ var _slots: Array[AbilitySlotView] = []
 var _passive_slot: AbilitySlotView
 var _cast_bar: ProgressBar
 var _name_label: Label
+var _effects_row: HBoxContainer
+var _effect_views: Array[EffectIconView] = []
 
 
 func _init() -> void:
 	alignment = BoxContainer.ALIGNMENT_END
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 4)
+
+	_effects_row = HBoxContainer.new()   # efectos activos, encima de todo
+	_effects_row.add_theme_constant_override("separation", 4)
+	_effects_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_effects_row)
 
 	_name_label = Label.new()
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -66,8 +74,26 @@ func _process(_delta: float) -> void:
 		view.queue_redraw()
 	_passive_slot.ability = _abilities.passive
 	_passive_slot.queue_redraw()
+	_update_effects()
 
 	_cast_bar.modulate.a = 1.0 if cast_state else 0.0
 	_name_label.text = cast_state.get_ability().display_name if cast_state and cast_state.get_ability() else ""
 	if cast_state:
 		_cast_bar.value = cast_state.get_progress()
+
+
+## Un cuadro por efecto activo (mejoras primero, luego debilitaciones).
+func _update_effects() -> void:
+	var entries := _character.stats.effects.get_entries()
+	entries.sort_custom(func(a, b) -> bool: return not a.effect.is_debuff and b.effect.is_debuff)
+	while _effect_views.size() < entries.size():
+		var view := EffectIconView.new()
+		_effects_row.add_child(view)
+		_effect_views.append(view)
+	for i in _effect_views.size():
+		var view := _effect_views[i]
+		view.visible = i < entries.size()
+		if view.visible:
+			view.effect = entries[i].effect
+			view.remaining = entries[i].remaining
+			view.queue_redraw()

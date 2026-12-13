@@ -10,11 +10,17 @@ extends Resource
 
 @export var display_name := ""
 @export var duration := 5.0
+## Debilitación (borde rojo en el HUD). false = mejora (borde verde).
+@export var is_debuff := false
+@export var icon: Texture2D
 
 @export_group("Modificadores (% con Amabilidad 10)")
 @export var physical_damage_percent := 0.0   ## Daño físico que hace
 @export var damage_taken_percent := 0.0      ## Daño que recibe (positivo = recibe más)
 @export var armor_percent := 0.0             ## Armadura física
+@export var attack_speed_percent := 0.0      ## Velocidad de ataque (Frenesí)
+@export var move_speed_percent := 0.0        ## Velocidad de movimiento (negativo = ralentiza)
+@export var evade_cost_percent := 0.0        ## Costo de stamina de la evasión (−100 = gratis)
 
 @export_group("Especiales (no escalan)")
 @export var no_posture_loss := false         ## Los golpes no le quitan postura

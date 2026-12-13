@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FlowPassive" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/flow.gd" id="1_passive"]
+[ext_resource type="Script" path="res://src/abilities/effects/status_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Resource_effect"]
+script = ExtResource("2_effect")
+display_name = "Flujo"
+duration = 2.0
+attack_speed_percent = 20.0
+
+[resource]
+script = ExtResource("1_passive")
+effect = SubResource("Resource_effect")
+display_name = "Flujo"
+description = "Cada evasión te da +20% de velocidad de ataque durante 2 s."
+attribute = "dexterity"
+kind = 1

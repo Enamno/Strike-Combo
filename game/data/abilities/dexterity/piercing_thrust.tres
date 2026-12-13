@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AreaAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/area_ability.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+display_name = "Estocada perforante"
+description = "Una estocada al frente que inflige {daño} de daño e ignora la mitad de la armadura."
+attribute = "dexterity"
+cost_resource = 1
+cost_amount = 15.0
+cooldown = 6.0
+cast_time = 0.4
+offense_percent = 100.0
+other_percent = 30.0
+armor_ignore = 0.5
+offset = 1.6
+radius = 1.0
+max_targets = 1
+flash_color = Color(0.9, 0.9, 1, 0.45)

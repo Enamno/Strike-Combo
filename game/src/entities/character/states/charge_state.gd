@@ -1,6 +1,6 @@
 ## Carga de una ChargeAbility (Embestida). msg: { "ability": ChargeAbility }
 ##
-## Avanza en línea recta hacia donde apuntaba al lanzarla hasta recorrer la distancia
+## Avanza en línea recta hacia donde apuntaba al lanzarla (o hacia atrás) hasta recorrer la distancia
 ## o chocar con el primer enemigo (lo golpea y se detiene). Un retroceso la interrumpe
 ## (reglas normales de postura).
 class_name ChargeState
@@ -20,13 +20,15 @@ func enter(msg: Dictionary = {}) -> void:
 	_direction.y = 0.0
 	_direction = _direction.normalized()
 	_remaining = _ability.get_distance(character.stats.attributes)
-	character.snap_facing(_direction)
+	character.snap_facing(_direction)   # sigue mirando al frente aunque salte hacia atrás
+	if _ability.backwards:
+		_direction = -_direction
 
 
 func physics_update(delta: float) -> void:
 	if _ability == null:
 		return
-	var target := _find_target()
+	var target := _find_target() if _ability.hits_on_contact else null
 	if target or _remaining <= 0.0:
 		if target:
 			_ability.hit(character, target)

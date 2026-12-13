@@ -10,6 +10,9 @@ var _velocity := Vector3.ZERO
 
 func enter(_msg: Dictionary = {}) -> void:
 	character.stats.stamina.spend(character.get_evade_cost())
+	var passive := PassiveAbility.of(character)
+	if passive:
+		passive.on_evade(character)
 	_elapsed = 0.0
 	_velocity = character.get_evade_direction() * (character.get_evade_distance() / character.evade_duration)
 

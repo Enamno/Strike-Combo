@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BuffAbility" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/abilities/buff_ability.gd" id="1_ability"]
+[ext_resource type="Script" path="res://src/abilities/effects/status_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Resource_effect"]
+script = ExtResource("2_effect")
+display_name = "Danza esquiva"
+duration = 4.0
+evade_cost_percent = -100.0
+
+[resource]
+script = ExtResource("1_ability")
+effect = SubResource("Resource_effect")
+display_name = "Danza esquiva"
+description = "Durante 4 s tus evasiones no cuestan stamina."
+attribute = "dexterity"
+cost_resource = 1
+cost_amount = 8.0
+cooldown = 15.0
+mobility_percent = 125.0

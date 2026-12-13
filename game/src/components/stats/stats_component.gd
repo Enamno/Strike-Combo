@@ -123,8 +123,10 @@ func get_physical_armor() -> float:
 
 ## Daño que llega tras la defensa: A² / (A + D), con penetración.
 ## Físico usa la armadura física; mágico, la defensa mágica (Sabiduría).
+## info.armor_ignore quita una fracción de la defensa antes (Estocada perforante).
 func mitigate(info: DamageInfo) -> float:
 	var defense := attributes.magic_defense() if info.type == DamageInfo.Type.MAGIC else get_physical_armor()
+	defense *= 1.0 - info.armor_ignore
 	return StatFormulas.mitigate(info.amount, defense, info.penetration)
 
 
