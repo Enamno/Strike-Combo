@@ -33,6 +33,11 @@ func receive_hit(info: DamageInfo, source: Node3D) -> bool:
 	if invulnerable:
 		return false
 
+	# Pasiva del atacante (Impulso, Ejecutor...): ajusta el golpe antes de las defensas
+	var passive := PassiveAbility.of(source)
+	if passive:
+		passive.modify_outgoing(info, source, owner)
+
 	var damage := stats.mitigate(info) if stats else info.amount
 	var blocked := block != null and not info.ignores_block and is_in_front(source)
 
@@ -47,6 +52,8 @@ func receive_hit(info: DamageInfo, source: Node3D) -> bool:
 			if owner and owner.has_method(&"get_posture_loss_multiplier") else 1.0
 	posture_multiplier *= info.posture_multiplier
 	var final_damage := stats.apply_damage(damage, posture_multiplier) if stats else damage
+	if passive:
+		passive.on_damage_dealt(info, source, owner, final_damage)   # p. ej. Sed de sangre
 	hit_received.emit(info, source, final_damage, blocked)
 
 	if blocked and stats and stats.stamina.is_depleted():

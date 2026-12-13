@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BloodthirstPassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/bloodthirst.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Sed de sangre"
+description = "Tus golpes básicos te curan el 10% del daño que hacen."
+attribute = "strength"
+kind = 1

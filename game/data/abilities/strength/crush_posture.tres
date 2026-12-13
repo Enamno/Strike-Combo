@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CrushPosturePassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/crush_posture.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Aplastar postura"
+description = "Tus golpes básicos quitan +50% de postura."
+attribute = "strength"
+kind = 1

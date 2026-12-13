@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ExecutionerPassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/executioner.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Ejecutor"
+description = "+30% de daño contra enemigos vulnerables o con menos del 30% de vida."
+attribute = "strength"
+kind = 1
