@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ArcaneEchoPassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/arcane_echo.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Eco arcano"
+description = "Tus hechizos (habilidades con costo de maná) tienen un 15% de probabilidad de no entrar en enfriamiento."
+attribute = "intelligence"
+kind = 1

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ProjectileAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/projectile_ability.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+display_name = "Rayo"
+description = "Un rayo instantáneo en línea recta (20 m) que inflige {daño} de daño mágico al primero que toca. Requiere orbe o bastón."
+attribute = "intelligence"
+damage_kind = 1
+cost_resource = 2
+cost_amount = 6.0
+cooldown = 6.0
+cast_time = 0.6
+required_categories = Array[int]([6, 7])
+offense_percent = 60.0
+max_range = 20.0
+projectile_radius = 0.4
+instant = true
+color = Color(0.75, 0.8, 1, 1)

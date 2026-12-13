@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnchantedBladePassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/enchanted_blade.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Hoja encantada"
+description = "Tus golpes básicos añaden un 30% de tu daño mágico como daño mágico extra."
+attribute = "intelligence"
+kind = 1

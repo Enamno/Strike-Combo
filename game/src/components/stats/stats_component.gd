@@ -117,7 +117,8 @@ func roll_damage(attack: AttackData, weapon_bonus := 0.0) -> DamageInfo:
 ## Daño mágico saliente: daño mágico (Inteligencia) × multiplicador, con penetración mágica. Sin crítico.
 func roll_magic_damage(power_multiplier := 1.0) -> DamageInfo:
 	mark_in_combat()
-	var info := DamageInfo.create(null, attributes.magic_damage() * power_multiplier, attributes.magic_penetration())
+	var info := DamageInfo.create(null, attributes.magic_damage() * power_multiplier * effects.magic_damage_multiplier(),
+			attributes.magic_penetration())
 	info.type = DamageInfo.Type.MAGIC
 	return info
 

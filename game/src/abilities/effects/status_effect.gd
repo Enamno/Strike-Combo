@@ -16,6 +16,7 @@ extends Resource
 
 @export_group("Modificadores (% con Amabilidad 10)")
 @export var physical_damage_percent := 0.0   ## Daño físico que hace
+@export var magic_damage_percent := 0.0      ## Daño mágico que hace (Sobrecarga arcana)
 @export var damage_taken_percent := 0.0      ## Daño que recibe (positivo = recibe más)
 @export var armor_percent := 0.0             ## Armadura física
 @export var attack_speed_percent := 0.0      ## Velocidad de ataque (Frenesí)

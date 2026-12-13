@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ChannelerPassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/channeler.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Canalizador"
+description = "Te mueves a velocidad normal mientras lanzas habilidades."
+attribute = "intelligence"
+kind = 1

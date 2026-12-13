@@ -58,3 +58,18 @@ func pays_stamina_with_health() -> bool:
 ## Postura (fracción del máximo) para dejar de estar vulnerable. < 0 = la normal del personaje.
 func vulnerable_recover_ratio() -> float:
 	return -1.0
+
+
+## Los costos de maná se pagan con vida (Magia de sangre).
+func pays_mana_with_health() -> bool:
+	return false
+
+
+## true = esta vez la habilidad no entra en enfriamiento (Eco arcano).
+func skips_cooldown(_ability: AbilityData) -> bool:
+	return false
+
+
+## Velocidad de movimiento al lanzar (fracción); < 0 = la de la habilidad (Canalizador).
+func casting_move_multiplier() -> float:
+	return -1.0

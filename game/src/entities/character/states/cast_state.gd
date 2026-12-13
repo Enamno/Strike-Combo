@@ -58,7 +58,10 @@ func physics_update(delta: float) -> void:
 
 	character.apply_gravity(delta)
 	if character.is_on_floor():
-		var speed := character.walk_speed * character.get_speed_multiplier() * _ability.cast_move_multiplier
+		var passive := character.abilities.owner_passive()
+		var move := passive.casting_move_multiplier() if passive and passive.casting_move_multiplier() >= 0.0 \
+				else _ability.cast_move_multiplier   # Canalizador
+		var speed := character.walk_speed * character.get_speed_multiplier() * move
 		character.accelerate_towards(character.get_move_direction(), speed, delta)
 	character.face_direction(character.get_attack_direction(), delta)
 	character.move_and_slide()
@@ -66,7 +69,7 @@ func physics_update(delta: float) -> void:
 
 func _release() -> void:
 	_finished = true
-	character.abilities.start_cooldown(_slot)
+	character.abilities.start_cooldown(_slot, true)
 	_ability.activate(character)
 	character.abilities.ability_cast.emit(_slot, _ability)
 	if state_machine.current_state == self:   # algunas pasan a otro estado (Embestida → Charge)

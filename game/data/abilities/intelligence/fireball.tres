@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ProjectileAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/projectile_ability.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+display_name = "Bola de fuego"
+description = "Lanzas una bola de fuego (15 m) que explota al impactar: {daño} de daño mágico a todos en 2 m. Requiere orbe, bastón o guantes."
+attribute = "intelligence"
+damage_kind = 1
+cost_resource = 2
+cost_amount = 8.0
+cooldown = 8.0
+cast_time = 0.8
+required_categories = Array[int]([6, 7, 8])
+target = 2
+offense_percent = 80.0
+speed = 25.0
+max_range = 15.0
+projectile_radius = 0.35
+explosion_radius = 2.0
+color = Color(1, 0.45, 0.1, 1)

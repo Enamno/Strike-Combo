@@ -111,6 +111,10 @@ func damage_multiplier() -> float:
 	return _multiplier(&"physical_damage_percent")
 
 
+func magic_damage_multiplier() -> float:
+	return _multiplier(&"magic_damage_percent")
+
+
 func damage_taken_multiplier() -> float:
 	return _multiplier(&"damage_taken_percent")
 

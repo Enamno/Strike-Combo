@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ProjectileAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/projectile_ability.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+display_name = "Onda cortante"
+description = "Un corte lanza una onda (12 m) que atraviesa a todos en línea: {daño} de daño mágico a cada uno. Requiere espada, mandoble, daga o hacha."
+attribute = "intelligence"
+damage_kind = 1
+cost_resource = 1
+cost_amount = 5.0
+extra_cost_resource = 2
+extra_cost_amount = 5.0
+cooldown = 8.0
+cast_time = 0.5
+required_categories = Array[int]([1, 2, 3, 4])
+target = 2
+offense_percent = 80.0
+speed = 22.0
+max_range = 12.0
+projectile_radius = 0.5
+pierce = true
+color = Color(0.6, 0.85, 1, 1)
+size = Vector3(1.4, 0.08, 0.3)

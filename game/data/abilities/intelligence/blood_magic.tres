@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BloodMagicPassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/blood_magic.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Magia de sangre"
+description = "Tus costos de maná se pagan con vida (nunca te matan)."
+attribute = "intelligence"
+kind = 1

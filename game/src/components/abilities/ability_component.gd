@@ -94,9 +94,10 @@ func pay_cost(slot: int) -> bool:
 	if ability == null or not can_pay(ability):
 		return false
 	for pair in ability.get_costs():
-		var pool := _pool_for(pair[0])
+		var resource := _effective_resource(pair[0])
+		var pool := _pool_for(resource)
 		if pool:
-			if pair[0] == AbilityData.CostResource.STAMINA:
+			if resource == AbilityData.CostResource.STAMINA:
 				stats.pay_stamina(pair[1])
 			else:
 				pool.spend(pair[1])
@@ -104,9 +105,14 @@ func pay_cost(slot: int) -> bool:
 
 
 ## Inicia el enfriamiento (al salir la habilidad, o al interrumpirse la emisión).
-func start_cooldown(slot: int) -> void:
+## released = la habilidad salió: la pasiva puede evitar el enfriamiento (Eco arcano).
+func start_cooldown(slot: int, released := false) -> void:
 	var ability := get_active(slot)
 	if ability == null:
+		return
+	var passive := owner_passive()
+	if released and passive and passive.skips_cooldown(ability):
+		cooldown_started.emit(slot, 0.0)
 		return
 	_cooldowns[ability] = ability.get_cooldown(stats.attributes)
 	cooldown_started.emit(slot, _cooldowns[ability])
@@ -115,13 +121,14 @@ func start_cooldown(slot: int) -> void:
 ## Tiene que alcanzar para todos sus costos (p. ej. stamina y maná).
 func can_pay(ability: AbilityData) -> bool:
 	for pair in ability.get_costs():
-		var pool := _pool_for(pair[0])
+		var resource := _effective_resource(pair[0])
+		var pool := _pool_for(resource)
 		if pool == null:
 			continue
-		if pair[0] == AbilityData.CostResource.HEALTH:
+		if resource == AbilityData.CostResource.HEALTH:
 			if pool.current <= pair[1]:   # pagar con vida nunca mata
 				return false
-		elif pair[0] == AbilityData.CostResource.STAMINA:
+		elif resource == AbilityData.CostResource.STAMINA:
 			if not stats.can_pay_stamina(pair[1]):   # Voluntad de hierro: el resto con vida
 				return false
 		elif not pool.can_spend(pair[1]):
@@ -149,3 +156,16 @@ func _pool_for(resource: AbilityData.CostResource) -> ResourcePool:
 		AbilityData.CostResource.HEALTH: return stats.health
 		AbilityData.CostResource.POSTURE: return stats.poise
 	return null
+
+
+## Pasiva equipada como PassiveAbility (null si no hay).
+func owner_passive() -> PassiveAbility:
+	return passive as PassiveAbility
+
+
+## Recurso con que se paga de verdad (Magia de sangre: el maná se paga con vida).
+func _effective_resource(resource: AbilityData.CostResource) -> AbilityData.CostResource:
+	var p := owner_passive()
+	if resource == AbilityData.CostResource.MANA and p and p.pays_mana_with_health():
+		return AbilityData.CostResource.HEALTH
+	return resource

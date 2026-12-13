@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BlinkAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/blink_ability.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+display_name = "Parpadeo"
+description = "Te teletransportas {distancia} m hacia donde apuntas (atraviesas enemigos, no paredes)."
+attribute = "intelligence"
+cost_resource = 2
+cost_amount = 16.0
+cooldown = 12.0
+mobility_percent = 200.0
