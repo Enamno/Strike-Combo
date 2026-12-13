@@ -31,6 +31,7 @@
 [ext_resource type="Script" path="res://src/abilities/ability_data.gd" id="92_ability_data"]
 [ext_resource type="Resource" path="res://data/abilities/intelligence/energy_strike.tres" id="93_energy_strike"]
 [ext_resource type="Script" path="res://src/entities/character/states/cast_state.gd" id="91_cast"]
+[ext_resource type="Script" path="res://src/entities/character/states/charge_state.gd" id="92_charge"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.3
@@ -98,6 +99,9 @@ script = ExtResource("42_evade")
 
 [node name="Cast" type="Node" parent="StateMachine"]
 script = ExtResource("91_cast")
+
+[node name="Charge" type="Node" parent="StateMachine"]
+script = ExtResource("92_charge")
 
 [node name="Dead" type="Node" parent="StateMachine" unique_id=1840650854]
 script = ExtResource("24_dead")

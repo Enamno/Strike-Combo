@@ -69,4 +69,5 @@ func _release() -> void:
 	character.abilities.start_cooldown(_slot)
 	_ability.activate(character)
 	character.abilities.ability_cast.emit(_slot, _ability)
-	state_machine.transition_to(character.idle_state)
+	if state_machine.current_state == self:   # algunas pasan a otro estado (Embestida → Charge)
+		state_machine.transition_to(character.idle_state)

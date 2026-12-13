@@ -12,6 +12,7 @@ var _bandit: Enemy
 func _initialize() -> void:
 	var arena: Node = load("res://scenes/levels/test_arena.tscn").instantiate()
 	arena.get_node("Player/StatsComponent").attributes = Attributes.new()
+	arena.get_node("Dummies").free()   # solo el Bandido: los muñecos estorban a la Embestida
 	root.add_child(arena)
 	_run.call_deferred(arena)
 
@@ -50,6 +51,26 @@ func _run(arena: Node) -> void:
 	await _cast("strength/war_cry", 28)
 	_check(is_equal_approx(_bandit.stats.health.current, health), "el grito no hace daño")
 	_check(_bandit.is_in_state(&"Flinch"), "el grito provoca retroceso")
+
+	# --- Embestida: carga hasta el Bandido (a 3 m), lo golpea con retroceso y se detiene ---
+	await _wait(110)
+	await _prepare(Vector3(0, 0, -3.0))
+	health = _bandit.stats.health.current
+	var start := _player.global_position
+	await _cast("strength/charge", 30)
+	_check(_bandit.stats.health.current < health, "la embestida daña al primero que toca")
+	_check(_bandit.is_in_state(&"Flinch"), "la embestida provoca retroceso")
+	var moved := start.distance_to(_player.global_position)
+	_check(moved > 1.0 and moved < 3.0, "se detiene al chocar (avanzó %.2f m)" % moved)
+	_check(not _player.is_in_state(&"Charge"), "la carga termina")
+
+	# --- Embestida sin nadie delante: recorre 4 m (0 puntos) ---
+	await _wait(110)
+	await _prepare(Vector3(0, 0, 6.0))   # Bandido detrás
+	start = _player.global_position
+	await _cast("strength/charge", 40)
+	moved = start.distance_to(_player.global_position)
+	_check(absf(moved - 4.0) < 0.3, "recorre 4 m (avanzó %.2f m)" % moved)
 
 	if _errors.is_empty():
 		print("SMOKE OK: habilidades de Fuerza funcionando")

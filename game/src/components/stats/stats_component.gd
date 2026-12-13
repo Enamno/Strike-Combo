@@ -21,6 +21,9 @@ var poise: ResourcePool
 ## Armadura extra del equipo. La asigna EquipmentComponent.
 var bonus_armor := 0.0
 
+## Efectos temporales activos (Furia, Piel de hierro...).
+var effects := ActiveEffects.new()
+
 var _combat_timer := 0.0
 var _pools_from_attributes := false
 var _initialized := false
@@ -36,6 +39,7 @@ func setup() -> void:
 		push_error("StatsComponent: falta asignar 'data' (StatsData).")
 		return
 	_combat_timer = 0.0
+	effects.clear()
 	if not _initialized:   # se decide una vez: ¿tiene atributos propios?
 		_initialized = true
 		_pools_from_attributes = attributes != null
@@ -66,6 +70,7 @@ func _physics_process(delta: float) -> void:
 	if health == null:
 		return
 	_combat_timer -= delta
+	effects.tick(delta)
 	stamina.tick(delta)
 	poise.tick(delta)
 	if not is_in_combat():   # vida y maná: solo fuera de combate
@@ -92,7 +97,10 @@ func get_attack_power(weapon_bonus := 0.0) -> float:
 ## Calcula un golpe saliente (tira el crítico).
 func roll_damage(attack: AttackData, weapon_bonus := 0.0) -> DamageInfo:
 	mark_in_combat()   # se llama al conectar un golpe
-	var info := DamageInfo.create(attack, get_attack_power(weapon_bonus), attributes.physical_penetration())
+	var info := DamageInfo.create(attack, get_attack_power(weapon_bonus) * effects.damage_multiplier(),
+			attributes.physical_penetration())
+	if attack and effects.consume_ignore_block():   # solo golpes básicos (Rompeguardias)
+		info.ignores_block = true
 	if randf() < attributes.crit_chance():
 		info.is_critical = true
 		info.amount *= attributes.crit_damage()
@@ -110,7 +118,7 @@ func roll_magic_damage(power_multiplier := 1.0) -> DamageInfo:
 # --- Defensa ---
 
 func get_physical_armor() -> float:
-	return attributes.physical_armor() + bonus_armor
+	return (attributes.physical_armor() + bonus_armor) * effects.armor_multiplier()
 
 
 ## Daño que llega tras la defensa: A² / (A + D), con penetración.
@@ -123,10 +131,13 @@ func mitigate(info: DamageInfo) -> float:
 ## Aplica daño ya mitigado. La postura baja lo mismo que la vida (× posture_multiplier,
 ## que depende de lo que hace el personaje: ver Character.get_posture_loss_multiplier):
 ## más armadura = más difícil de romper.
+## Los efectos activos pueden subir el daño recibido o evitar la pérdida de postura.
 func apply_damage(damage: float, posture_multiplier := 1.0) -> float:
 	mark_in_combat()
+	damage *= effects.damage_taken_multiplier()
 	health.reduce(damage)
-	poise.reduce(damage * posture_multiplier)
+	if not effects.prevents_posture_loss():
+		poise.reduce(damage * posture_multiplier)
 	return damage
 
 

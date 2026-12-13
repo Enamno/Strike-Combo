@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChargeAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/charge_ability.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+display_name = "Embestida"
+description = "Cargas {distancia} m hacia adelante. El primer enemigo que tocas recibe {daño} de daño y retrocede."
+attribute = "strength"
+cost_resource = 1
+cost_amount = 21.0
+cooldown = 12.0
+offense_percent = 60.0
+control_percent = 100.0
+mobility_percent = 100.0
