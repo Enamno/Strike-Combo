@@ -82,7 +82,7 @@ func _start_step() -> void:
 	_weapon = character.equipment.get_weapon(current_hand)
 
 	var attack: AttackData = step.attack
-	character.stats.stamina.spend(character.get_attack_cost(current_hand))   # se verificó con can_afford
+	character.stats.pay_stamina(character.get_attack_cost(current_hand))   # se verificó con can_afford
 	_timeline = AttackTimeline.new(attack)
 	_speed = character.get_attack_speed_multiplier()
 	_input_buffered = false

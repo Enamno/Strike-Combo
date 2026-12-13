@@ -70,12 +70,19 @@ func _physics_process(delta: float) -> void:
 	if health == null:
 		return
 	_combat_timer -= delta
+	var healing := effects.healing(delta)   # Regeneración: también en combate
+	if healing > 0.0:
+		health.restore(healing)
 	effects.tick(delta)
 	stamina.tick(delta)
 	poise.tick(delta)
 	if not is_in_combat():   # vida y maná: solo fuera de combate
 		health.tick(delta)
 		mana.tick(delta)
+	else:   # en combate, la pasiva puede dejar parte de la regeneración (Sangre caliente)
+		var passive := _passive()
+		if passive and passive.combat_health_regen_ratio() > 0.0:
+			health.restore(health.config.regen_rate * passive.combat_health_regen_ratio() * delta)
 
 
 ## En combate durante OUT_OF_COMBAT_TIME s tras dar o recibir daño.
@@ -134,13 +141,47 @@ func mitigate(info: DamageInfo) -> float:
 ## que depende de lo que hace el personaje: ver Character.get_posture_loss_multiplier):
 ## más armadura = más difícil de romper.
 ## Los efectos activos pueden subir el daño recibido o evitar la pérdida de postura.
+## Los escudos protegen la vida, no la postura. Un golpe mortal puede evitarse con la
+## pasiva (Último aliento).
 func apply_damage(damage: float, posture_multiplier := 1.0) -> float:
 	mark_in_combat()
 	damage *= effects.damage_taken_multiplier()
-	health.reduce(damage)
 	if not effects.prevents_posture_loss():
 		poise.reduce(damage * posture_multiplier)
+	var to_health := effects.absorb(damage)
+	if to_health >= health.current:
+		var passive := _passive()
+		if passive and passive.on_lethal_damage(self):
+			to_health = maxf(0.0, health.current - 1.0)
+	health.reduce(to_health)
 	return damage
+
+
+# --- Stamina (con la pasiva Voluntad de hierro, lo que falta se paga con vida) ---
+
+## ¿Alcanza para pagar 'amount' de stamina? Pagar con vida nunca mata.
+func can_pay_stamina(amount: float) -> bool:
+	if stamina.can_spend(amount):
+		return true
+	var passive := _passive()
+	return passive != null and passive.pays_stamina_with_health() \
+			and stamina.current + health.current - 1.0 >= amount
+
+
+## Paga stamina; si no alcanza y la pasiva lo permite, el resto sale de la vida.
+func pay_stamina(amount: float) -> bool:
+	if stamina.spend(amount):
+		return true
+	if not can_pay_stamina(amount):
+		return false
+	var missing := amount - stamina.current
+	stamina.reduce(stamina.current)
+	health.reduce(missing)
+	return true
+
+
+func _passive() -> PassiveAbility:
+	return PassiveAbility.of(owner) if owner else null
 
 
 func is_dead() -> bool:

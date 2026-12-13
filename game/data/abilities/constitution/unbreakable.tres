@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="UnbreakablePassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/unbreakable.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Inquebrantable"
+description = "Dejas de estar vulnerable al recuperar el 25% de la postura (en vez del 50%)."
+attribute = "constitution"
+kind = 1

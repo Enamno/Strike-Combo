@@ -8,7 +8,7 @@ var _direction := Vector3.ZERO
 
 
 func enter(msg: Dictionary = {}) -> void:
-	character.stats.stamina.spend(character.get_dodge_cost() + msg.get("extra_cost", 0.0))
+	character.stats.pay_stamina(character.get_dodge_cost() + msg.get("extra_cost", 0.0))
 	_elapsed = 0.0
 
 	# El cuerpo no gira: se esquiva de lado, atrás o adelante manteniendo la mirada.

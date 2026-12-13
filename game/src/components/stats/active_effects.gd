@@ -13,6 +13,7 @@ class Entry:
 	var remaining := 0.0
 	var power := 1.0          ## Amabilidad / 10 al aplicarse
 	var block_hits := 0       ## Golpes que atraviesan el bloqueo que le quedan
+	var shield := 0.0         ## Escudo que le queda
 
 var _entries: Array[Entry] = []
 
@@ -29,6 +30,7 @@ func apply(effect: StatusEffect, kindness := 10.0, source: Object = null) -> voi
 	entry.remaining = effect.duration
 	entry.power = kindness / 10.0
 	entry.block_hits = effect.ignore_block_hits
+	entry.shield = effect.shield * entry.power
 	changed.emit()
 
 
@@ -41,6 +43,43 @@ func tick(delta: float) -> void:
 			expired = true
 	if expired:
 		changed.emit()
+
+
+## Vida que curan los efectos en este frame (sin pasarse de lo que les queda).
+## Llamar ANTES de tick().
+func healing(delta: float) -> float:
+	var total := 0.0
+	for entry in _entries:
+		total += entry.effect.health_per_second * entry.power * minf(delta, maxf(0.0, entry.remaining))
+	return total
+
+
+## Los escudos absorben el daño (el más antiguo primero). Devuelve el daño que pasa.
+## Un escudo agotado termina su efecto.
+func absorb(damage: float) -> float:
+	for entry in _entries.duplicate():
+		if damage <= 0.0:
+			break
+		if entry.effect.shield > 0.0:
+			var taken := minf(entry.shield, damage)
+			entry.shield -= taken
+			damage -= taken
+			if entry.shield <= 0.0:
+				_entries.erase(entry)
+				changed.emit()
+	return damage
+
+
+## Escudo total que queda.
+func shield_amount() -> float:
+	var total := 0.0
+	for entry in _entries:
+		total += entry.shield
+	return total
+
+
+func prevents_flinch() -> bool:
+	return _entries.any(func(e: Entry) -> bool: return e.effect.no_flinch)
 
 
 func clear() -> void:

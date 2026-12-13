@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AreaAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/area_ability.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+display_name = "Golpe de hombro"
+description = "Un empujón al frente que inflige {daño} de daño y quita el cuádruple de postura."
+attribute = "constitution"
+cost_resource = 1
+cost_amount = 14.0
+cooldown = 8.0
+cast_time = 0.3
+offense_percent = 60.0
+other_percent = 90.0
+posture_multiplier = 4.0
+offset = 1.2
+radius = 1.1
+max_targets = 1
+flash_color = Color(0.85, 0.7, 0.5, 0.45)

@@ -87,3 +87,29 @@ func test_fuentes_distintas_se_acumulan() -> void:
 	assert_eq(effects.count(_fury()), 2, "la misma fuente renueva, no suma")
 	effects.tick(8.1)
 	assert_false(effects.has(_fury()), "cada una expira por su cuenta")
+
+
+func test_escudo_absorbe_y_se_agota() -> void:
+	var stats := _make_stats()
+	var shield := (load("res://data/abilities/constitution/flesh_shield.tres") as BuffAbility).effect
+	stats.effects.apply(shield, 10.0)
+	var health := stats.health.current
+	stats.apply_damage(20.0)
+	assert_eq(stats.health.current, health, "el escudo absorbe 20 de 30")
+	stats.apply_damage(20.0)
+	assert_almost_eq(stats.health.current, health - 10.0, 0.001, "pasan 10")
+	assert_false(stats.effects.has(shield), "escudo agotado = efecto terminado")
+	stats.free()
+
+
+func test_regeneracion_cura_en_combate() -> void:
+	var stats := _make_stats()
+	var regen := (load("res://data/abilities/constitution/regeneration.tres") as BuffAbility).effect
+	stats.health.reduce(50.0)
+	stats.effects.apply(regen, 10.0)
+	var health := stats.health.current
+	for i in 60:
+		stats.mark_in_combat()   # sin la regeneración normal (fuera de combate)
+		stats._physics_process(0.1)
+	assert_almost_eq(stats.health.current, health + 30.0, 0.5, "30 de vida en 6 s")
+	stats.free()

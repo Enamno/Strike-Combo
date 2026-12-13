@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuffAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/buff_ability.gd" id="1_ability"]
+[ext_resource type="Script" path="res://src/abilities/effects/status_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Resource_effect"]
+script = ExtResource("2_effect")
+display_name = "Escudo de carne"
+duration = 5.0
+shield = 30.0
+
+[resource]
+script = ExtResource("1_ability")
+effect = SubResource("Resource_effect")
+display_name = "Escudo de carne"
+description = "Un escudo absorbe {escudo} de daño a tu vida durante 5 s."
+attribute = "constitution"
+cost_resource = 1
+cost_amount = 15.0
+cooldown = 15.0
+cast_time = 0.3
+defense_percent = 300.0

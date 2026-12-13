@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuffAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/buff_ability.gd" id="1_ability"]
+[ext_resource type="Script" path="res://src/abilities/effects/status_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Resource_effect"]
+script = ExtResource("2_effect")
+display_name = "Aguante"
+duration = 6.0
+damage_taken_percent = -30.0
+move_speed_percent = -15.0
+
+[resource]
+script = ExtResource("1_ability")
+effect = SubResource("Resource_effect")
+display_name = "Aguante"
+description = "Durante 6 s recibes −{daño_recibido}% de daño, pero te mueves un {movimiento}% más lento."
+attribute = "constitution"
+cost_resource = 1
+cost_amount = 5.0
+cooldown = 18.0
+defense_percent = 180.0
+mobility_percent = -90.0

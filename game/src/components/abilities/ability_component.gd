@@ -96,7 +96,10 @@ func pay_cost(slot: int) -> bool:
 	for pair in ability.get_costs():
 		var pool := _pool_for(pair[0])
 		if pool:
-			pool.spend(pair[1])
+			if pair[0] == AbilityData.CostResource.STAMINA:
+				stats.pay_stamina(pair[1])
+			else:
+				pool.spend(pair[1])
 	return true
 
 
@@ -117,6 +120,9 @@ func can_pay(ability: AbilityData) -> bool:
 			continue
 		if pair[0] == AbilityData.CostResource.HEALTH:
 			if pool.current <= pair[1]:   # pagar con vida nunca mata
+				return false
+		elif pair[0] == AbilityData.CostResource.STAMINA:
+			if not stats.can_pay_stamina(pair[1]):   # Voluntad de hierro: el resto con vida
 				return false
 		elif not pool.can_spend(pair[1]):
 			return false

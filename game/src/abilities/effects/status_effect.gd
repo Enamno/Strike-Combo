@@ -21,8 +21,11 @@ extends Resource
 @export var attack_speed_percent := 0.0      ## Velocidad de ataque (Frenesí)
 @export var move_speed_percent := 0.0        ## Velocidad de movimiento (negativo = ralentiza)
 @export var evade_cost_percent := 0.0        ## Costo de stamina de la evasión (−100 = gratis)
+@export var health_per_second := 0.0         ## Curación por segundo, también en combate (Regeneración)
+@export var shield := 0.0                    ## Absorbe este daño antes que la vida; al agotarse termina
 
 @export_group("Especiales (no escalan)")
 @export var no_posture_loss := false         ## Los golpes no le quitan postura
+@export var no_flinch := false               ## No sufre retroceso (Inamovible)
 ## Próximos golpes básicos que atraviesan el bloqueo (se gastan al golpear).
 @export var ignore_block_hits := 0

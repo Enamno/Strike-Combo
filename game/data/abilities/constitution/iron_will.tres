@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="IronWillPassive" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/passives/iron_will.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+display_name = "Voluntad de hierro"
+description = "Si no te alcanza la stamina, pagas el resto con vida (nunca te mata)."
+attribute = "constitution"
+kind = 1

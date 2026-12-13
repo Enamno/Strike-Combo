@@ -105,7 +105,7 @@ func wants_block() -> bool:
 # --- Consultas ---------------------------------------------------------------
 
 func can_afford(stamina_cost: float) -> bool:
-	return stats.stamina.can_spend(stamina_cost)
+	return stats.can_pay_stamina(stamina_cost)
 
 
 ## Multiplicador de velocidad: Destreza × penalización por peso del equipo × efectos activos.
@@ -276,8 +276,9 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 
 ## Retroceso inmediato (sin acciones durante flinch_duration), empujado lejos de 'source'.
 ## Lo usan los golpes recibidos y habilidades como Grito de guerra.
+## Un efecto activo (Inamovible) lo evita.
 func force_flinch(source: Node3D) -> void:
-	if not is_dead():
+	if not is_dead() and not stats.effects.prevents_flinch():
 		state_machine.transition_to(&"Flinch", {"duration": flinch_duration, "from": source})
 
 
@@ -300,7 +301,11 @@ func _on_poise_broken() -> void:
 
 
 func _on_poise_changed(current: float, maximum: float) -> void:
-	if is_vulnerable and current >= maximum * vulnerable_recover_ratio:
+	var passive := PassiveAbility.of(self)
+	var ratio := vulnerable_recover_ratio
+	if passive and passive.vulnerable_recover_ratio() >= 0.0:   # Inquebrantable
+		ratio = passive.vulnerable_recover_ratio()
+	if is_vulnerable and current >= maximum * ratio:
 		_set_vulnerable(false)
 
 

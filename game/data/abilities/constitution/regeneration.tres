@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuffAbility" format=3]
+
+[ext_resource type="Script" path="res://src/abilities/buff_ability.gd" id="1_ability"]
+[ext_resource type="Script" path="res://src/abilities/effects/status_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Resource_effect"]
+script = ExtResource("2_effect")
+display_name = "Regeneración"
+duration = 6.0
+health_per_second = 5.0
+
+[resource]
+script = ExtResource("1_ability")
+effect = SubResource("Resource_effect")
+display_name = "Regeneración"
+description = "Curas {curación} de vida durante 6 s, también en combate."
+attribute = "constitution"
+cost_resource = 1
+cost_amount = 10.0
+cooldown = 20.0
+cast_time = 0.5
+utility_percent = 300.0

@@ -38,3 +38,23 @@ func evade_cost_multiplier() -> float:
 ## Al empezar una evasión con Shift (Flujo).
 func on_evade(_character: Character) -> void:
 	pass
+
+
+## Fracción de la regeneración de vida que sigue en combate (Sangre caliente). 0 = nada.
+func combat_health_regen_ratio() -> float:
+	return 0.0
+
+
+## Un golpe lo dejaría en 0 de vida: true = sobrevive con 1 (Último aliento).
+func on_lethal_damage(_stats: StatsComponent) -> bool:
+	return false
+
+
+## Si no alcanza la stamina, ¿paga el resto con vida? (Voluntad de hierro)
+func pays_stamina_with_health() -> bool:
+	return false
+
+
+## Postura (fracción del máximo) para dejar de estar vulnerable. < 0 = la normal del personaje.
+func vulnerable_recover_ratio() -> float:
+	return -1.0
