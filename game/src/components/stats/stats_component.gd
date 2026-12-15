@@ -20,6 +20,9 @@ var poise: ResourcePool
 
 ## Armadura extra del equipo. La asigna EquipmentComponent.
 var bonus_armor := 0.0
+## Modificador neto de daño del equipo (suma de todas las piezas; ver StatFormulas.equipment).
+var bonus_physical_damage := 0.0
+var bonus_magic_damage := 0.0
 
 ## Efectos temporales activos (Furia, Piel de hierro...).
 var effects := ActiveEffects.new()
@@ -96,12 +99,22 @@ func mark_in_combat() -> void:
 
 # --- Ataque ---
 
-## Ataque base: daño físico + bono del arma. También es el costo de stamina del golpe.
+## ORDEN DEL DAÑO (igual para todos los personajes):
+##   1. Base         daño físico / mágico del atributo
+##   2. Arma         + bono plano del arma
+##   3. Equipamiento modificador neto simétrico (StatFormulas.equipment)
+##   4. Efectos      × (1 + suma de % de mejoras y debilitamientos)
+##   5. Habilidades  × % de la habilidad activa (golpe básico = 100 %), luego × pasiva (en Hurtbox)
+##   6. Crítico      × daño crítico, al final (DamageInfo.apply_critical, en Hurtbox)
+##   → Defensas del objetivo: A² / (A + D)
+## Dentro de una etapa los % se suman; las etapas se multiplican entre sí.
+
+## Ataque base (etapas 1-3): daño físico + arma, con equipo. También es el costo de stamina del golpe.
 func get_attack_power(weapon_bonus := 0.0) -> float:
-	return attributes.physical_damage() + weapon_bonus
+	return StatFormulas.equipment(attributes.physical_damage() + weapon_bonus, bonus_physical_damage)
 
 
-## Calcula un golpe saliente (tira el crítico).
+## Golpe físico saliente (etapas 1-4). Tira el crítico, pero se aplica al final.
 func roll_damage(attack: AttackData, weapon_bonus := 0.0) -> DamageInfo:
 	mark_in_combat()   # se llama al conectar un golpe
 	var info := DamageInfo.create(attack, get_attack_power(weapon_bonus) * effects.damage_multiplier(),
@@ -110,14 +123,16 @@ func roll_damage(attack: AttackData, weapon_bonus := 0.0) -> DamageInfo:
 		info.ignores_block = true
 	if randf() < attributes.crit_chance():
 		info.is_critical = true
-		info.amount *= attributes.crit_damage()
+		info.crit_multiplier = attributes.crit_damage()
 	return info
 
 
-## Daño mágico saliente: daño mágico (Inteligencia) × multiplicador, con penetración mágica. Sin crítico.
+## Daño mágico saliente (etapas 1-5): daño mágico con equipo × efectos × % de la habilidad.
+## Con penetración mágica. Sin crítico.
 func roll_magic_damage(power_multiplier := 1.0) -> DamageInfo:
 	mark_in_combat()
-	var info := DamageInfo.create(null, attributes.magic_damage() * power_multiplier * effects.magic_damage_multiplier(),
+	var power := StatFormulas.equipment(attributes.magic_damage(), bonus_magic_damage)
+	var info := DamageInfo.create(null, power * effects.magic_damage_multiplier() * power_multiplier,
 			attributes.magic_penetration())
 	info.type = DamageInfo.Type.MAGIC
 	return info
@@ -144,11 +159,14 @@ func mitigate(info: DamageInfo) -> float:
 ## Los efectos activos pueden subir el daño recibido o evitar la pérdida de postura.
 ## Los escudos protegen la vida, no la postura. Un golpe mortal puede evitarse con la
 ## pasiva (Último aliento).
-func apply_damage(damage: float, posture_multiplier := 1.0) -> float:
+## health_ratio: parte que llega a la vida (el bloqueo solo protege la vida; la postura
+## baja con el daño completo). Devuelve el daño a la vida (antes de escudos).
+func apply_damage(damage: float, posture_multiplier := 1.0, health_ratio := 1.0) -> float:
 	mark_in_combat()
 	damage *= effects.damage_taken_multiplier()
 	if not effects.prevents_posture_loss():
 		poise.reduce(damage * posture_multiplier)
+	damage *= health_ratio
 	var to_health := effects.absorb(damage)
 	if to_health >= health.current:
 		var passive := _passive()

@@ -1,7 +1,8 @@
-## Zona que RECIBE golpes. Aplica el daño (tras armadura y bloqueo) a la vida y la postura.
+## Zona que RECIBE golpes. Aplica el daño (tras armadura) a la vida y la postura.
 ##
 ## Bloqueo: mientras 'block' no sea null, los golpes que llegan de frente
-## (dentro de block.angle_degrees) se absorben en parte a cambio de stamina (1 por punto absorbido).
+## (dentro de block.angle_degrees) pierden menos VIDA (block.damage_reduction). La stamina
+## (1 por punto) y la postura pagan el daño completo tras la armadura.
 ## Si la stamina se agota al bloquear, la guardia se rompe.
 class_name Hurtbox
 extends Area3D
@@ -37,21 +38,24 @@ func receive_hit(info: DamageInfo, source: Node3D) -> bool:
 	var passive := PassiveAbility.of(source)
 	if passive:
 		passive.modify_outgoing(info, source, owner)
+	info.apply_critical()   # el crítico va al final del orden del daño
 
 	var damage := stats.mitigate(info) if stats else info.amount
 	var blocked := block != null and not info.ignores_block and is_in_front(source)
 
+	# El bloqueo solo protege la vida. Stamina y postura pagan el daño completo tras la armadura.
+	var health_ratio := 1.0
 	if blocked:
-		var absorbed := damage * block.damage_reduction
-		damage -= absorbed
+		health_ratio = 1.0 - block.damage_reduction
 		if stats:
-			stats.stamina.reduce(absorbed)   # 1 de stamina por cada punto mitigado
+			stats.stamina.reduce(damage)   # 1 de stamina por punto de daño tras la armadura
 
 	# La postura se desgasta más o menos según lo que hace (atacando, bloqueando, quieto)
 	var posture_multiplier: float = owner.get_posture_loss_multiplier() \
 			if owner and owner.has_method(&"get_posture_loss_multiplier") else 1.0
 	posture_multiplier *= info.posture_multiplier
-	var final_damage := stats.apply_damage(damage, posture_multiplier) if stats else damage
+	var final_damage := stats.apply_damage(damage, posture_multiplier, health_ratio) \
+			if stats else damage * health_ratio
 	if passive:
 		passive.on_damage_dealt(info, source, owner, final_damage)   # p. ej. Sed de sangre
 	hit_received.emit(info, source, final_damage, blocked)

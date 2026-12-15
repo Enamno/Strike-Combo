@@ -5,6 +5,6 @@
 ; Bloqueo con los brazos (sin armas): absorbe poco y cansa mucho.
 [resource]
 script = ExtResource("1_block")
-damage_reduction = 0.3
+damage_reduction = 0.0
 angle_degrees = 70.0
 move_speed_multiplier = 0.6

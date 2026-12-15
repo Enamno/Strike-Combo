@@ -10,7 +10,7 @@
 
 [sub_resource type="Resource" id="Block"]
 script = ExtResource("9_block")
-damage_reduction = 0.6
+damage_reduction = 0.3
 
 [resource]
 script = ExtResource("1_weapon")

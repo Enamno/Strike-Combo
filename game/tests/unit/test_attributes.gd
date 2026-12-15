@@ -79,6 +79,26 @@ func test_golpe_usa_atributos_y_bono_del_arma() -> void:
 	stats.free()
 
 
+func test_modificador_simetrico_del_equipo() -> void:
+	assert_almost_eq(StatFormulas.equipment(20.0, 20.0), 40.0, 0.001, "+20 duplica")
+	assert_almost_eq(StatFormulas.equipment(20.0, -20.0), 10.0, 0.001, "−20 reduce a la mitad")
+
+
+func test_orden_del_dano_equipo_y_critico_al_final() -> void:
+	var stats := StatsComponent.new()
+	stats.attributes = Attributes.new()
+	stats.data = load("res://data/stats/player_stats.tres")
+	stats.setup()
+	stats.bonus_physical_damage = 5.0
+	var info := stats.roll_damage(null, 5.0)
+	assert_almost_eq(info.amount, 20.0, 0.001, "10 base + 5 arma + 5 equipo")
+	info.crit_multiplier = 1.5
+	info.amount *= 1.2   # % de habilidad / pasiva antes del crítico
+	info.apply_critical()
+	assert_almost_eq(info.amount, 36.0, 0.001, "20 × 1,2 × 1,5: el crítico va al final")
+	stats.free()
+
+
 func test_inspector_muestra_estadisticas_calculadas() -> void:
 	var a := Attributes.new()
 	a.strength = 16   # = 4 puntos por estadística
