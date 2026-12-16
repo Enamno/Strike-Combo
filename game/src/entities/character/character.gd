@@ -19,6 +19,13 @@ signal vulnerable_changed(is_vulnerable: bool)
 @export var turn_speed := 12.0       ## Qué tan rápido gira el cuerpo
 ## Multiplica la gravedad global (Configuración del proyecto → Física → 3D) solo para este personaje.
 @export var gravity_multiplier := 1.0
+## Combo aéreo: cada swing en el aire (acierte o no) lo deja suspendido lo que dura el swing,
+## así que encadenar golpes lo mantiene arriba; al dejar de atacar cae con la gravedad.
+## Un personaje levantado queda suspendido con cada golpe recibido durante el swing del atacante
+## (+ este margen, para que llegue el siguiente golpe).
+@export var air_hit_suspend_margin := 0.15
+## Duración del swing actual (la fija AttackState; 1 s a velocidad base).
+var swing_time := 1.0
 
 @export_group("Esquiva")
 @export var dodge_speed := 9.0
@@ -50,6 +57,7 @@ signal vulnerable_changed(is_vulnerable: bool)
 @export var posture_loss_attacking := 2.0   ## Atacando: se desgasta el doble
 @export var posture_loss_blocking := 1.0    ## Bloqueando: normal
 @export var posture_loss_idle := 1.5        ## Sin hacer ninguna acción (incluye caminar)
+@export var posture_loss_airborne := 4.0    ## En el aire (no tiene dónde apoyarse): reemplaza a los demás
 ## Arco frontal (grados). Un golpe desde fuera de él (la espalda: los otros 220°) siempre
 ## provoca retroceso, sin importar la postura que le quede.
 @export_range(0.0, 360.0) var front_arc_degrees := 140.0
@@ -67,6 +75,7 @@ var received_damage_color := DamageNumber.COLOR_RECEIVED
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 ## Quién participó en la pelea contra este personaje (reparte su experiencia al morir).
 var contributions := ContributionTracker.new()
+var _suspend_left := 0.0   ## Tiempo que le queda suspendido en el aire (ver suspend_in_air)
 var _spawn_transform: Transform3D
 
 @onready var stats: StatsComponent = $StatsComponent
@@ -142,6 +151,8 @@ func get_evade_direction() -> Vector3:
 ## Estando vulnerable (sin postura) no se puede bloquear.
 ## Cuánto se multiplica la pérdida de postura de un golpe según el estado actual.
 func get_posture_loss_multiplier() -> float:
+	if not is_on_floor():
+		return posture_loss_airborne
 	if is_in_state(&"Attack"):
 		return posture_loss_attacking
 	if is_in_state(&"Block"):
@@ -199,8 +210,31 @@ func is_dead() -> bool:
 # --- Acciones ----------------------------------------------------------------
 
 func apply_gravity(delta: float) -> void:
-	if not is_on_floor():
+	if is_on_floor():
+		_suspend_left = 0.0
+	elif _suspend_left > 0.0:
+		_suspend_left -= delta
+		velocity.y = 0.0
+	else:
 		velocity.y -= _gravity * gravity_multiplier * delta
+
+
+## Suspende al personaje en el aire (sin caer ni desplazarse) durante 'duration'.
+## No hace nada en el suelo.
+func suspend_in_air(duration: float) -> void:
+	if is_on_floor():
+		return
+	_suspend_left = duration
+	velocity = Vector3.ZERO
+
+
+## Gravedad de este personaje (m/s²).
+func gravity_strength() -> float:
+	return _gravity * gravity_multiplier
+
+
+func is_suspended() -> bool:
+	return _suspend_left > 0.0
 
 
 ## Acelera (o frena) la velocidad horizontal hacia direction * speed.
@@ -268,6 +302,14 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 
 	_record_contribution(info, source, blocked)
 
+	# Levantado: cada golpe lo mantiene suspendido. Levantado o derribado: el retroceso no lo saca.
+	if is_in_state(&"Launched"):
+		var attacker_swing: float = source.swing_time if source is Character else 1.0
+		suspend_in_air(attacker_swing + air_hit_suspend_margin)
+		return
+	if is_in_state(&"Knockdown"):
+		return
+
 	var from_behind := not hurtbox.is_within_front_arc(source, front_arc_degrees)
 	if is_vulnerable or from_behind or info.force_flinch:
 		force_flinch(source)
@@ -279,6 +321,30 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 func force_flinch(source: Node3D) -> void:
 	if not is_dead() and not stats.effects.prevents_flinch():
 		state_machine.transition_to(&"Flinch", {"duration": flinch_duration, "from": source})
+
+
+## Aplica un control de masas lanzado por 'source' (su Rencor escala la potencia; la
+## tenacidad de este personaje reduce la duración). Devuelve true si se aplicó.
+func apply_crowd_control(control: CrowdControl, source: Node3D) -> bool:
+	if is_dead() or control == null:
+		return false
+	var spite := 10.0
+	if source and source.get("stats") is StatsComponent:
+		spite = source.stats.attributes.spite()
+	var duration := control.effective_duration(spite, stats.attributes.tenacity())
+	match control.type:
+		CrowdControl.Type.STUN:
+			state_machine.transition_to(&"Stagger", {"duration": duration})
+		CrowdControl.Type.FLINCH:
+			force_flinch(source)
+		CrowdControl.Type.LAUNCH:
+			state_machine.transition_to(&"Launched", {"air_time": duration})
+		CrowdControl.Type.KNOCKDOWN:
+			state_machine.transition_to(&"Knockdown", {"duration": duration})
+		_:
+			push_warning("Control de masas aún no implementado: %s" % CrowdControl.Type.keys()[control.type])
+			return false
+	return true
 
 
 func _on_guard_broken() -> void:

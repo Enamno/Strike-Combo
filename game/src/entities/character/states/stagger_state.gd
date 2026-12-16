@@ -1,5 +1,6 @@
 ## Aturdido: no puede actuar durante un momento.
-## Se entra por guardia rota (bloquear sin stamina). msg: { "duration": float }
+## Se entra por guardia rota (bloquear sin stamina) o por el control Aturdimiento
+## (Character.apply_crowd_control). msg: { "duration": float }
 class_name StaggerState
 extends CharacterState
 

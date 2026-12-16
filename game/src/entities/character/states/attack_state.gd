@@ -87,6 +87,8 @@ func _start_step() -> void:
 	_speed = character.get_attack_speed_multiplier()
 	_input_buffered = false
 
+	character.swing_time = attack.get_total_time() / _speed
+	character.suspend_in_air(character.swing_time)   # combo aéreo: encadenar golpes lo mantiene arriba
 	character.snap_facing(character.get_attack_direction())
 	_weapon.begin_attack(attack)
 	var side := Mannequin.ArmSide.RIGHT if current_hand == EquipmentSlot.Slot.MAIN_HAND else Mannequin.ArmSide.LEFT
@@ -114,7 +116,7 @@ func _on_phase_changed(phase: AttackTimeline.Phase) -> void:
 
 
 ## En el suelo: pequeño avance durante la anticipación y el golpe; quieto en la recuperación.
-## En el aire: se conserva la velocidad del salto (sin control aéreo).
+## En el aire: cada swing lo deja suspendido lo que dura el swing; al dejar de atacar cae.
 func _apply_lunge(delta: float) -> void:
 	if character.is_on_floor():
 		var lunging := _timeline.phase == AttackTimeline.Phase.STARTUP or _timeline.phase == AttackTimeline.Phase.ACTIVE

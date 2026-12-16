@@ -26,6 +26,8 @@
 [ext_resource type="Script" path="res://src/components/abilities/ability_component.gd" id="90_abilities"]
 [ext_resource type="Script" path="res://src/entities/character/states/cast_state.gd" id="91_cast"]
 [ext_resource type="Script" path="res://src/entities/character/states/charge_state.gd" id="92_charge"]
+[ext_resource type="Script" path="res://src/entities/character/states/launched_state.gd" id="93_launched"]
+[ext_resource type="Script" path="res://src/entities/character/states/knockdown_state.gd" id="94_knockdown"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.3
@@ -99,6 +101,12 @@ script = ExtResource("91_cast")
 
 [node name="Charge" type="Node" parent="StateMachine"]
 script = ExtResource("92_charge")
+
+[node name="Launched" type="Node" parent="StateMachine"]
+script = ExtResource("93_launched")
+
+[node name="Knockdown" type="Node" parent="StateMachine"]
+script = ExtResource("94_knockdown")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("20_dead")
