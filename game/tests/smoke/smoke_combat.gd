@@ -20,7 +20,7 @@ func _run(player: Player) -> void:
 	# --- Combo completo: 3 golpes encadenados en la fase activa de cada uno ---
 	_press("attack_light")
 	await _wait(2)
-	_check_almost(player.stats.stamina.current, 100.0 - 15.0, "costo del golpe al empezar (10 daño + 5 espada)")
+	_check_almost(player.stats.stamina.current, player.stats.stamina.maximum - 11.0, "costo del golpe al empezar (10 daño + 1 espada)")
 	await _wait(22)   # ~0.4 s: fase activa del golpe 1 (0,35-0,45 s)
 	_check(_state(player) == &"Attack", "el clic debe iniciar el ataque")
 	_press("attack_light")

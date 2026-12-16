@@ -74,14 +74,14 @@ const SCALED_COLOR := "#ff9933"
 
 ## Valores que escalan con estadísticas: clave -> [valor, %, nombre de la estadística].
 ## Cada subclase agrega los suyos.
-func get_scaled_values(_stats: StatsComponent, _weapon_bonus: float) -> Dictionary:
+func get_scaled_values(_stats: StatsComponent) -> Dictionary:
 	return {}
 
 
 ## Descripción en BBCode con los {marcadores} reemplazados.
-func describe(stats: StatsComponent, weapon_bonus: float) -> String:
+func describe(stats: StatsComponent) -> String:
 	var text := description
-	var values := get_scaled_values(stats, weapon_bonus)
+	var values := get_scaled_values(stats)
 	for key in values:
 		var v: Array = values[key]
 		text = text.replace("{%s}" % key, '[hint="%s%%|%s"][color=%s]%s[/color][/hint]' % [

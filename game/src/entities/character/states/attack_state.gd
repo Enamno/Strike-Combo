@@ -82,7 +82,7 @@ func _start_step() -> void:
 	_weapon = character.equipment.get_weapon(current_hand)
 
 	var attack: AttackData = step.attack
-	character.stats.pay_stamina(character.get_attack_cost(current_hand))   # se verificó con can_afford
+	character.stats.pay_stamina(character.get_attack_cost())   # se verificó con can_afford
 	_timeline = AttackTimeline.new(attack)
 	_speed = character.get_attack_speed_multiplier()
 	_input_buffered = false
@@ -97,7 +97,7 @@ func _try_chain() -> bool:
 	var next_index := _index + 1
 	if next_index >= _steps.size():
 		return false
-	if not character.can_afford(character.get_attack_cost(_steps[next_index].hand)):
+	if not character.can_afford(character.get_attack_cost()):
 		_input_buffered = false
 		return false
 	_index = next_index

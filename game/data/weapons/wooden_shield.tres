@@ -17,3 +17,9 @@ block = SubResource("Block")
 display_name = "Escudo de madera"
 weight = 4.0
 scene = ExtResource("2_scene")
+stat_points = Dictionary[StringName, int]({
+&"physical_armor": 4,
+&"move_speed": -2,
+&"max_health": 1,
+&"max_posture": 1
+})

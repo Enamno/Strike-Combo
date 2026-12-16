@@ -31,12 +31,12 @@ func damage_scale() -> float:
 	return offense_percent / 100.0
 
 
-func get_scaled_values(stats: StatsComponent, weapon_bonus: float) -> Dictionary:
+func get_scaled_values(stats: StatsComponent) -> Dictionary:
 	var values := {"distancia": [get_distance(stats.attributes), mobility_percent, "velocidad de movimiento × 0,1 m"]}
 	if pre_strike:
-		values.merge(pre_strike.get_scaled_values(stats, weapon_bonus))
+		values.merge(pre_strike.get_scaled_values(stats))
 	elif hits_on_contact:
-		values["daño"] = [stats.get_attack_power(weapon_bonus) * damage_scale(), offense_percent, "daño físico"]
+		values["daño"] = [stats.get_attack_power() * damage_scale(), offense_percent, "daño físico"]
 	return values
 
 
@@ -48,7 +48,7 @@ func activate(caster: Character) -> void:
 
 ## Golpe al chocar (lo llama ChargeState).
 func hit(caster: Character, target: Hurtbox) -> void:
-	var info := caster.stats.roll_damage(null, caster.get_weapon_bonus())
+	var info := caster.stats.roll_damage(null)
 	info.amount *= damage_scale()
 	info.force_flinch = force_flinch
 	target.receive_hit(info, caster)

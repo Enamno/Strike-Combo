@@ -31,7 +31,6 @@ func equip(wielder: Node3D) -> void:
 func _assign_hitbox() -> void:
 	hitbox.source = _wielder
 	hitbox.attacker = _wielder.get("stats") as StatsComponent if _wielder else null
-	hitbox.damage_bonus = data.damage_bonus if data else 0.0
 
 
 func begin_attack(_attack: AttackData) -> void:

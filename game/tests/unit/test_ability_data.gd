@@ -121,10 +121,11 @@ func test_dano_escala_con_la_estadistica() -> void:
 	var ability := AreaAbility.new()
 	ability.offense_percent = 120.0
 	var stats := _stats_with(Attributes.new())   # daño físico 10
-	var value: Array = ability.get_scaled_values(stats, 0.0)["daño"]
+	var value: Array = ability.get_scaled_values(stats)["daño"]
 	assert_almost_eq(value[0], 12.0, 0.001, "120% de 10")
-	value = ability.get_scaled_values(stats, 5.0)["daño"]
-	assert_almost_eq(value[0], 18.0, 0.001, "120% de (10 + 5 del arma)")
+	stats.set_equipment_points({&"physical_damage": 5})
+	value = ability.get_scaled_values(stats)["daño"]
+	assert_almost_eq(value[0], 18.0, 0.001, "120% de (10 + 5 puntos del arma)")
 	stats.free()
 
 
@@ -133,7 +134,7 @@ func test_descripcion_muestra_valor_y_porcentaje() -> void:
 	ability.offense_percent = 120.0
 	ability.description = "Inflige {daño} de daño."
 	var stats := _stats_with(Attributes.new())
-	var text := ability.describe(stats, 0.0)
+	var text := ability.describe(stats)
 	assert_true(text.contains("]12[/color]"), "muestra 12")
 	assert_true(text.contains('hint="120%|daño físico"'), "el % va en el globo")
 	assert_false(text.contains("{daño}"), "no queda el marcador")
@@ -144,7 +145,7 @@ func test_sin_dano_no_tiene_valores() -> void:
 	var ability := AreaAbility.new()
 	ability.damage_kind = AreaAbility.DamageKind.NONE
 	var stats := _stats_with(Attributes.new())
-	assert_true(ability.get_scaled_values(stats, 0.0).is_empty(), "Grito de guerra no escala daño")
+	assert_true(ability.get_scaled_values(stats).is_empty(), "Grito de guerra no escala daño")
 	stats.free()
 
 

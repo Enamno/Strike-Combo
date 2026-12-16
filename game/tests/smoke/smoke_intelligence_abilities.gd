@@ -66,7 +66,8 @@ func _run(arena: Node) -> void:
 	start = _player.global_position
 	await _cast("blink", 3)
 	var moved := start.distance_to(_player.global_position)
-	_check(absf(moved - 8.0) < 0.3, "Parpadeo recorre 8 m (%.2f)" % moved)
+	var expected := _player.stats.attributes.move_speed() * 0.2   # 8 m con 40; el escudo (−2) lo acorta
+	_check(absf(moved - expected) < 0.3, "Parpadeo recorre %.2f m (%.2f)" % [expected, moved])
 
 	# --- Sobrecarga arcana y Barrera arcana ---
 	await _prepare(Vector3(8, 0, 0))

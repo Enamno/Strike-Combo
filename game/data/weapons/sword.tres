@@ -15,7 +15,12 @@ damage_reduction = 0.3
 [resource]
 script = ExtResource("1_weapon")
 combo = Array[ExtResource("2_attack")]([ExtResource("3_hit1"), ExtResource("4_hit2"), ExtResource("5_hit3")])
-damage_bonus = 5.0
+stat_points = Dictionary[StringName, int]({
+&"physical_damage": 1,
+&"attack_speed": 1,
+&"max_posture": 1,
+&"max_stamina": 1
+})
 block = SubResource("Block")
 display_name = "Espada"
 weight = 5.0

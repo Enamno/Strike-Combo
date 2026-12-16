@@ -26,7 +26,7 @@ func power_value(stats: StatsComponent) -> float:
 	return stats.attributes.magic_damage() if power_stat == "daño mágico" else stats.attributes.kindness()
 
 
-func get_scaled_values(stats: StatsComponent, _weapon_bonus: float) -> Dictionary:
+func get_scaled_values(stats: StatsComponent) -> Dictionary:
 	var values := {}
 	if restore_stamina > 0.0:
 		var kindness := stats.attributes.kindness() / 10.0

@@ -8,7 +8,7 @@
 ## - Sin ningún arma: se usan los puños (las manos libres reciben una hitbox de puño).
 ##
 ## También coloca el visual de cada pieza en sus sockets (dentro del cuerpo)
-## y aplica defensa, postura y peso a las stats.
+## y aplica defensa, postura, peso y los puntos por estadística de cada pieza a las stats.
 class_name EquipmentComponent
 extends Node
 
@@ -211,5 +211,6 @@ func _recalculate() -> void:
 	if stats == null or stats.health == null:
 		return
 	stats.bonus_armor = summary.total_defense
+	stats.set_equipment_points(summary.stat_points)
 	stats.poise.set_max_bonus(summary.total_poise_bonus)
 	stats.stamina.set_regen_modifier(&"equipment", get_stamina_regen_multiplier())

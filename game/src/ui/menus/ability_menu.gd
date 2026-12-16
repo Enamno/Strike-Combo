@@ -158,7 +158,7 @@ func _refresh_slots() -> void:
 func _describe(ability: AbilityData) -> String:
 	var lines: Array[String] = []
 	if ability.description != "":
-		lines.append(ability.describe(player.stats, player.get_weapon_bonus()))
+		lines.append(ability.describe(player.stats))
 		lines.append("")
 	lines.append("Atributo: %s" % AbilityLibrary.ATTRIBUTE_NAMES.get(ability.attribute, ability.attribute))
 	if not ability.is_passive():

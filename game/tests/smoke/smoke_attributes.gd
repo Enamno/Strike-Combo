@@ -28,7 +28,7 @@ func _run(player: Player) -> void:
 	hitbox.activate(AttackData.new())
 	hitbox._try_hit(dummy.hurtbox)
 	hitbox.deactivate()
-	var expected_hit := StatFormulas.mitigate(player.get_attack_cost(EquipmentSlot.Slot.MAIN_HAND), dummy.stats.get_physical_armor())
+	var expected_hit := StatFormulas.mitigate(player.get_attack_cost(), dummy.stats.get_physical_armor())
 	_check(dealt[0] >= expected_hit - 0.01, "el arma usa la Fuerza del jugador (daño %s, esperado ≥ %s)" % [dealt[0], expected_hit])
 	player.stats.attributes.strength = 0
 

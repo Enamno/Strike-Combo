@@ -43,19 +43,19 @@ func damage_scale() -> float:
 
 
 ## Daño físico de un golpe (antes del crítico y de los efectos).
-func physical_hit_power(stats: StatsComponent, weapon_bonus: float) -> float:
-	var base := stats.get_attack_power(weapon_bonus) * (1.0 - attack_speed_share) \
+func physical_hit_power(stats: StatsComponent) -> float:
+	var base := stats.get_attack_power() * (1.0 - attack_speed_share) \
 			+ stats.attributes.attack_speed() * attack_speed_share
 	return base * damage_scale()
 
 
-func get_scaled_values(stats: StatsComponent, weapon_bonus: float) -> Dictionary:
+func get_scaled_values(stats: StatsComponent) -> Dictionary:
 	var percent := offense_percent / maxi(1, hit_count)
 	var values := {}
 	match damage_kind:
 		DamageKind.PHYSICAL:
 			var source := "daño físico" if attack_speed_share == 0.0 else "daño físico y velocidad de ataque"
-			values["daño"] = [physical_hit_power(stats, weapon_bonus), percent, source]
+			values["daño"] = [physical_hit_power(stats), percent, source]
 		DamageKind.MAGIC:
 			values["daño"] = [stats.attributes.magic_damage() * damage_scale(), percent, "daño mágico"]
 	if target_effect:
@@ -123,9 +123,8 @@ func _hit(caster: Character, target: Hurtbox) -> void:
 	if damage_kind == DamageKind.MAGIC:
 		info = caster.stats.roll_magic_damage(damage_scale())
 	else:
-		var bonus := caster.get_weapon_bonus()
-		info = caster.stats.roll_damage(null, bonus)   # con crítico y efectos (Furia)
-		info.amount *= physical_hit_power(caster.stats, bonus) / maxf(0.001, caster.stats.get_attack_power(bonus))
+		info = caster.stats.roll_damage(null)   # con crítico y efectos (Furia)
+		info.amount *= physical_hit_power(caster.stats) / maxf(0.001, caster.stats.get_attack_power())
 	info.posture_multiplier = posture_multiplier
 	info.force_flinch = force_flinch
 	info.armor_ignore = armor_ignore

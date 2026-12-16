@@ -31,15 +31,16 @@ func _run(arena: Node) -> void:
 	await _wait_for_phase(dummy, TELEGRAPH, 120)
 	_check(dummy._phase == TELEGRAPH, "debe avisar antes de golpear")
 	await _wait(60)
-	_check(player.stats.health.current < health, "el golpe sin bloquear debe hacer daño")
+	var unblocked := health - player.stats.health.current
+	_check(unblocked > 0.0, "el golpe sin bloquear debe hacer daño")
 
-	# --- Bloqueando: el escudo absorbe el golpe ---
+	# --- Bloqueando: el escudo (60 %) solo deja pasar el 40 % a la vida ---
 	Input.action_press("block")
 	await _wait_for_phase(dummy, TELEGRAPH, 300)
 	health = player.stats.health.current
 	var stamina := player.stats.stamina.current
 	await _wait(60)
-	_check(is_equal_approx(player.stats.health.current, health), "bloqueando con escudo no debe recibir daño")
+	_check(is_equal_approx(health - player.stats.health.current, unblocked * 0.4), "bloqueando con escudo recibe el 40 %% (%.2f de %.2f)" % [health - player.stats.health.current, unblocked])
 	_check(player.stats.stamina.current < stamina + 1.0, "bloquear debe costar stamina")
 	Input.action_release("block")
 

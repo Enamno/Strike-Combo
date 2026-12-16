@@ -15,7 +15,7 @@ func get_distance(attributes: Attributes) -> float:
 	return attributes.move_speed() * 0.1 * mobility_percent / 100.0
 
 
-func get_scaled_values(stats: StatsComponent, _weapon_bonus: float) -> Dictionary:
+func get_scaled_values(stats: StatsComponent) -> Dictionary:
 	return {"distancia": [get_distance(stats.attributes), mobility_percent, "velocidad de movimiento × 0,1 m"]}
 
 

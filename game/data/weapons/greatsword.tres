@@ -16,7 +16,13 @@ move_speed_multiplier = 0.4
 [resource]
 script = ExtResource("1_weapon")
 combo = Array[ExtResource("2_attack")]([ExtResource("4_hit1"), ExtResource("5_hit2")])
-damage_bonus = 12.0
+stat_points = Dictionary[StringName, int]({
+&"physical_damage": 4,
+&"physical_penetration": 2,
+&"attack_speed": -1,
+&"move_speed": -1,
+&"max_health": 4
+})
 category = 2
 handedness = 1
 block = SubResource("Block")

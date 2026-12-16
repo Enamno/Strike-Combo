@@ -26,10 +26,10 @@ func damage_scale() -> float:
 	return offense_percent / 100.0
 
 
-func get_scaled_values(stats: StatsComponent, weapon_bonus: float) -> Dictionary:
+func get_scaled_values(stats: StatsComponent) -> Dictionary:
 	if damage_kind == DamageKind.MAGIC:
 		return {"daño": [stats.attributes.magic_damage() * damage_scale(), offense_percent, "daño mágico"]}
-	return {"daño": [stats.get_attack_power(weapon_bonus) * damage_scale(), offense_percent, "daño físico"]}
+	return {"daño": [stats.get_attack_power() * damage_scale(), offense_percent, "daño físico"]}
 
 
 func activate(caster: Character) -> void:
@@ -50,7 +50,7 @@ func hit(caster: Character, target: Hurtbox) -> void:
 	if damage_kind == DamageKind.MAGIC:
 		info = caster.stats.roll_magic_damage(damage_scale())
 	else:
-		info = caster.stats.roll_damage(null, caster.get_weapon_bonus())
+		info = caster.stats.roll_damage(null)
 		info.amount *= damage_scale()
 	target.receive_hit(info, caster)
 

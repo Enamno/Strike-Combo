@@ -72,8 +72,9 @@ func test_golpe_usa_atributos_y_bono_del_arma() -> void:
 	stats.attributes.strength = 40   # = 10 puntos por estadística
 	stats.data = load("res://data/stats/player_stats.tres")
 	stats.setup()
-	var info := stats.roll_damage(AttackData.new(), 5.0)   # sin Destreza: 0 % de crítico
-	assert_almost_eq(info.amount, 25.0, 0.001, "20 daño físico + 5 del arma")
+	stats.set_equipment_points({&"physical_damage": 5})
+	var info := stats.roll_damage(AttackData.new())   # sin Destreza: 0 % de crítico
+	assert_almost_eq(info.amount, 25.0, 0.001, "20 daño físico + 5 puntos del arma")
 	assert_almost_eq(info.penetration, 10.0, 0.001, "penetración por Fuerza")
 	assert_false(info.is_critical, "sin Destreza no hay crítico")
 	stats.free()
@@ -89,14 +90,52 @@ func test_orden_del_dano_equipo_y_critico_al_final() -> void:
 	stats.attributes = Attributes.new()
 	stats.data = load("res://data/stats/player_stats.tres")
 	stats.setup()
-	stats.bonus_physical_damage = 5.0
-	var info := stats.roll_damage(null, 5.0)
-	assert_almost_eq(info.amount, 20.0, 0.001, "10 base + 5 arma + 5 equipo")
+	stats.set_equipment_points({&"physical_damage": 10})   # arma + equipo, ya sumados
+	var info := stats.roll_damage(null)
+	assert_almost_eq(info.amount, 20.0, 0.001, "10 base + 10 de arma y equipo")
 	info.crit_multiplier = 1.5
 	info.amount *= 1.2   # % de habilidad / pasiva antes del crítico
 	info.apply_critical()
 	assert_almost_eq(info.amount, 36.0, 0.001, "20 × 1,2 × 1,5: el crítico va al final")
 	stats.free()
+
+
+func test_puntos_de_equipo_valen_como_puntos_de_nivel() -> void:
+	var stats := StatsComponent.new()
+	stats.attributes = Attributes.new()
+	stats.data = load("res://data/stats/player_stats.tres")
+	stats.setup()
+	stats.set_equipment_points({&"max_health": 2, &"attack_speed": -1})
+	assert_almost_eq(stats.attributes.max_health(), 120.0, 0.001, "+2 puntos = +20 de salud")
+	assert_almost_eq(stats.health.maximum, 120.0, 0.001, "el máximo del pool se actualiza")
+	assert_almost_eq(stats.health.current, 120.0, 0.001, "si estaba lleno, sigue lleno")
+	assert_almost_eq(stats.attributes.attack_speed(), 100.0 / 11.0, 0.001, "−1: 10² / (10 + 1)")
+	stats.free()
+
+
+func test_atributos_no_se_comparten_entre_personajes() -> void:
+	var shared := Attributes.new()
+	var a := StatsComponent.new()
+	var b := StatsComponent.new()
+	for s in [a, b]:
+		s.attributes = shared
+		s.data = load("res://data/stats/player_stats.tres")
+		s.setup()
+	a.set_equipment_points({&"physical_damage": 4})
+	assert_almost_eq(b.attributes.physical_damage(), 10.0, 0.001, "el equipo de A no afecta a B")
+	a.free()
+	b.free()
+
+
+func test_armas_cumplen_su_presupuesto() -> void:
+	# Presupuesto: 1 mano cuerpo a cuerpo 4; 2 manos el doble (docs/Balance - Sheet2.pdf)
+	var budgets := {"sword": 4, "greatsword": 8, "wooden_shield": 4}
+	for weapon in budgets:
+		var data: EquipmentData = load("res://data/weapons/%s.tres" % weapon)
+		var total := 0
+		for stat in data.stat_points:
+			total += data.stat_points[stat]
+		assert_eq(total, budgets[weapon], "%s suma su presupuesto" % weapon)
 
 
 func test_inspector_muestra_estadisticas_calculadas() -> void:

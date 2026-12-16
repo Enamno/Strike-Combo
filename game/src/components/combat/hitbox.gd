@@ -16,8 +16,6 @@ const MAX_RESULTS := 16
 var source: Node3D
 ## Estadísticas del atacante: de ahí sale el daño (atributos).
 var attacker: StatsComponent
-## Bono de daño del arma.
-var damage_bonus := 0.0
 
 var _attack: AttackData
 var _already_hit: Array[Hurtbox] = []
@@ -91,7 +89,7 @@ func _try_hit(hurtbox: Hurtbox) -> void:
 	# Se resuelve al golpear: al equipar el arma en _ready el personaje aún no tiene 'stats'
 	if attacker == null and source:
 		attacker = source.get("stats") as StatsComponent
-	var info := attacker.roll_damage(_attack, damage_bonus) if attacker \
-		else DamageInfo.create(_attack, Attributes.new().physical_damage() + damage_bonus)
+	var info := attacker.roll_damage(_attack) if attacker \
+		else DamageInfo.create(_attack, Attributes.new().physical_damage())
 	if hurtbox.receive_hit(info, source):
 		hit_landed.emit(hurtbox, info)

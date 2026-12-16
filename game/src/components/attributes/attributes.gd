@@ -41,6 +41,10 @@ const MOVE_SPEED_BASE := 40.0     ## Velocidad de movimiento que equivale a 1,0x
 ## Puntos sueltos por estadística: nombre del método -> puntos (0..20).
 @export_storage var stat_points := {}
 
+## Puntos del equipo puesto (arma + armadura), sumados: nombre del método -> puntos (pueden ser
+## negativos). No se guardan; los asigna StatsComponent.set_equipment_points. No tienen tope de 20.
+var equipment_points := {}
+
 ## [atributo, grupo, prefijo, [[nombre visible, método, base, aumento por punto, escala], ...]]
 ## Escala 100 = mostrar en %.
 const _TABLE := [
@@ -140,9 +144,12 @@ func total_points() -> int:
 	return total
 
 
+## Valor de la estadística: base + puntos × aumento; luego el equipo, con la fórmula simétrica
+## (cada punto de equipo vale lo mismo que un punto de nivel).
 func _stat(stat: StringName) -> float:
 	var def: Array = _get_defs()[stat]
-	return def[1] + def[2] * effective_points(stat)
+	var value: float = def[1] + def[2] * effective_points(stat)
+	return StatFormulas.equipment(value, def[2] * equipment_points.get(stat, 0))
 
 
 # --- Fuerza ---

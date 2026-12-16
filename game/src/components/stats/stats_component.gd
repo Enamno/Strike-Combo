@@ -20,9 +20,6 @@ var poise: ResourcePool
 
 ## Armadura extra del equipo. La asigna EquipmentComponent.
 var bonus_armor := 0.0
-## Modificador neto de daño del equipo (suma de todas las piezas; ver StatFormulas.equipment).
-var bonus_physical_damage := 0.0
-var bonus_magic_damage := 0.0
 
 ## Efectos temporales activos (Furia, Piel de hierro...).
 var effects := ActiveEffects.new()
@@ -46,8 +43,8 @@ func setup() -> void:
 	if not _initialized:   # se decide una vez: ¿tiene atributos propios?
 		_initialized = true
 		_pools_from_attributes = attributes != null
-		if attributes == null:
-			attributes = Attributes.new()
+		# Copia propia: el equipo de cada personaje modifica sus atributos (el .tres se comparte)
+		attributes = attributes.duplicate() if attributes else Attributes.new()
 	if not _pools_from_attributes:
 		health = ResourcePool.new(data.health)
 		stamina = ResourcePool.new(data.stamina)
@@ -58,6 +55,28 @@ func setup() -> void:
 	stamina = ResourcePool.new(_derive(data.stamina, attributes.max_stamina(), attributes.stamina_regen()))
 	mana = ResourcePool.new(_derive(data.mana, attributes.max_mana(), attributes.mana_regen()))
 	poise = ResourcePool.new(_derive(data.poise, attributes.max_posture(), attributes.posture_regen()))
+
+
+## Pone los puntos del equipo (arma + armadura) y actualiza máximos y regeneración.
+## Un pool que estaba lleno sigue lleno; si no, conserva lo que tenía (con el nuevo tope).
+func set_equipment_points(points: Dictionary) -> void:
+	attributes.equipment_points = points
+	if not _pools_from_attributes or health == null:
+		return
+	_update_pool(health, attributes.max_health(), attributes.health_regen())
+	_update_pool(stamina, attributes.max_stamina(), attributes.stamina_regen())
+	_update_pool(mana, attributes.max_mana(), attributes.mana_regen())
+	_update_pool(poise, attributes.max_posture(), attributes.posture_regen())
+
+
+static func _update_pool(pool: ResourcePool, maximum: float, regen: float) -> void:
+	var was_full := pool.current >= pool.maximum
+	pool.config.maximum = maximum
+	pool.config.regen_rate = regen
+	if was_full:
+		pool.refill()
+	else:
+		pool.restore(0.0)   # recorta al nuevo máximo
 
 
 ## Copia de la config de 'data' con máximo y regeneración de los atributos
@@ -101,23 +120,23 @@ func mark_in_combat() -> void:
 
 ## ORDEN DEL DAÑO (igual para todos los personajes):
 ##   1. Base         daño físico / mágico del atributo
-##   2. Arma         + bono plano del arma
-##   3. Equipamiento modificador neto simétrico (StatFormulas.equipment)
+##   2-3. Arma y equipamiento: puntos por estadística de todas las piezas, sumados y aplicados
+##        una vez con la fórmula simétrica (ver Attributes.equipment_points)
 ##   4. Efectos      × (1 + suma de % de mejoras y debilitamientos)
 ##   5. Habilidades  × % de la habilidad activa (golpe básico = 100 %), luego × pasiva (en Hurtbox)
 ##   6. Crítico      × daño crítico, al final (DamageInfo.apply_critical, en Hurtbox)
 ##   → Defensas del objetivo: A² / (A + D)
 ## Dentro de una etapa los % se suman; las etapas se multiplican entre sí.
 
-## Ataque base (etapas 1-3): daño físico + arma, con equipo. También es el costo de stamina del golpe.
-func get_attack_power(weapon_bonus := 0.0) -> float:
-	return StatFormulas.equipment(attributes.physical_damage() + weapon_bonus, bonus_physical_damage)
+## Ataque base (etapas 1-3): daño físico con arma y equipo. También es el costo de stamina del golpe.
+func get_attack_power() -> float:
+	return attributes.physical_damage()
 
 
 ## Golpe físico saliente (etapas 1-4). Tira el crítico, pero se aplica al final.
-func roll_damage(attack: AttackData, weapon_bonus := 0.0) -> DamageInfo:
+func roll_damage(attack: AttackData) -> DamageInfo:
 	mark_in_combat()   # se llama al conectar un golpe
-	var info := DamageInfo.create(attack, get_attack_power(weapon_bonus) * effects.damage_multiplier(),
+	var info := DamageInfo.create(attack, get_attack_power() * effects.damage_multiplier(),
 			attributes.physical_penetration())
 	if attack and effects.consume_ignore_block():   # solo golpes básicos (Rompeguardias)
 		info.ignores_block = true
@@ -131,8 +150,7 @@ func roll_damage(attack: AttackData, weapon_bonus := 0.0) -> DamageInfo:
 ## Con penetración mágica. Sin crítico.
 func roll_magic_damage(power_multiplier := 1.0) -> DamageInfo:
 	mark_in_combat()
-	var power := StatFormulas.equipment(attributes.magic_damage(), bonus_magic_damage)
-	var info := DamageInfo.create(null, power * effects.magic_damage_multiplier() * power_multiplier,
+	var info := DamageInfo.create(null, attributes.magic_damage() * effects.magic_damage_multiplier() * power_multiplier,
 			attributes.magic_penetration())
 	info.type = DamageInfo.Type.MAGIC
 	return info

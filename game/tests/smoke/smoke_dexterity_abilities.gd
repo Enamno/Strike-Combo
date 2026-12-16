@@ -31,10 +31,12 @@ func _run(arena: Node) -> void:
 	await _cast("blade_flurry", 70)
 	_check(_hits.size() == 5, "Ráfaga: 5 golpes (%d)" % _hits.size())
 
-	# --- Estocada perforante: más daño que un golpe normal (5 con 0 puntos) por ignorar armadura ---
+	# --- Estocada perforante: más daño que un golpe normal por ignorar armadura ---
 	await _prepare(Vector3(0, 0, -1.8))
 	await _cast("piercing_thrust", 40)
-	_check(_hits.size() == 1 and _hits[0] > 5.5, "Estocada ignora armadura %s" % [_hits])
+	var normal_hit := StatFormulas.mitigate(_player.stats.get_attack_power(), _bandit.stats.get_physical_armor(),
+			_player.stats.attributes.physical_penetration())
+	_check(_hits.size() == 1 and _hits[0] > normal_hit, "Estocada ignora armadura %s > %.2f" % [_hits, normal_hit])
 
 	# --- Tajo a los tendones: daño + ralentiza ---
 	await _prepare(Vector3(0, 0, -1.6))
@@ -66,7 +68,7 @@ func _run(arena: Node) -> void:
 	# --- Frenesí: +30% velocidad de ataque ---
 	await _prepare(Vector3(8, 0, 0))
 	await _cast("frenzy", 5)
-	_check(is_equal_approx(_player.get_attack_speed_multiplier(), 1.3), "Frenesí +30% vel. ataque")
+	_check(is_equal_approx(_player.get_attack_speed_multiplier(), 1.1 * 1.3), "Frenesí +30% vel. ataque (espada: ×1,1)")
 
 	# --- Danza esquiva: evadir gratis ---
 	var evade_cost := _player.get_evade_cost()
@@ -85,7 +87,7 @@ func _run(arena: Node) -> void:
 	_player.abilities.equip_passive(load(DIR + "flow.tres"))
 	_player.state_machine.transition_to(&"Evade")
 	await _wait(2)
-	_check(is_equal_approx(_player.get_attack_speed_multiplier(), 1.2), "Flujo: +20% vel. ataque al evadir")
+	_check(is_equal_approx(_player.get_attack_speed_multiplier(), 1.1 * 1.2), "Flujo: +20% vel. ataque al evadir (espada: ×1,1)")
 	_player.abilities.equip_passive(null)
 
 	if _errors.is_empty():

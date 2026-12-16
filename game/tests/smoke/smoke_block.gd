@@ -32,9 +32,12 @@ func _run(arena: Node) -> void:
 
 	var health := player.stats.health.current
 	var stamina := player.stats.stamina.current
+	var after_armor := player.stats.mitigate(hit)
 	player.hurtbox.receive_hit(hit, front)
-	_check(is_equal_approx(player.stats.health.current, health), "el escudo absorbe todo el golpe frontal")
-	_check(player.stats.stamina.current < stamina, "bloquear cuesta stamina")
+	_check(is_equal_approx(health - player.stats.health.current, after_armor * 0.4),
+			"el escudo (60 %) solo deja pasar el 40 % a la vida")
+	_check(is_equal_approx(stamina - player.stats.stamina.current, after_armor),
+			"bloquear cuesta el daño completo tras la armadura en stamina")
 
 	health = player.stats.health.current
 	player.hurtbox.receive_hit(hit, behind)
@@ -44,27 +47,31 @@ func _run(arena: Node) -> void:
 	await _wait(110)   # termina el retroceso; con el clic derecho mantenido vuelve a bloquear
 	_check(_state(player) == &"Block", "tras el retroceso vuelve a bloquear")
 
-	# --- Guardia rota: golpes frontales hasta agotar la stamina ---
-	for i in 10:
-		if _state(player) != &"Block":
-			break
-		player.hurtbox.receive_hit(hit, front)
+	# --- Guardia rota: con poca stamina, un golpe frontal la agota ---
+	# (con postura llena, para que no se rompa antes la postura: también paga el daño completo)
+	player.stats.poise.refill()
+	player.stats.stamina.reduce(player.stats.stamina.current - 5.0)
+	player.hurtbox.receive_hit(hit, front)
 	_check(_state(player) == &"Stagger", "sin stamina, la guardia se rompe")
 	Input.action_release("block")
 
-	# --- Sin armas también se bloquea (pero peor) ---
+	# --- Sin armas también se bloquea, pero no absorbe nada (solo la armadura natural) ---
 	await _wait(200)
 	player.equipment.unequip(EquipmentSlot.Slot.MAIN_HAND)
 	player.equipment.unequip(EquipmentSlot.Slot.OFF_HAND)
 	player.stats.health.refill()
 	player.stats.stamina.refill()
+	player.stats.poise.refill()
 	Input.action_press("block")
 	await _wait(5)
 	_check(_state(player) == &"Block", "sin armas también bloquea")
 	health = player.stats.health.current
+	stamina = player.stats.stamina.current
+	after_armor = player.stats.mitigate(hit)
 	player.hurtbox.receive_hit(hit, front)
 	var taken := health - player.stats.health.current
-	_check(taken > 0.0 and taken < player.stats.mitigate(hit), "sin armas absorbe solo una parte (recibió %s)" % taken)
+	_check(is_equal_approx(taken, after_armor), "sin armas no absorbe nada (recibió %s)" % taken)
+	_check(is_equal_approx(stamina - player.stats.stamina.current, after_armor), "y paga el daño en stamina")
 	Input.action_release("block")
 
 	if _errors.is_empty():

@@ -165,19 +165,13 @@ func get_combo_steps() -> Array[Dictionary]:
 ## ¿Hay golpes disponibles (armas o puños) y alcanza la stamina para el primero?
 func can_start_attack() -> bool:
 	var steps := get_combo_steps()
-	return not steps.is_empty() and can_afford(get_attack_cost(steps[0].hand))
+	return not steps.is_empty() and can_afford(get_attack_cost())
 
 
 ## Costo de stamina de un golpe = daño final que saldría (ataque base × efectos activos,
 ## p. ej. Furia +30% = golpes 30% más caros). Sin crítico: se paga al lanzarlo, acierte o no.
-func get_attack_cost(hand: EquipmentSlot.Slot) -> float:
-	return stats.get_attack_power(get_weapon_bonus(hand)) * stats.effects.damage_multiplier()
-
-
-## Daño extra del arma en esa mano (0 sin arma).
-func get_weapon_bonus(hand: EquipmentSlot.Slot = EquipmentSlot.Slot.MAIN_HAND) -> float:
-	var weapon := equipment.get_weapon(hand)
-	return weapon.data.damage_bonus if weapon and weapon.data else 0.0
+func get_attack_cost() -> float:
+	return stats.get_attack_power() * stats.effects.damage_multiplier()
 
 
 ## Costo de esquivar: sube con el peso del equipo.
