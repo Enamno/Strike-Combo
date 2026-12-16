@@ -117,3 +117,47 @@ func test_restricciones_de_mano() -> void:
 		assert_false(eq.can_equip(SHIELD, MAIN), "el escudo no va en la derecha")
 		assert_false(eq.can_equip(GREATSWORD, OFF), "el mandoble no va en la izquierda")
 		assert_true(eq.can_equip(SWORD, OFF), "la espada sí va en la izquierda"))
+
+
+# --- Piezas concretas (ItemInstance) -----------------------------------------
+
+func test_puntos_por_nivel_segun_manos() -> void:
+	var greatsword := ItemInstance.new(load("res://data/weapons/greatsword.tres"))
+	var sword := ItemInstance.new(load("res://data/weapons/sword.tres"))
+	var helmet := ItemInstance.new(_armor(EquipmentSlot.Slot.HELMET, 1.0, 1.0, 0.0))
+	for item in [greatsword, sword, helmet]:
+		item.level = 20
+	assert_eq(greatsword.unspent_points(), 38, "dos manos: +2 por nivel")
+	assert_eq(sword.unspent_points(), 19, "una mano: +1 por nivel")
+	assert_eq(helmet.unspent_points(), 19, "armadura: +1 por nivel")
+
+
+func test_repartir_puntos_suma_a_la_base() -> void:
+	var item := ItemInstance.new(load("res://data/weapons/greatsword.tres"))
+	assert_false(item.add_point(&"physical_damage"), "nivel 1: sin puntos")
+	item.level = 2
+	assert_true(item.add_point(&"physical_damage"), "pone 1 punto")
+	assert_true(item.add_point(&"physical_damage"), "pone el 2º punto")
+	assert_false(item.add_point(&"physical_damage"), "ya no quedan")
+	assert_eq(item.points_in(&"physical_damage"), 6, "base 4 + 2")
+	var summary := EquipmentStats.calculate([item], 50.0)
+	assert_eq(summary.stat_points[&"physical_damage"], 6, "el resumen usa los puntos de la pieza")
+
+
+func test_tope_de_20_por_stat() -> void:
+	var item := ItemInstance.new(load("res://data/weapons/greatsword.tres"))
+	item.level = 20
+	while item.add_point(&"physical_damage"):
+		pass
+	assert_eq(item.points_in(&"physical_damage"), ItemInstance.MAX_STAT_POINTS, "tope 20")
+	assert_eq(item.unspent_points(), 38 - 16, "sobran los puntos que no entraron")
+
+
+func test_dos_piezas_iguales_con_builds_distintas() -> void:
+	var data := load("res://data/weapons/sword.tres") as WeaponData
+	var a := ItemInstance.new(data)
+	var b := ItemInstance.new(data)
+	a.level = 2
+	a.add_point(&"max_health")
+	assert_eq(b.points_in(&"max_health"), data.stat_points.get(&"max_health", 0), "b no cambia")
+	assert_eq(data.stat_points.get(&"max_health", 0) + 1, a.points_in(&"max_health"), "a sí")

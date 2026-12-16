@@ -54,6 +54,8 @@ func _run(arena: Node) -> void:
 	enemy.stats.health.reduce(1000.0)
 	await _wait(2)
 	_check(enemy.is_in_state(&"Dead"), "con vida 0 debe morir")
+	var weapon := player.equipment.get_instance(EquipmentSlot.Slot.MAIN_HAND)
+	_check(weapon != null and weapon.experience > 0.0, "el arma que participó debe ganar experiencia")
 	_check(enemy.hurtbox.invulnerable, "muerto no recibe golpes")
 	await _wait_until(func() -> bool: return not enemy.is_in_state(&"Dead"), int(enemy.respawn_delay * 60) + 60)
 	_check(not enemy.is_dead() and enemy.stats.health.current == enemy.stats.health.maximum, "debe reaparecer con la vida llena")

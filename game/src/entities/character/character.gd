@@ -65,6 +65,8 @@ var is_vulnerable := false
 var received_damage_color := DamageNumber.COLOR_RECEIVED
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+## Quién participó en la pelea contra este personaje (reparte su experiencia al morir).
+var contributions := ContributionTracker.new()
 var _spawn_transform: Transform3D
 
 @onready var stats: StatsComponent = $StatsComponent
@@ -241,6 +243,7 @@ func try_use_ability(slot: int) -> bool:
 
 
 func respawn() -> void:
+	contributions.clear()
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO
 	visual.rotation = Vector3.ZERO
@@ -262,6 +265,8 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 		DamageNumber.spawn_text(get_parent(), position_above, "BLOQUEADO", Color(0.75, 0.85, 1.0))
 	else:
 		DamageNumber.spawn(get_parent(), position_above, damage, received_damage_color, info.is_critical)
+
+	_record_contribution(info, source, blocked)
 
 	var from_behind := not hurtbox.is_within_front_arc(source, front_arc_degrees)
 	if is_vulnerable or from_behind or info.force_flinch:
@@ -311,4 +316,31 @@ func _set_vulnerable(value: bool) -> void:
 
 
 func _on_died() -> void:
+	_reward_experience()
 	state_machine.transition_to(&"Dead")
+
+
+# --- Experiencia -------------------------------------------------------------
+
+## Experiencia que da al ser derrotado (0 = ninguna). Los monstruos la definen por su rango.
+func experience_reward() -> float:
+	return 0.0
+
+
+## Participación: el atacante suma el golpe a su arma en el registro de esta víctima;
+## esta víctima suma su defensa (pieza que bloqueó o armaduras) en el registro del atacante.
+## Se usa el ataque entrante (antes de defensas) para que bloquear del todo también cuente.
+func _record_contribution(info: DamageInfo, source: Node3D, blocked: bool) -> void:
+	if not source is Character:
+		return
+	contributions.record(source, info.item_slot, info.amount)
+	var defense_slot := equipment.get_block_slot() if blocked else ContributionTracker.ARMOR
+	source.contributions.record(self, defense_slot, info.amount)
+
+
+func _reward_experience() -> void:
+	var shares := contributions.distribute(experience_reward())
+	for participant in shares:
+		for slot in shares[participant]:
+			participant.equipment.add_experience(slot, shares[participant][slot])
+	contributions.clear()

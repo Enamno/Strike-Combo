@@ -12,6 +12,8 @@ class_name Enemy
 extends Character
 
 @export var display_name := "Bandido"
+## Rango: define la experiencia que da al ser derrotado (ver MonsterRank).
+@export var rank := MonsterRank.Rank.COMMON
 
 @export_group("IA")
 @export var detection_range := 9.0        ## Distancia a la que nota al jugador
@@ -193,3 +195,7 @@ func _update_label() -> void:
 	elif is_vulnerable:
 		text += "\n¡VULNERABLE!"
 	_status_label.text = text
+
+
+func experience_reward() -> float:
+	return MonsterRank.experience(rank)

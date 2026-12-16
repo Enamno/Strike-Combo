@@ -11,6 +11,8 @@ class_name Weapon
 extends Node3D
 
 @export var data: WeaponData
+## Espacio en que está equipada (lo asigna EquipmentComponent).
+var slot := -1
 
 @onready var hitbox: Hitbox = $Hitbox
 
@@ -30,6 +32,7 @@ func equip(wielder: Node3D) -> void:
 
 func _assign_hitbox() -> void:
 	hitbox.source = _wielder
+	hitbox.item_slot = slot
 	hitbox.attacker = _wielder.get("stats") as StatsComponent if _wielder else null
 
 

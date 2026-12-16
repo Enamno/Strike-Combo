@@ -16,6 +16,8 @@ const MAX_RESULTS := 16
 var source: Node3D
 ## Estadísticas del atacante: de ahí sale el daño (atributos).
 var attacker: StatsComponent
+## Espacio del arma que lleva esta hitbox (participación para la experiencia de la pieza).
+var item_slot := -1
 
 var _attack: AttackData
 var _already_hit: Array[Hurtbox] = []
@@ -91,5 +93,6 @@ func _try_hit(hurtbox: Hurtbox) -> void:
 		attacker = source.get("stats") as StatsComponent
 	var info := attacker.roll_damage(_attack) if attacker \
 		else DamageInfo.create(_attack, Attributes.new().physical_damage())
+	info.item_slot = item_slot
 	if hurtbox.receive_hit(info, source):
 		hit_landed.emit(hurtbox, info)
