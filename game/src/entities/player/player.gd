@@ -41,6 +41,11 @@ func get_attack_direction() -> Vector3:
 	return taunt_direction() if is_taunted() else get_camera_forward()
 
 
+## El jugador ciego no falla: la ceguera le oscurece la pantalla (ver Hud).
+func misses_while_blinded() -> bool:
+	return false
+
+
 func wants_block() -> bool:
 	return Input.is_action_pressed("block")
 
@@ -98,5 +103,6 @@ func get_move_speed(direction: Vector3, delta: float) -> float:
 # --- Acciones propias del jugador --------------------------------------------
 
 func try_jump() -> void:
-	if Input.is_action_just_pressed("jump") and is_on_floor() and stats.stamina.spend(jump_stamina_cost):
+	if Input.is_action_just_pressed("jump") and is_on_floor() and not is_rooted() \
+			and stats.stamina.spend(jump_stamina_cost):
 		velocity.y = jump_velocity

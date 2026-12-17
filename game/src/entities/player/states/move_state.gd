@@ -8,10 +8,10 @@ extends PlayerState
 func handle_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack_light") and player.can_start_attack():
 		state_machine.transition_to(&"Attack")
-	elif event.is_action_pressed("dodge") and player.is_on_floor() \
+	elif event.is_action_pressed("dodge") and player.is_on_floor() and not player.is_rooted() \
 			and player.can_afford(player.get_dodge_cost()):
 		state_machine.transition_to(&"Dodge")
-	elif player.is_evade_tap(event) and player.is_on_floor() \
+	elif player.is_evade_tap(event) and player.is_on_floor() and not player.is_rooted() \
 			and player.can_afford(player.get_evade_cost()):
 		state_machine.transition_to(&"Evade")
 	else:

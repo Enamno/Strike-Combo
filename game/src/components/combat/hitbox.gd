@@ -88,6 +88,11 @@ func _try_hit(hurtbox: Hurtbox) -> void:
 		return
 
 	_already_hit.append(hurtbox)
+	# Ceguera: el golpe de la IA falla (el jugador ciego sí acierta: ve la pantalla oscura)
+	if source is Character and source.stats.effects.is_blinded() and source.misses_while_blinded():
+		DamageNumber.spawn_text(hurtbox.owner.get_parent(), hurtbox.global_position + Vector3.UP * 1.5,
+				"FALLO", Color(0.8, 0.8, 0.8))
+		return
 	# Se resuelve al golpear: al equipar el arma en _ready el personaje aún no tiene 'stats'
 	if attacker == null and source:
 		attacker = source.get("stats") as StatsComponent

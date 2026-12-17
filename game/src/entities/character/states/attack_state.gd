@@ -43,7 +43,7 @@ func queue_next_attack() -> void:
 
 ## Cancela la recuperación esquivando, si se puede pagar. Devuelve true si esquivó.
 func try_dodge_cancel() -> bool:
-	if not _timeline.can_cancel_into_dodge():
+	if not _timeline.can_cancel_into_dodge() or character.is_rooted():
 		return false
 	var cost := character.get_dodge_cost() + character.dodge_cancel_extra_cost
 	if not character.can_afford(cost):

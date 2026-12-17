@@ -25,7 +25,7 @@ enum Type {
 	ROOT,        ## Inmovilización: no se mueve, sí ataca y bloquea
 	SILENCE,     ## Silencio: sin habilidades
 	DISARM,      ## Desarme: sin golpes básicos ni bloqueo con arma
-	BLIND,       ## Ceguera: sus golpes pueden fallar
+	BLIND,       ## Ceguera: al aplicarse provoca retroceso; la IA falla todos sus golpes y al jugador se le oscurece la pantalla
 }
 
 const HARD := [Type.STUN, Type.FLINCH, Type.LAUNCH, Type.KNOCKDOWN, Type.KNOCKBACK,
@@ -35,6 +35,29 @@ const HARD := [Type.STUN, Type.FLINCH, Type.LAUNCH, Type.KNOCKDOWN, Type.KNOCKBA
 @export var duration := 1.0   ## Segundos con Rencor 10 y tenacidad 0
 ## Distancia (m), altura (m) o % según el tipo. 0 = el tipo no la usa.
 @export var strength := 0.0
+
+
+## Nombres para el HUD (cuadros de efectos) de los controles suaves.
+const SOFT_NAMES := {Type.SLOW: "Ralentizado", Type.ROOT: "Inmovilizado",
+	Type.SILENCE: "Silenciado", Type.DISARM: "Desarmado", Type.BLIND: "Ciego"}
+
+var _status: StatusEffect   ## Efecto temporal de este control (suaves), creado al primer uso
+
+
+## Los controles suaves se aplican como efecto temporal (debilitación en el HUD).
+## Ralentización: −strength % de velocidad (× Rencor / 10 al aplicarse, ver ActiveEffects).
+## La misma fuente con el mismo control lo renueva en vez de acumularlo.
+func status_effect() -> StatusEffect:
+	if _status == null:
+		_status = StatusEffect.new()
+		_status.display_name = SOFT_NAMES.get(type, "")
+		_status.is_debuff = true
+		_status.move_speed_percent = -strength if type == Type.SLOW else 0.0
+		_status.rooted = type == Type.ROOT
+		_status.silenced = type == Type.SILENCE
+		_status.disarmed = type == Type.DISARM
+		_status.blinded = type == Type.BLIND
+	return _status
 
 
 func is_hard() -> bool:

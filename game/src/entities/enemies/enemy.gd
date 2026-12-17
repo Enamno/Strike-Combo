@@ -181,7 +181,7 @@ func _react_to_attack() -> void:
 		move_intent = Vector3.ZERO
 		block_intent = true
 		state_machine.transition_to(&"Block")
-	elif randf() < dodge_chance and can_afford(get_dodge_cost()):
+	elif randf() < dodge_chance and not is_rooted() and can_afford(get_dodge_cost()):
 		move_intent = -direction_to_target()   # esquiva hacia atrás
 		state_machine.transition_to(&"Dodge")
 

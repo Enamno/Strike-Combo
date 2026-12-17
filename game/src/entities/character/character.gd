@@ -200,6 +200,8 @@ func get_combo_steps() -> Array[Dictionary]:
 
 ## ¿Hay golpes disponibles (armas o puños) y alcanza la stamina para el primero?
 func can_start_attack() -> bool:
+	if stats.effects.is_disarmed():
+		return false
 	var steps := get_combo_steps()
 	return not steps.is_empty() and can_afford(get_attack_cost())
 
@@ -228,6 +230,16 @@ func is_in_state(state_name: StringName) -> bool:
 
 func is_dead() -> bool:
 	return stats.is_dead()
+
+
+## Inmovilización: no camina, salta, esquiva, evade ni usa habilidades de movimiento.
+func is_rooted() -> bool:
+	return stats.effects.is_rooted()
+
+
+## Ceguera: ¿sus golpes fallan siempre? (la IA sí; el jugador ve la pantalla oscura)
+func misses_while_blinded() -> bool:
+	return true
 
 
 ## ¿Está provocado? (dura hasta su frame límite y mientras el lanzador siga vivo)
@@ -432,6 +444,14 @@ func apply_crowd_control(control: CrowdControl, source: Node3D) -> bool:
 			state_machine.transition_to(&"Taunted")
 		CrowdControl.Type.FEAR:
 			state_machine.transition_to(&"Feared", {"duration": duration, "from": source})
+		CrowdControl.Type.SLOW, CrowdControl.Type.ROOT, CrowdControl.Type.SILENCE, \
+				CrowdControl.Type.DISARM, CrowdControl.Type.BLIND:
+			# Suaves: efecto temporal. Rencor escala el % (Ralentización); la duración ya lo incluye.
+			stats.effects.apply(control.status_effect(), spite, source, duration)
+			if control.type == CrowdControl.Type.BLIND:
+				force_flinch(source)
+			elif control.type == CrowdControl.Type.DISARM and is_in_state(&"Block"):
+				state_machine.transition_to(idle_state)   # vuelve a bloquear, pero con los brazos
 		CrowdControl.Type.KNOCKBACK, CrowdControl.Type.PULL:
 			state_machine.transition_to(&"Displaced", {"duration": duration, "from": source,
 					"distance": control.effective_strength(spite),

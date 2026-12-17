@@ -147,9 +147,13 @@ func get_block_stats() -> BlockStats:
 	return (get_item(slot) as HandItemData).block if slot != -1 else unarmed_block
 
 
-## Mano cuya pieza bloquea (la de mejor bloqueo); -1 si se bloquea sin armas.
+## Mano cuya pieza bloquea (la de mejor bloqueo); -1 si se bloquea sin armas
+## (también si está desarmado: Desarme).
 func get_block_slot() -> int:
 	var best_slot := -1
+	var character := owner as Character
+	if character and character.stats and character.stats.effects.is_disarmed():
+		return best_slot
 	var best := unarmed_block
 	for slot in [MAIN_HAND, OFF_HAND]:
 		var item := get_item(slot) as HandItemData

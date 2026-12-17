@@ -30,3 +30,9 @@ extends Resource
 @export var no_flinch := false               ## No sufre retroceso (Inamovible)
 ## Próximos golpes básicos que atraviesan el bloqueo (se gastan al golpear).
 @export var ignore_block_hits := 0
+
+@export_group("Controles suaves (ver CrowdControl)")
+@export var rooted := false     ## Inmovilización: no camina, salta, esquiva ni usa habilidades de movimiento
+@export var silenced := false   ## Silencio: sin habilidades
+@export var disarmed := false   ## Desarme: sin golpes básicos; bloquea solo con los brazos
+@export var blinded := false    ## Ceguera: la IA falla todos sus golpes; al jugador se le oscurece la pantalla

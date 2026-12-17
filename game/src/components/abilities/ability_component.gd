@@ -85,6 +85,10 @@ func can_use(slot: int) -> bool:
 	var ability := get_active(slot)
 	if ability == null or _cooldowns.has(ability):
 		return false
+	if stats and stats.effects.is_silenced():   # Silencio
+		return false
+	if stats and stats.effects.is_rooted() and (ability is ChargeAbility or ability is BlinkAbility):
+		return false   # Inmovilización: sin habilidades de movimiento
 	return ability.allows_categories(get_hand_categories()) and can_pay(ability)
 
 

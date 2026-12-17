@@ -20,14 +20,15 @@ var _entries: Array[Entry] = []
 
 ## Aplica un efecto, o lo renueva si ya lo tenía de esa misma fuente.
 ## kindness = potencia de quien lo lanza: Amabilidad (mejoras) o Rencor (debilitaciones).
-func apply(effect: StatusEffect, kindness := 10.0, source: Object = null) -> void:
+## duration: si es >= 0 reemplaza la del efecto (controles de masas: ya incluye la tenacidad).
+func apply(effect: StatusEffect, kindness := 10.0, source: Object = null, duration := -1.0) -> void:
 	var entry := _find(effect, source)
 	if entry == null:
 		entry = Entry.new()
 		entry.effect = effect
 		entry.source = source
 		_entries.append(entry)
-	entry.remaining = effect.duration
+	entry.remaining = duration if duration >= 0.0 else effect.duration
 	entry.power = kindness / 10.0
 	entry.block_hits = effect.ignore_block_hits
 	entry.shield = effect.shield * entry.power
@@ -128,7 +129,27 @@ func attack_speed_multiplier() -> float:
 
 
 func move_speed_multiplier() -> float:
-	return _multiplier(&"move_speed_percent")
+	return 0.0 if is_rooted() else _multiplier(&"move_speed_percent")
+
+
+func is_rooted() -> bool:
+	return _any(&"rooted")
+
+
+func is_silenced() -> bool:
+	return _any(&"silenced")
+
+
+func is_disarmed() -> bool:
+	return _any(&"disarmed")
+
+
+func is_blinded() -> bool:
+	return _any(&"blinded")
+
+
+func _any(property: StringName) -> bool:
+	return _entries.any(func(e: Entry) -> bool: return e.effect.get(property))
 
 
 func evade_cost_multiplier() -> float:
