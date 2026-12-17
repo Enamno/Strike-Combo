@@ -402,6 +402,11 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 	if is_in_state(&"Asleep"):
 		state_machine.transition_to(idle_state)
 
+	# Control de un golpe de combo (p. ej. Repulsión del remate): solo sin postura y sin bloqueo.
+	var combo_control := info.attack.crowd_control if info.attack else null
+	if combo_control and is_vulnerable and not blocked and apply_crowd_control(combo_control, source):
+		return
+
 	var from_behind := not hurtbox.is_within_front_arc(source, front_arc_degrees)
 	if is_vulnerable or from_behind or info.force_flinch:
 		force_flinch(source)

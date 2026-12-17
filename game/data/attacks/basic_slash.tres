@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://bwcgt77j5we8w"]
+[gd_resource type="Resource" script_class="AttackData" format=3]
 
 [ext_resource type="Script" uid="uid://bdt4t1nky1kc3" path="res://src/weapons/attack_data.gd" id="1_attack"]
 
@@ -7,7 +7,6 @@ script = ExtResource("1_attack")
 startup_time = 0.35
 active_time = 0.1
 recovery_time = 0.55
-combo_window = 0.0
-lunge_speed = 4.0
-swing_from_degrees = 90.0
-swing_to_degrees = -110.0
+combo_window = 0.55
+swing_from_degrees = -70.0
+swing_to_degrees = 70.0

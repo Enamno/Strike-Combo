@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" uid="uid://bdt4t1nky1kc3" path="res://src/weapons/attack_data.gd" id="1_attack"]
+[ext_resource type="Script" uid="uid://bq0rlcm76i725" path="res://src/abilities/effects/crowd_control.gd" id="2_cc"]
+
+[sub_resource type="Resource" id="Knockback"]
+script = ExtResource("2_cc")
+type = 4
+duration = 1.0
+strength = 3.0
+
+[resource]
+script = ExtResource("1_attack")
+startup_time = 0.35
+active_time = 0.1
+recovery_time = 0.55
+combo_window = 0.0
+lunge_speed = 4.0
+motion = 2
+crowd_control = SubResource("Knockback")

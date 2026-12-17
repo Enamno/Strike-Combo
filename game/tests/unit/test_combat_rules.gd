@@ -17,18 +17,23 @@ func _hands(steps: Array[Dictionary]) -> Array:
 
 func test_un_arma_usa_su_combo() -> void:
 	var steps := ComboSequence.build(SWORD, null)
-	assert_eq(steps.size(), 3, "3 golpes de espada")
-	assert_eq(_hands(steps), [MAIN, MAIN, MAIN], "todos con la derecha")
+	assert_eq(steps.size(), 5, "5 golpes de espada")
+	assert_eq(_hands(steps), [MAIN, MAIN, MAIN, MAIN, MAIN], "todos con la derecha")
+	var finisher: AttackData = steps[4].attack
+	assert_eq(finisher.motion, AttackData.Motion.OVERHEAD, "el remate es vertical")
+	assert_eq(finisher.combo_window, 0.0, "el remate no encadena")
+	assert_eq(finisher.crowd_control.type, CrowdControl.Type.KNOCKBACK, "el remate aplica Repulsión")
 
 
 func test_arma_solo_en_la_izquierda() -> void:
 	var steps := ComboSequence.build(null, SWORD)
-	assert_eq(_hands(steps), [OFF, OFF, OFF], "ataca con la izquierda")
+	assert_eq(_hands(steps), [OFF, OFF, OFF, OFF, OFF], "ataca con la izquierda")
 
 
 func test_dos_armas_alternan_manos() -> void:
 	var steps := ComboSequence.build(SWORD, SWORD)
-	assert_eq(_hands(steps), [MAIN, OFF, MAIN, OFF, MAIN], "D, I, D, I y final con la derecha")
+	assert_eq(_hands(steps), [MAIN, OFF, MAIN, OFF, MAIN], "D, I, D, I y remate con la derecha (5 golpes en total)")
+	assert_eq(steps[1].attack, SWORD.combo[1], "la izquierda da el 2.º golpe del combo (revés)")
 	assert_eq(steps[-1].attack.combo_window, 0.0, "termina en el golpe final")
 
 

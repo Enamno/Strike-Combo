@@ -161,6 +161,21 @@ func _run(arena: Node) -> void:
 	_check(absf(lost - expected) < expected * 0.15, "caída de 3 m sobre lo seguro: ~%.1f de daño (%.1f)" % [expected, lost])
 	_check(enemy.is_in_state(&"Knockdown"), "la caída con daño lo derriba")
 
+	# --- Remate del combo: Repulsión solo si el objetivo no tiene postura ---
+	await _wait(120)   # que se levante del derribo por caída
+	var finisher: AttackData = preload("res://data/attacks/basic_finisher.tres")
+	enemy.stats.poise.refill()
+	enemy.hurtbox.receive_hit(DamageInfo.create(finisher, 1.0), player)
+	await _wait(2)
+	_check(not enemy.is_in_state(&"Displaced"), "con postura el remate no repele")
+	await _wait(80)
+	enemy.stats.poise.reduce(enemy.stats.poise.current)   # sin postura: vulnerable
+	await _wait(2)
+	enemy.hurtbox.receive_hit(DamageInfo.create(finisher, 1.0), player)
+	await _wait(2)
+	_check(enemy.is_in_state(&"Displaced"), "sin postura el remate lo repele")
+	enemy.stats.poise.refill()
+
 	# --- Provocación (al jugador): camina hacia el lanzador y lo ataca solo, sin input ---
 	await _wait(120)   # que se levante
 	enemy.stats.health.refill()

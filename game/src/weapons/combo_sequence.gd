@@ -2,8 +2,9 @@
 ## Lógica pura (sin nodos) para poder testearla.
 ##
 ## - Un arma (en cualquier mano, o de dos manos): su propio combo.
-## - Dos armas: alterna manos  D1, I1, D2, I2, ...  y termina en el primer golpe
-##   final (combo_window = 0). Con dos espadas: D1, I1, D2, I2, D3.
+## - Dos armas: el combo sigue siendo de 5 golpes; cada golpe lo da una mano, alternando
+##   D, I, D, I, D, con el golpe de esa posición en el combo de esa mano:
+##   D1, I2, D3, I4, D5 (el remate con la derecha). Termina en el primer golpe final.
 class_name ComboSequence
 extends RefCounted
 
@@ -20,14 +21,15 @@ static func build(main_hand: WeaponData, off_hand: WeaponData) -> Array[Dictiona
 		return _single(off_combo, EquipmentSlot.Slot.OFF_HAND)
 
 	for i in maxi(main_combo.size(), off_combo.size()):
-		for pair in [[main_combo, EquipmentSlot.Slot.MAIN_HAND], [off_combo, EquipmentSlot.Slot.OFF_HAND]]:
-			var combo: Array = pair[0]
-			if i >= combo.size():
-				continue
-			var attack: AttackData = combo[i]
-			steps.append({"hand": pair[1], "attack": attack})
-			if attack.combo_window <= 0.0:
-				return steps   # golpe final: la cadena termina aquí
+		var use_off := i % 2 == 1
+		var combo: Array = off_combo if use_off else main_combo
+		if i >= combo.size():
+			break
+		var attack: AttackData = combo[i]
+		steps.append({"hand": EquipmentSlot.Slot.OFF_HAND if use_off else EquipmentSlot.Slot.MAIN_HAND,
+				"attack": attack})
+		if attack.combo_window <= 0.0:
+			break   # golpe final: la cadena termina aquí
 	return steps
 
 

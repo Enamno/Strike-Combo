@@ -22,6 +22,8 @@ const IDLE_ELBOW := 50.0                          ## Codo doblado: el arma apunt
 const GUARD_SHOULDER := Vector3(60.0, 30.0, 0.0)
 const GUARD_ELBOW := 90.0
 const THRUST_YAW := 8.0                           ## Golpe recto: apunta un poco al centro
+const OVERHEAD_RAISED := 165.0                    ## Golpe vertical: brazo sobre la cabeza
+const OVERHEAD_LOWERED := 35.0                    ## ...y termina adelante-abajo
 const HIT_CHEST_TILT := 25.0                     ## Torso hacia atrás al recibir un golpe
 const HIT_SHOULDER := Vector3(-25.0, 0.0, 45.0)  ## Brazos abiertos hacia atrás
 
@@ -84,6 +86,9 @@ func play_attack(side: ArmSide, attack: AttackData, speed := 1.0) -> void:
 	if attack.motion == AttackData.Motion.THRUST:
 		_tween_arm(tween, side, Vector3(45.0, THRUST_YAW * s, 0.0), 110.0, startup)
 		_tween_arm(tween, side, Vector3(88.0, THRUST_YAW * s, 0.0), 0.0, active)
+	elif attack.motion == AttackData.Motion.OVERHEAD:   # arma sobre la cabeza y baja de golpe
+		_tween_arm(tween, side, Vector3(OVERHEAD_RAISED, THRUST_YAW * s, 0.0), 40.0, startup)
+		_tween_arm(tween, side, Vector3(OVERHEAD_LOWERED, THRUST_YAW * s, 0.0), 0.0, active)
 	else:   # SWING: barrido horizontal con el brazo al frente
 		_tween_arm(tween, side, Vector3(90.0, attack.swing_from_degrees * s, 0.0), attack.elbow_bend_degrees, startup)
 		_tween_arm(tween, side, Vector3(90.0, attack.swing_to_degrees * s, 0.0), attack.elbow_bend_degrees, active)

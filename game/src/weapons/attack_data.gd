@@ -8,7 +8,7 @@
 class_name AttackData
 extends Resource
 
-enum Motion { SWING, THRUST }
+enum Motion { SWING, THRUST, OVERHEAD }
 
 ## El daño, el costo de stamina y la postura salen de los atributos + bono del arma
 ## (todos los golpes del combo pegan igual; cambian los tiempos y la animación).
@@ -25,10 +25,17 @@ enum Motion { SWING, THRUST }
 @export_group("Animación del brazo")
 ## SWING: barrido horizontal de swing_from a swing_to (grados; negativo = hacia afuera del brazo).
 ## THRUST: golpe recto hacia adelante (puñetazo, estocada).
+## OVERHEAD: golpe vertical de arriba hacia abajo (remate).
 @export var motion := Motion.SWING
 @export var swing_from_degrees := -70.0
 @export var swing_to_degrees := 70.0
 @export var elbow_bend_degrees := 0.0   ## Codo doblado durante el barrido (p. ej. gancho)
+
+
+@export_group("Control de masas")
+## Control que aplica este golpe (p. ej. Repulsión en el remate). Regla de los golpes de
+## combo: solo funciona si el objetivo no tiene postura (vulnerable) y el golpe no fue bloqueado.
+@export var crowd_control: CrowdControl
 
 
 func get_total_time() -> float:

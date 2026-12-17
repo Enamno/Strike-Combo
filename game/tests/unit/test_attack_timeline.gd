@@ -53,8 +53,8 @@ func test_esquiva_solo_cancela_la_recuperacion() -> void:
 	assert_true(timeline.can_cancel_into_dodge(), "sí la recuperación")
 
 
-func test_espada_tiene_combo_de_tres() -> void:
+func test_espada_tiene_combo_de_cinco() -> void:
 	var sword := load("res://data/weapons/sword.tres") as WeaponData
 	assert_true(sword != null, "sword.tres no carga")
-	assert_eq(sword.combo.size(), 3, "golpes en el combo")
-	assert_eq(sword.combo[2].combo_window, 0.0, "el último golpe no encadena")
+	assert_eq(sword.combo.size(), 5, "golpes en el combo")
+	assert_eq(sword.combo[4].combo_window, 0.0, "el remate no encadena")
