@@ -1,4 +1,4 @@
-## Prueba de humo del control de masas: Aturdimiento, Levantamiento y Derribo. El aturdimiento
+## Prueba de humo del control de masas: Aturdimiento, Levantamiento, Derribo, Repulsión y Atracción. El aturdimiento
 ## deja al objetivo sin acciones (la tenacidad lo acorta); el levantado sube, queda suspendido
 ## con cada golpe y cae; el derribado queda tendido y se levanta.
 ## Uso: godot --headless --path game --script res://tests/smoke/smoke_crowd_control.gd
@@ -83,12 +83,69 @@ func _run(arena: Node) -> void:
 	await _wait(15)
 	_check(not enemy.is_in_state(&"Knockdown") and is_zero_approx(enemy.body.rotation_degrees.x), "se levanta tras 1,5 s")
 
+	# --- Repulsión: 3 m lejos del lanzador en 1 s ---
+	var knockback := CrowdControl.new()
+	knockback.type = CrowdControl.Type.KNOCKBACK
+	knockback.duration = 1.0
+	knockback.strength = 3.0
+	var dist_before := _flat_distance(enemy, player)
+	enemy.apply_crowd_control(knockback, player)
+	await _wait(30)
+	_check(enemy.is_in_state(&"Displaced"), "debe quedar repelido")
+	await _wait(35)
+	var pushed := _flat_distance(enemy, player) - dist_before
+	_check(not enemy.is_in_state(&"Displaced"), "tras 1 s vuelve a actuar")
+	_check(absf(pushed - 3.0) < 0.3, "debe alejarse ~3 m (%.2f)" % pushed)
+
+	# --- Atracción: hacia el lanzador, sin pasar de 1,2 m ---
+	player.global_position = enemy.global_position + Vector3(0, 0, 3)
+	await _wait(2)
+	var pull := CrowdControl.new()
+	pull.type = CrowdControl.Type.PULL
+	pull.duration = 1.0
+	pull.strength = 10.0
+	enemy.apply_crowd_control(pull, player)
+	await _wait(65)
+	var after_pull := _flat_distance(enemy, player)
+	_check(absf(after_pull - DisplacedState.PULL_STOP_DISTANCE) < 0.3, "queda a ~1,2 m del lanzador (%.2f)" % after_pull)
+
+	# --- Caída: bajo la altura segura no pasa nada; más alto, daño verdadero + derribo ---
+	player.global_position = enemy.global_position + Vector3(0, 0, 20)   # lejos: que no ataque en el aire
+	await _wait(90)
+	var safe := enemy.fall_safe_height()
+	enemy.stats.health.refill()   # llena: que la regeneración no cambie la vida
+	var hp := enemy.stats.health.current
+	enemy.global_position.y += safe - 0.5
+	await _land(enemy)
+	_check(is_equal_approx(enemy.stats.health.current, hp) and not enemy.is_in_state(&"Knockdown"), "caída segura: sin daño")
+	enemy.stats.health.refill()
+	hp = enemy.stats.health.current
+	enemy.global_position.y += safe + 3.0
+	await _land(enemy)
+	var expected := 3.0 * enemy.fall_damage_per_meter * enemy.stats.health.maximum
+	var lost := hp - enemy.stats.health.current
+	_check(absf(lost - expected) < expected * 0.15, "caída de 3 m sobre lo seguro: ~%.1f de daño (%.1f)" % [expected, lost])
+	_check(enemy.is_in_state(&"Knockdown"), "la caída con daño lo derriba")
+
 	if _errors.is_empty():
 		print("SMOKE OK: control de masas funcionando")
 	else:
 		for e in _errors:
 			print("SMOKE FALLA: ", e)
 	quit(0 if _errors.is_empty() else 1)
+
+
+## Espera a que deje el suelo y vuelva a tocarlo (máx. 3 s), más 2 frames.
+func _land(character: Character) -> void:
+	for i in 180:
+		await physics_frame
+		if i > 5 and character.is_on_floor():
+			break
+	await _wait(2)
+
+
+func _flat_distance(a: Node3D, b: Node3D) -> float:
+	return Vector2(a.global_position.x, a.global_position.z).distance_to(Vector2(b.global_position.x, b.global_position.z))
 
 
 func _wait(physics_frames: int) -> void:

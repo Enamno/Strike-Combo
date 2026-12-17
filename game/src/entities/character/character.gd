@@ -26,6 +26,17 @@ signal vulnerable_changed(is_vulnerable: bool)
 @export var air_hit_suspend_margin := 0.15
 ## Duración del swing actual (la fija AttackState; 1 s a velocidad base).
 var swing_time := 1.0
+## Velocidad vertical del salto normal (también define la altura segura de caída).
+@export var jump_velocity := 5.0
+
+@export_group("Daño de caída")
+## Altura segura = esta cantidad de saltos normales (2 = el doble de la altura de un salto).
+@export var fall_safe_jumps := 2.0
+## Daño verdadero (ignora defensa) por cada metro que pase de la altura segura,
+## como fracción de la vida máxima (0.1 = 10% por metro).
+@export var fall_damage_per_meter := 0.1
+## Segundos tendido tras una caída con daño (Derribo; + 0,5 s para levantarse).
+@export var fall_knockdown_duration := 1.0
 
 @export_group("Esquiva")
 @export var dodge_speed := 9.0
@@ -75,6 +86,8 @@ var received_damage_color := DamageNumber.COLOR_RECEIVED
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 ## Quién participó en la pelea contra este personaje (reparte su experiencia al morir).
 var contributions := ContributionTracker.new()
+var _fall_knockdown := CrowdControl.new()   ## Derribo por caída (ver _ready)
+var _fall_peak_y := NAN   ## Punto más alto desde que dejó el suelo (NAN = en el suelo)
 var _suspend_left := 0.0   ## Tiempo que le queda suspendido en el aire (ver suspend_in_air)
 var _spawn_transform: Transform3D
 
@@ -89,6 +102,8 @@ var _spawn_transform: Transform3D
 
 func _ready() -> void:
 	_spawn_transform = global_transform
+	_fall_knockdown.type = CrowdControl.Type.KNOCKDOWN
+	_fall_knockdown.duration = fall_knockdown_duration
 	hurtbox.hit_received.connect(_on_hit_received)
 	hurtbox.guard_broken.connect(_on_guard_broken)
 	stats.poise.depleted.connect(_on_poise_broken)
@@ -210,6 +225,7 @@ func is_dead() -> bool:
 # --- Acciones ----------------------------------------------------------------
 
 func apply_gravity(delta: float) -> void:
+	_track_fall()
 	if is_on_floor():
 		_suspend_left = 0.0
 	elif _suspend_left > 0.0:
@@ -217,6 +233,41 @@ func apply_gravity(delta: float) -> void:
 		velocity.y = 0.0
 	else:
 		velocity.y -= _gravity * gravity_multiplier * delta
+
+
+## Altura de un salto normal (m): v² / 2g.
+func jump_height() -> float:
+	return jump_velocity * jump_velocity / (2.0 * gravity_strength())
+
+
+## Altura de caída que no hace daño.
+func fall_safe_height() -> float:
+	return jump_height() * fall_safe_jumps
+
+
+## Registra el punto más alto en el aire; al tocar el suelo aplica el daño de caída.
+## Se mide en metros (no en segundos) para que el combo aéreo, que suspende en el
+## aire sin ganar altura, no cuente como caída.
+func _track_fall() -> void:
+	if not is_on_floor():
+		_fall_peak_y = global_position.y if is_nan(_fall_peak_y) else maxf(_fall_peak_y, global_position.y)
+		return
+	if is_nan(_fall_peak_y):
+		return
+	var excess := _fall_peak_y - global_position.y - fall_safe_height()
+	_fall_peak_y = NAN
+	if excess > 0.0 and not is_dead():
+		_apply_fall_damage(excess * fall_damage_per_meter * stats.health.maximum)
+
+
+## Daño verdadero: va directo a la vida (sin defensa, escudos ni postura).
+## Si sobrevive, queda derribado (sin lanzador: Rencor base; su tenacidad lo acorta).
+func _apply_fall_damage(damage: float) -> void:
+	stats.mark_in_combat()
+	stats.health.reduce(damage)
+	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * 2.0, damage, received_damage_color)
+	if not is_dead():
+		apply_crowd_control(_fall_knockdown, null)
 
 
 ## Suspende al personaje en el aire (sin caer ni desplazarse) durante 'duration'.
@@ -278,6 +329,7 @@ func try_use_ability(slot: int) -> bool:
 
 func respawn() -> void:
 	contributions.clear()
+	_fall_peak_y = NAN
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO
 	visual.rotation = Vector3.ZERO
@@ -307,7 +359,7 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 		var attacker_swing: float = source.swing_time if source is Character else 1.0
 		suspend_in_air(attacker_swing + air_hit_suspend_margin)
 		return
-	if is_in_state(&"Knockdown"):
+	if is_in_state(&"Knockdown") or is_in_state(&"Displaced"):
 		return
 
 	var from_behind := not hurtbox.is_within_front_arc(source, front_arc_degrees)
@@ -341,6 +393,10 @@ func apply_crowd_control(control: CrowdControl, source: Node3D) -> bool:
 			state_machine.transition_to(&"Launched", {"air_time": duration})
 		CrowdControl.Type.KNOCKDOWN:
 			state_machine.transition_to(&"Knockdown", {"duration": duration})
+		CrowdControl.Type.KNOCKBACK, CrowdControl.Type.PULL:
+			state_machine.transition_to(&"Displaced", {"duration": duration, "from": source,
+					"distance": control.effective_strength(spite),
+					"pull": control.type == CrowdControl.Type.PULL})
 		_:
 			push_warning("Control de masas aún no implementado: %s" % CrowdControl.Type.keys()[control.type])
 			return false

@@ -11,9 +11,6 @@ extends Character
 ## Shift: soltarlo antes de este tiempo = evadir; mantenerlo más = correr.
 @export var evade_tap_time := 0.2
 
-@export_group("Salto")
-@export var jump_velocity := 5.0
-
 @export_group("Costos de stamina")
 @export var sprint_stamina_per_second := 15.0
 @export var jump_stamina_cost := 10.0
