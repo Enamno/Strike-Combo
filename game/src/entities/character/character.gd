@@ -37,6 +37,8 @@ var swing_time := 1.0
 @export var fall_damage_per_meter := 0.1
 ## Segundos tendido tras una caída con daño (Derribo; + 0,5 s para levantarse).
 @export var fall_knockdown_duration := 1.0
+## Metros sobre la altura segura necesarios para quedar derribado (por debajo: solo daño).
+@export var fall_knockdown_min_excess := 0.5
 
 @export_group("Esquiva")
 @export var dodge_speed := 9.0
@@ -257,16 +259,17 @@ func _track_fall() -> void:
 	var excess := _fall_peak_y - global_position.y - fall_safe_height()
 	_fall_peak_y = NAN
 	if excess > 0.0 and not is_dead():
-		_apply_fall_damage(excess * fall_damage_per_meter * stats.health.maximum)
+		_apply_fall_damage(excess * fall_damage_per_meter * stats.health.maximum,
+				excess >= fall_knockdown_min_excess)
 
 
 ## Daño verdadero: va directo a la vida (sin defensa, escudos ni postura).
-## Si sobrevive, queda derribado (sin lanzador: Rencor base; su tenacidad lo acorta).
-func _apply_fall_damage(damage: float) -> void:
+## Si sobrevive y 'knockdown', queda derribado (sin lanzador: Rencor base; su tenacidad lo acorta).
+func _apply_fall_damage(damage: float, knockdown: bool) -> void:
 	stats.mark_in_combat()
 	stats.health.reduce(damage)
 	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * 2.0, damage, received_damage_color)
-	if not is_dead():
+	if knockdown and not is_dead():
 		apply_crowd_control(_fall_knockdown, null)
 
 

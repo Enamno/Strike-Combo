@@ -118,6 +118,12 @@ func _run(arena: Node) -> void:
 	enemy.global_position.y += safe - 0.5
 	await _land(enemy)
 	_check(is_equal_approx(enemy.stats.health.current, hp) and not enemy.is_in_state(&"Knockdown"), "caída segura: sin daño")
+	# Exceso bajo el mínimo (0,3 < 0,5 m): daño, pero sin derribo
+	enemy.stats.health.refill()
+	hp = enemy.stats.health.current
+	enemy.global_position.y += safe + 0.3
+	await _land(enemy)
+	_check(enemy.stats.health.current < hp and not enemy.is_in_state(&"Knockdown"), "0,3 m sobre lo seguro: daño sin derribo")
 	enemy.stats.health.refill()
 	hp = enemy.stats.health.current
 	enemy.global_position.y += safe + 3.0
