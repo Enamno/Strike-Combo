@@ -29,6 +29,9 @@
 [ext_resource type="Script" path="res://src/entities/character/states/launched_state.gd" id="93_launched"]
 [ext_resource type="Script" path="res://src/entities/character/states/knockdown_state.gd" id="94_knockdown"]
 [ext_resource type="Script" path="res://src/entities/character/states/displaced_state.gd" id="95_displaced"]
+[ext_resource type="Script" path="res://src/entities/character/states/asleep_state.gd" id="96_asleep"]
+[ext_resource type="Script" path="res://src/entities/character/states/feared_state.gd" id="97_feared"]
+[ext_resource type="Script" path="res://src/entities/character/states/taunted_state.gd" id="98_taunted"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.3
@@ -111,6 +114,15 @@ script = ExtResource("94_knockdown")
 
 [node name="Displaced" type="Node" parent="StateMachine"]
 script = ExtResource("95_displaced")
+
+[node name="Asleep" type="Node" parent="StateMachine"]
+script = ExtResource("96_asleep")
+
+[node name="Feared" type="Node" parent="StateMachine"]
+script = ExtResource("97_feared")
+
+[node name="Taunted" type="Node" parent="StateMachine"]
+script = ExtResource("98_taunted")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("20_dead")

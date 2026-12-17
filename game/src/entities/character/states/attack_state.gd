@@ -9,6 +9,7 @@
 ##   o cancelarla esquivando (try_dodge_cancel, cuesta stamina extra).
 ##
 ## No lee input: el jugador (PlayerAttackState) o la IA (EnemyAttackState) deciden.
+## Provocado: encadena solo (TauntedState).
 class_name AttackState
 extends CharacterState
 
@@ -60,6 +61,9 @@ func physics_update(delta: float) -> void:
 	if not is_instance_valid(_weapon):   # se desequipó a mitad del ataque
 		state_machine.transition_to(character.idle_state)
 		return
+
+	if character.is_taunted():
+		queue_next_attack()   # Provocación: encadena el combo mientras alcance la stamina
 
 	var previous_phase := _timeline.phase
 	_timeline.advance(delta * _speed)

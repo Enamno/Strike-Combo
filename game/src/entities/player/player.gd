@@ -38,7 +38,7 @@ func get_move_direction() -> Vector3:
 
 ## Los golpes salen siempre hacia donde mira la cámara.
 func get_attack_direction() -> Vector3:
-	return get_camera_forward()
+	return taunt_direction() if is_taunted() else get_camera_forward()
 
 
 func wants_block() -> bool:

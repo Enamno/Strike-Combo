@@ -79,7 +79,13 @@ var swing_time := 1.0
 @export var respawn_delay := 3.0
 
 ## Estado al que se vuelve tras atacar, bloquear, esquivar o aturdirse.
-var idle_state := &"Move"
+## Mientras está provocado devuelve "Taunted" (todos los estados vuelven ahí).
+var idle_state := &"Move":
+	get:
+		return &"Taunted" if is_taunted() else idle_state
+## Quién lo provocó (Provocación) y hasta qué frame de física dura.
+var taunt_source: Character
+var _taunt_until_frame := 0
 ## Sin postura: puede actuar pero no bloquear, y cada golpe le provoca un retroceso.
 var is_vulnerable := false
 ## Color de los números del daño que recibe este personaje.
@@ -224,6 +230,21 @@ func is_dead() -> bool:
 	return stats.is_dead()
 
 
+## ¿Está provocado? (dura hasta su frame límite y mientras el lanzador siga vivo)
+func is_taunted() -> bool:
+	return taunt_source != null and is_instance_valid(taunt_source) and not taunt_source.is_dead() \
+			and Engine.get_physics_frames() < _taunt_until_frame
+
+
+## Dirección horizontal hacia quien lo provocó (Vector3.ZERO si no está provocado).
+func taunt_direction() -> Vector3:
+	if not is_taunted():
+		return Vector3.ZERO
+	var direction := taunt_source.global_position - global_position
+	direction.y = 0.0
+	return direction.normalized()
+
+
 # --- Acciones ----------------------------------------------------------------
 
 func apply_gravity(delta: float) -> void:
@@ -333,6 +354,7 @@ func try_use_ability(slot: int) -> bool:
 func respawn() -> void:
 	contributions.clear()
 	_fall_peak_y = NAN
+	taunt_source = null
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO
 	visual.rotation = Vector3.ZERO
@@ -364,6 +386,9 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 		return
 	if is_in_state(&"Knockdown") or is_in_state(&"Displaced"):
 		return
+	# Dormido: el golpe lo despierta (y luego se resuelve como cualquier golpe).
+	if is_in_state(&"Asleep"):
+		state_machine.transition_to(idle_state)
 
 	var from_behind := not hurtbox.is_within_front_arc(source, front_arc_degrees)
 	if is_vulnerable or from_behind or info.force_flinch:
@@ -396,6 +421,17 @@ func apply_crowd_control(control: CrowdControl, source: Node3D) -> bool:
 			state_machine.transition_to(&"Launched", {"air_time": duration})
 		CrowdControl.Type.KNOCKDOWN:
 			state_machine.transition_to(&"Knockdown", {"duration": duration})
+		CrowdControl.Type.SLEEP:
+			state_machine.transition_to(&"Asleep", {"duration": duration})
+		CrowdControl.Type.TAUNT:
+			if not source is Character:
+				return false
+			taunt_source = source
+			_taunt_until_frame = Engine.get_physics_frames() \
+					+ ceili(duration * Engine.physics_ticks_per_second)
+			state_machine.transition_to(&"Taunted")
+		CrowdControl.Type.FEAR:
+			state_machine.transition_to(&"Feared", {"duration": duration, "from": source})
 		CrowdControl.Type.KNOCKBACK, CrowdControl.Type.PULL:
 			state_machine.transition_to(&"Displaced", {"duration": duration, "from": source,
 					"distance": control.effective_strength(spite),

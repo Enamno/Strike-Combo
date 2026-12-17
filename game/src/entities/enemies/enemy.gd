@@ -68,6 +68,8 @@ func get_move_direction() -> Vector3:
 
 
 func get_attack_direction() -> Vector3:
+	if is_taunted():
+		return taunt_direction()
 	return direction_to_target() if target else get_facing_direction()
 
 
@@ -192,6 +194,12 @@ func _update_label() -> void:
 		text += "\n¡AGOTADO!"   # señal de que está expuesto
 	elif is_in_state(&"Stagger"):
 		text += "\n¡ATURDIDO!"
+	elif is_in_state(&"Asleep"):
+		text += "\nDORMIDO"
+	elif is_in_state(&"Feared"):
+		text += "\n¡ASUSTADO!"
+	elif is_taunted():
+		text += "\n¡PROVOCADO!"
 	elif is_vulnerable:
 		text += "\n¡VULNERABLE!"
 	_status_label.text = text

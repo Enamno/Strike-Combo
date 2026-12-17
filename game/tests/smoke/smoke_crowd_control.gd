@@ -1,4 +1,4 @@
-## Prueba de humo del control de masas: Aturdimiento, Levantamiento, Derribo, Repulsión y Atracción. El aturdimiento
+## Prueba de humo del control de masas: Aturdimiento, Levantamiento, Derribo, Repulsión, Atracción, Sueño, Miedo y Provocación. El aturdimiento
 ## deja al objetivo sin acciones (la tenacidad lo acorta); el levantado sube, queda suspendido
 ## con cada golpe y cae; el derribado queda tendido y se levanta.
 ## Uso: godot --headless --path game --script res://tests/smoke/smoke_crowd_control.gd
@@ -109,6 +109,34 @@ func _run(arena: Node) -> void:
 	var after_pull := _flat_distance(enemy, player)
 	_check(absf(after_pull - DisplacedState.PULL_STOP_DISTANCE) < 0.3, "queda a ~1,2 m del lanzador (%.2f)" % after_pull)
 
+	# --- Sueño: sin acciones; un golpe lo despierta ---
+	player.global_position = enemy.global_position + Vector3(0, 0, 6)
+	await _wait(5)
+	var sleep := CrowdControl.new()
+	sleep.type = CrowdControl.Type.SLEEP
+	sleep.duration = 3.0
+	enemy.apply_crowd_control(sleep, player)
+	await _wait(60)
+	_check(enemy.is_in_state(&"Asleep"), "sigue dormido tras 1 s (dura 3 s)")
+	enemy.hurtbox.receive_hit(DamageInfo.create(AttackData.new(), 1.0), player)
+	await _wait(2)
+	_check(not enemy.is_in_state(&"Asleep"), "un golpe lo despierta")
+
+	# --- Miedo: huye del lanzador 1 s ---
+	await _wait(70)   # que termine el retroceso del golpe
+	player.global_position = enemy.global_position + Vector3(0, 0, 6)
+	await _wait(2)
+	var fear := CrowdControl.new()
+	fear.type = CrowdControl.Type.FEAR
+	fear.duration = 1.0
+	var before_fear := _flat_distance(enemy, player)
+	enemy.apply_crowd_control(fear, player)
+	await _wait(50)
+	_check(enemy.is_in_state(&"Feared"), "debe huir asustado")
+	_check(_flat_distance(enemy, player) > before_fear + 1.5, "se aleja del lanzador (%.2f → %.2f)" % [before_fear, _flat_distance(enemy, player)])
+	await _wait(15)
+	_check(not enemy.is_in_state(&"Feared"), "tras 1 s vuelve a actuar")
+
 	# --- Caída: bajo la altura segura no pasa nada; más alto, daño verdadero + derribo ---
 	player.global_position = enemy.global_position + Vector3(0, 0, 20)   # lejos: que no ataque en el aire
 	await _wait(90)
@@ -132,6 +160,28 @@ func _run(arena: Node) -> void:
 	var lost := hp - enemy.stats.health.current
 	_check(absf(lost - expected) < expected * 0.15, "caída de 3 m sobre lo seguro: ~%.1f de daño (%.1f)" % [expected, lost])
 	_check(enemy.is_in_state(&"Knockdown"), "la caída con daño lo derriba")
+
+	# --- Provocación (al jugador): camina hacia el lanzador y lo ataca solo, sin input ---
+	await _wait(120)   # que se levante
+	enemy.stats.health.refill()
+	player.stats.stamina.refill()
+	player.global_position = enemy.global_position + Vector3(0, 0, 5)
+	await _wait(2)
+	var taunt := CrowdControl.new()
+	taunt.type = CrowdControl.Type.TAUNT
+	taunt.duration = 3.0
+	_check(player.apply_crowd_control(taunt, enemy), "la provocación debe aplicarse")
+	await _wait(2)
+	_check(player.is_in_state(&"Taunted"), "el jugador queda provocado")
+	var enemy_hp := enemy.stats.health.current
+	var attacked := false
+	for i in 170:
+		await physics_frame
+		attacked = attacked or player.is_in_state(&"Attack")
+	_check(attacked, "el provocado ataca al lanzador")
+	_check(enemy.stats.health.current < enemy_hp, "los golpes llegan al lanzador")
+	await _wait(150)   # termina la provocación (y el combo en curso)
+	_check(not player.is_taunted() and player.is_in_state(&"Move"), "al terminar vuelve al control normal")
 
 	if _errors.is_empty():
 		print("SMOKE OK: control de masas funcionando")
