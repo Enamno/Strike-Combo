@@ -24,6 +24,9 @@ const GUARD_ELBOW := 90.0
 const THRUST_YAW := 8.0                           ## Golpe recto: apunta un poco al centro
 const OVERHEAD_RAISED := 165.0                    ## Golpe vertical: brazo sobre la cabeza
 const OVERHEAD_LOWERED := 35.0                    ## ...y termina adelante-abajo
+const UPPERCUT_LOW := -10.0                       ## Gancho ascendente: puño abajo...
+const UPPERCUT_HIGH := 150.0                      ## ...y sube por delante de la cara
+const SPIN_SHOULDER := Vector3(90.0, -80.0, 0.0)  ## Giro: brazo extendido hacia el costado
 const HIT_CHEST_TILT := 25.0                     ## Torso hacia atrás al recibir un golpe
 const HIT_SHOULDER := Vector3(-25.0, 0.0, 45.0)  ## Brazos abiertos hacia atrás
 
@@ -89,6 +92,15 @@ func play_attack(side: ArmSide, attack: AttackData, speed := 1.0) -> void:
 	elif attack.motion == AttackData.Motion.OVERHEAD:   # arma sobre la cabeza y baja de golpe
 		_tween_arm(tween, side, Vector3(OVERHEAD_RAISED, THRUST_YAW * s, 0.0), 40.0, startup)
 		_tween_arm(tween, side, Vector3(OVERHEAD_LOWERED, THRUST_YAW * s, 0.0), 0.0, active)
+	elif attack.motion == AttackData.Motion.UPPERCUT:   # de abajo hacia arriba, codo doblado
+		_tween_arm(tween, side, Vector3(UPPERCUT_LOW, THRUST_YAW * s, 0.0), 100.0, startup)
+		_tween_arm(tween, side, Vector3(UPPERCUT_HIGH, THRUST_YAW * s, 0.0), 70.0, active)
+	elif attack.motion == AttackData.Motion.SPIN:   # brazo al costado; el torso da una vuelta
+		var shoulder := SPIN_SHOULDER
+		shoulder.y *= s
+		_tween_arm(tween, side, shoulder, 0.0, startup)
+		tween.tween_property(_chest, "rotation_degrees:y", 360.0 * s, active).from(0.0)
+		tween.tween_callback(func() -> void: _chest.rotation_degrees.y = 0.0)
 	else:   # SWING: barrido horizontal con el brazo al frente
 		_tween_arm(tween, side, Vector3(90.0, attack.swing_from_degrees * s, 0.0), attack.elbow_bend_degrees, startup)
 		_tween_arm(tween, side, Vector3(90.0, attack.swing_to_degrees * s, 0.0), attack.elbow_bend_degrees, active)
@@ -185,6 +197,7 @@ func _new_tween(side: ArmSide) -> Tween:
 	var previous: Tween = _tweens.get(side)
 	if previous and previous.is_valid():
 		previous.kill()
+		_chest.rotation_degrees.y = 0.0   # un giro interrumpido no deja el torso torcido
 	var tween := create_tween()
 	_tweens[side] = tween
 	return tween

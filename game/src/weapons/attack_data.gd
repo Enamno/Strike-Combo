@@ -8,7 +8,7 @@
 class_name AttackData
 extends Resource
 
-enum Motion { SWING, THRUST, OVERHEAD }
+enum Motion { SWING, THRUST, OVERHEAD, UPPERCUT, SPIN }
 
 ## El daño, el costo de stamina y la postura salen de los atributos + bono del arma
 ## (todos los golpes del combo pegan igual; cambian los tiempos y la animación).
@@ -26,6 +26,8 @@ enum Motion { SWING, THRUST, OVERHEAD }
 ## SWING: barrido horizontal de swing_from a swing_to (grados; negativo = hacia afuera del brazo).
 ## THRUST: golpe recto hacia adelante (puñetazo, estocada).
 ## OVERHEAD: golpe vertical de arriba hacia abajo (remate).
+## UPPERCUT: gancho ascendente, de abajo hacia arriba (lanza al aire).
+## SPIN: giro de 360° con el brazo extendido; golpea a todos alrededor.
 @export var motion := Motion.SWING
 @export var swing_from_degrees := -70.0
 @export var swing_to_degrees := 70.0

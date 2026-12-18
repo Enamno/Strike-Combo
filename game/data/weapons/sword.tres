@@ -14,7 +14,7 @@ damage_reduction = 0.3
 
 [resource]
 script = ExtResource("1_weapon")
-combo = Array[ExtResource("2_attack")]([ExtResource("3_slash"), ExtResource("4_backhand"), ExtResource("3_slash"), ExtResource("4_backhand"), ExtResource("5_finisher")])
+combo = Array[ExtResource("2_attack")]([ExtResource("3_slash"), ExtResource("4_backhand"), ExtResource("5_finisher")])
 stat_points = Dictionary[StringName, int]({
 &"physical_damage": 1,
 &"attack_speed": 1,

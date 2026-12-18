@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://src/weapons/fist/fist.tscn" id="3_scene"]
 [ext_resource type="Resource" uid="uid://bxk4667m6p0b3" path="res://data/attacks/fist_jab_1.tres" id="4_hit1"]
 [ext_resource type="Resource" uid="uid://bvpnubyxnqii8" path="res://data/attacks/fist_jab_2.tres" id="5_hit2"]
-[ext_resource type="Resource" uid="uid://dqj3phfgcy5w1" path="res://data/attacks/fist_hook.tres" id="6_hit3"]
+[ext_resource type="Resource" path="res://data/attacks/fist_uppercut.tres" id="6_hit3"]
 
 [resource]
 script = ExtResource("1_weapon")

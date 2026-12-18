@@ -2,9 +2,9 @@
 ## Lógica pura (sin nodos) para poder testearla.
 ##
 ## - Un arma (en cualquier mano, o de dos manos): su propio combo.
-## - Dos armas: el combo sigue siendo de 5 golpes; cada golpe lo da una mano, alternando
-##   D, I, D, I, D, con el golpe de esa posición en el combo de esa mano:
-##   D1, I2, D3, I4, D5 (el remate con la derecha). Termina en el primer golpe final.
+## - Dos armas: el combo mantiene su largo; cada golpe lo da una mano, alternando
+##   D, I, D..., con el golpe de esa posición en el combo de esa mano:
+##   D1, I2, D3 (el remate con la derecha). Termina en el primer golpe final.
 class_name ComboSequence
 extends RefCounted
 
