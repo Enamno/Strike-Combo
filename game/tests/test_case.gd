@@ -19,6 +19,11 @@ func assert_eq(actual: Variant, expected: Variant, message := "") -> void:
 		failures.append("%s (esperado: %s, obtenido: %s)" % [message, expected, actual])
 
 
+func assert_ne(actual: Variant, unexpected: Variant, message := "") -> void:
+	if actual == unexpected:
+		failures.append("%s (no debía ser: %s)" % [message, unexpected])
+
+
 func assert_almost_eq(actual: float, expected: float, tolerance := 0.001, message := "") -> void:
 	if absf(actual - expected) > tolerance:
 		failures.append("%s (esperado: %s ± %s, obtenido: %s)" % [message, expected, tolerance, actual])

@@ -51,3 +51,37 @@ func test_reparto_por_participacion() -> void:
 
 func test_sin_participacion_no_reparte() -> void:
 	assert_true(ContributionTracker.new().distribute(100.0).is_empty(), "nadie participó")
+
+
+# --- Nivel del personaje ------------------------------------------------------
+
+func test_personaje_sube_solo_de_nivel() -> void:
+	var progress := CharacterLevel.new()
+	progress.add_experience(CharacterLevel.experience_to_next(1) + 5.0)
+	assert_eq(progress.level, 2, "sube sin forjar")
+	assert_almost_eq(progress.experience, 5.0, 0.01, "lo que sobra pasa al siguiente nivel")
+	progress.add_experience(1_000_000.0)
+	assert_eq(progress.level, CharacterLevel.MAX_LEVEL, "varios niveles de una vez, hasta el 40")
+	assert_almost_eq(progress.experience, 0.0, 0.01, "en el nivel máximo no acumula")
+
+
+func test_puntos_por_nivel() -> void:
+	var progress := CharacterLevel.new()
+	progress.level = CharacterLevel.MAX_LEVEL
+	assert_eq(progress.total_points(), 160, "nivel 40: 160 puntos")
+	var attributes := Attributes.new()
+	attributes.strength = 80
+	assert_eq(progress.unspent_points(attributes), 80, "quedan 80 por repartir")
+
+
+func test_casillas_de_combo_por_nivel() -> void:
+	var progress := CharacterLevel.new()
+	assert_eq(progress.combo_slots(), 3, "nivel 1: 3 casillas")
+	progress.level = 19
+	assert_eq(progress.combo_slots(), 3, "nivel 19: aún 3")
+	progress.level = 20
+	assert_eq(progress.combo_slots(), 4, "nivel 20: 4.ª casilla")
+	progress.level = 39
+	assert_eq(progress.combo_slots(), 4, "nivel 39: aún 4")
+	progress.level = 40
+	assert_eq(progress.combo_slots(), 5, "nivel 40: 5.ª casilla")

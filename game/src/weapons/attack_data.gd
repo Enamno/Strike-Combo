@@ -40,5 +40,10 @@ enum Motion { SWING, THRUST, OVERHEAD, UPPERCUT, SPIN }
 @export var crowd_control: CrowdControl
 
 
+## Remate: no encadena; cierra el combo (nada puede ir después).
+func is_finisher() -> bool:
+	return combo_window <= 0.0
+
+
 func get_total_time() -> float:
 	return startup_time + active_time + recovery_time

@@ -15,6 +15,10 @@ extends Character
 @export var sprint_stamina_per_second := 15.0
 @export var jump_stamina_cost := 10.0
 
+@export_group("Progresión")
+## Nivel con que empieza (para probar; el juego guardado lo reemplazará).
+@export_range(1, CharacterLevel.MAX_LEVEL) var starting_level := 1
+
 @onready var _camera_rig: CameraRig = $CameraRig
 
 var _sprint_held_time := 0.0   ## Segundos que lleva presionado Shift
@@ -23,6 +27,9 @@ var _sprint_held_time := 0.0   ## Segundos que lleva presionado Shift
 func _ready() -> void:
 	super()
 	add_to_group(&"player")   # los enemigos buscan su objetivo por este grupo
+	progression = CharacterLevel.new()
+	progression.level = starting_level
+	combo_loadout = ComboLoadout.new()
 
 
 func _physics_process(delta: float) -> void:

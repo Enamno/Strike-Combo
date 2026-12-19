@@ -187,15 +187,19 @@ func can_block() -> bool:
 	return not is_vulnerable and is_on_floor()
 
 
+## Combos armados por el jugador con golpes sueltos (null = los básicos de cada arma).
+var combo_loadout: ComboLoadout
+
+
 ## Golpes del ataque según lo que hay en cada mano (ver ComboSequence).
 ## Sin ningún arma se usan los puños.
 func get_combo_steps() -> Array[Dictionary]:
 	if not equipment.has_any_weapon():
 		var off_free := equipment.is_empty(EquipmentSlot.Slot.OFF_HAND)
-		return ComboSequence.build_unarmed(equipment.unarmed_weapon, off_free)
+		return ComboSequence.build_unarmed(equipment.unarmed_weapon, off_free, combo_loadout)
 	var main := equipment.get_item(EquipmentSlot.Slot.MAIN_HAND) as WeaponData
 	var off := equipment.get_item(EquipmentSlot.Slot.OFF_HAND) as WeaponData
-	return ComboSequence.build(main, off)
+	return ComboSequence.build(main, off, combo_loadout)
 
 
 ## ¿Hay golpes disponibles (armas o puños) y alcanza la stamina para el primero?
@@ -508,6 +512,10 @@ func _on_died() -> void:
 
 # --- Experiencia -------------------------------------------------------------
 
+## Nivel del personaje (solo el jugador lo tiene; los monstruos no suben de nivel).
+var progression: CharacterLevel
+
+
 ## Experiencia que da al ser derrotado (0 = ninguna). Los monstruos la definen por su rango.
 func experience_reward() -> float:
 	return 0.0
@@ -527,6 +535,11 @@ func _record_contribution(info: DamageInfo, source: Node3D, blocked: bool) -> vo
 func _reward_experience() -> void:
 	var shares := contributions.distribute(experience_reward())
 	for participant in shares:
+		var total := 0.0
 		for slot in shares[participant]:
 			participant.equipment.add_experience(slot, shares[participant][slot])
+			total += shares[participant][slot]
+		# El personaje recibe su parte completa, aparte del equipo (no se divide con él).
+		if participant.progression:
+			participant.progression.add_experience(total)
 	contributions.clear()

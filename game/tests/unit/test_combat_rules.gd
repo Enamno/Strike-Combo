@@ -94,3 +94,52 @@ func test_arma_bloquea_mejor_que_sin_armas() -> void:
 	assert_eq(eq.get_block_stats(), GREATSWORD.block, "usa el mandoble")
 	assert_true(GREATSWORD.block.damage_reduction > UNARMED.damage_reduction, "absorbe más que los brazos")
 	eq.free()
+
+
+# --- Combos armados con golpes sueltos ---------------------------------------
+
+const SLASH := preload("res://data/attacks/basic_slash.tres")
+const BACKHAND := preload("res://data/attacks/basic_backhand.tres")
+const FINISHER := preload("res://data/attacks/basic_finisher.tres")
+const SPIN := preload("res://data/attacks/greatsword_spin.tres")
+
+
+func test_reglas_del_combo() -> void:
+	assert_eq(ComboLoadout.validate([SLASH, BACKHAND, FINISHER], 3), "", "3 golpes con remate al final")
+	assert_eq(ComboLoadout.validate([FINISHER], 3), "", "un remate solo vale")
+	assert_ne(ComboLoadout.validate([], 3), "", "vacío no vale")
+	assert_ne(ComboLoadout.validate([SLASH, BACKHAND], 3), "", "sin remate no vale")
+	assert_ne(ComboLoadout.validate([SLASH, FINISHER, BACKHAND], 3), "", "nada después del remate")
+	assert_ne(ComboLoadout.validate([FINISHER, SPIN], 3), "", "solo un remate (el segundo iría después)")
+	assert_ne(ComboLoadout.validate([SLASH, BACKHAND, SLASH, FINISHER], 3), "", "4 golpes no caben en 3 casillas")
+	assert_eq(ComboLoadout.validate([SLASH, BACKHAND, SLASH, FINISHER], 4), "", "con la 4.ª casilla sí")
+	assert_ne(ComboLoadout.validate([SLASH, null, FINISHER], 3), "", "sin casillas vacías en medio")
+
+
+func test_combo_propio_reemplaza_al_basico() -> void:
+	var loadout := ComboLoadout.new()
+	var medium := HandItemData.WeightClass.MEDIUM
+	assert_ne(loadout.set_combo(SWORD, [SLASH, BACKHAND], 3), "", "rechaza un combo sin remate")
+	assert_eq(loadout.get_combo(SWORD), SWORD.combo, "rechazado: sigue el básico")
+	assert_ne(loadout.set_combo(SWORD, [BACKHAND, SPIN], 3), "", "el giro aún no se sabe para armas medias")
+	assert_true(loadout.learn_hit(medium, SPIN), "un maestro enseña el giro para armas medias")
+	assert_false(loadout.learn_hit(medium, SPIN), "ya se sabía")
+	assert_eq(loadout.set_combo(SWORD, [BACKHAND, SPIN], 3), "", "ahora acepta revés + giro")
+	var steps := ComboSequence.build(SWORD, null, loadout)
+	assert_eq(steps.map(func(s: Dictionary) -> AttackData: return s.attack), [BACKHAND, SPIN], "usa el combo propio")
+	assert_eq(ComboSequence.build(GREATSWORD, null, loadout).size(), 3, "las pesadas siguen con su básico")
+	loadout.clear_combo(medium)
+	assert_eq(ComboSequence.build(SWORD, null, loadout).size(), 3, "al borrarlo vuelve al básico")
+
+
+func test_clases_de_peso() -> void:
+	assert_eq(SWORD.weight_class(), HandItemData.WeightClass.MEDIUM, "espada: media")
+	assert_eq(GREATSWORD.weight_class(), HandItemData.WeightClass.HEAVY, "espadón: pesada")
+	var fists: WeaponData = preload("res://data/weapons/fists.tres")
+	assert_eq(fists.weight_class(), HandItemData.WeightClass.LIGHT, "puños: ligera")
+	var bow := WeaponData.new()
+	bow.category = HandItemData.Category.BOW
+	assert_false(ComboLoadout.has_combo(bow), "las de alcance no tienen combo")
+	assert_ne(ComboLoadout.new().set_combo(bow, [FINISHER], 3), "", "no se les arma combo")
+	for category in HandItemData.Category.values():
+		assert_true(HandItemData.WEIGHT_CLASSES.has(category), "toda categoría tiene clase: %s" % HandItemData.Category.keys()[category])
