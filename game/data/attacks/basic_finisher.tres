@@ -11,6 +11,7 @@ strength = 3.0
 
 [resource]
 script = ExtResource("1_attack")
+display_name = "Remate vertical"
 startup_time = 0.35
 active_time = 0.1
 recovery_time = 0.55

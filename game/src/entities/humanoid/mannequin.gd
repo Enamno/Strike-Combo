@@ -26,7 +26,7 @@ const OVERHEAD_RAISED := 165.0                    ## Golpe vertical: brazo sobre
 const OVERHEAD_LOWERED := 35.0                    ## ...y termina adelante-abajo
 const UPPERCUT_LOW := -10.0                       ## Gancho ascendente: puño abajo...
 const UPPERCUT_HIGH := 150.0                      ## ...y sube por delante de la cara
-const SPIN_SHOULDER := Vector3(90.0, -80.0, 0.0)  ## Giro: brazo extendido hacia el costado
+const SPIN_SHOULDER := Vector3(90.0, -30.0, 0.0)  ## Giro: brazo adelante en diagonal (de costado, la hoja no alcanza a quien está pegado)
 const HIT_CHEST_TILT := 25.0                     ## Torso hacia atrás al recibir un golpe
 const HIT_SHOULDER := Vector3(-25.0, 0.0, 45.0)  ## Brazos abiertos hacia atrás
 

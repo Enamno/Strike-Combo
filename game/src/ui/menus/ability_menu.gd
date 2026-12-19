@@ -37,7 +37,7 @@ func bind(target: Player) -> void:
 
 
 func open() -> void:
-	if player == null:
+	if player == null or get_tree().paused:   # otro menú abierto
 		return
 	_fill_lists()
 	_select(null)

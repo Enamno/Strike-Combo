@@ -30,6 +30,7 @@ func _ready() -> void:
 	_bind(player.stats)
 	(%AbilityBar as AbilityBar).bind(player)
 	(%AbilityMenu as AbilityMenu).bind(player)
+	(%ComboMenu as ComboMenu).bind(player)
 	player.equipment.equipment_changed.connect(func(_s: EquipmentSlot.Slot, _i: EquipmentData) -> void: _update_equipment_label())
 	_update_equipment_label()
 

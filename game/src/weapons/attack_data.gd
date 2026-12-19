@@ -13,6 +13,9 @@ enum Motion { SWING, THRUST, OVERHEAD, UPPERCUT, SPIN }
 ## El daño, el costo de stamina y la postura salen de los atributos + bono del arma
 ## (todos los golpes del combo pegan igual; cambian los tiempos y la animación).
 
+## Nombre que ve el jugador en el editor de combos.
+@export var display_name := ""
+
 @export_group("Tiempos (segundos)")
 @export var startup_time := 0.2
 @export var active_time := 0.12
