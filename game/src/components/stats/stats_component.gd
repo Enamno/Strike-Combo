@@ -57,6 +57,11 @@ func setup() -> void:
 	poise = ResourcePool.new(_derive(data.poise, attributes.max_posture(), attributes.posture_regen()))
 
 
+## Recalcula máximos y regeneración tras cambiar los atributos (p. ej. al repartir puntos).
+func refresh_pools() -> void:
+	set_equipment_points(attributes.equipment_points)
+
+
 ## Pone los puntos del equipo (arma + armadura) y actualiza máximos y regeneración.
 ## Un pool que estaba lleno sigue lleno; si no, conserva lo que tenía (con el nuevo tope).
 func set_equipment_points(points: Dictionary) -> void:

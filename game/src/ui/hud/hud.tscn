@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://src/ui/hud/ability_bar.gd" id="3_abilities"]
 [ext_resource type="Script" path="res://src/ui/menus/ability_menu.gd" id="4_menu"]
 [ext_resource type="Script" path="res://src/ui/menus/combo_menu.gd" id="5_combo"]
+[ext_resource type="Script" path="res://src/ui/menus/character_menu.gd" id="6_character"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -17,7 +18,7 @@ offset_bottom = 56.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 13
-text = "WASD mover · Shift correr · Espacio saltar · Clic izq. atacar · Clic der. bloquear (mantener) · Ctrl esquivar · Esc mouse · 1-4 habilidades · K menú de habilidades · J combos
+text = "WASD mover · Shift correr · Espacio saltar · Clic izq. atacar · Clic der. bloquear (mantener) · Ctrl esquivar · Esc mouse · 1-4 habilidades · K menú de habilidades · J combos · C personaje
 [Prueba] F1 Espada+Escudo · F2 Dos espadas · F3 Mandoble · F4 Sin armas · F5 Quitar/poner armadura"
 
 [node name="Stats" type="VBoxContainer" parent="."]
@@ -100,3 +101,7 @@ script = ExtResource("4_menu")
 [node name="ComboMenu" type="Control" parent="."]
 unique_name_in_owner = true
 script = ExtResource("5_combo")
+
+[node name="CharacterMenu" type="Control" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6_character")

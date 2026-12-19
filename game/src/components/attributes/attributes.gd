@@ -100,6 +100,30 @@ func max_attribute_points(attribute: StringName) -> int:
 	return (MAX_STAT_POINTS - most_loose) * STATS_PER_ATTRIBUTE
 
 
+## Para la interfaz: [[atributo, nombre visible, [[nombre visible, método, escala], ...]], ...].
+## Los nombres salen de la tabla: "daño_crítico_x" -> "Daño crítico (x)".
+static func layout() -> Array:
+	var rows := []
+	for row in _TABLE:
+		var stats := []
+		for stat in row[3]:
+			stats.append([_pretty(stat[0]), stat[1], stat[4]])
+		rows.append([row[0], row[1], stats])
+	return rows
+
+
+static func _pretty(raw: String) -> String:
+	var units := {"_%": " (%)", "_x": " (x)", "_s": " (/s)", "_metros": " (m)"}
+	var suffix := ""
+	for unit in units:
+		if raw.ends_with(unit):
+			raw = raw.trim_suffix(unit)
+			suffix = units[unit]
+			break
+	var text := raw.replace("_", " ")
+	return text.substr(0, 1).to_upper() + text.substr(1) + suffix
+
+
 static func _get_defs() -> Dictionary:
 	if _defs.is_empty():
 		for row in _TABLE:
