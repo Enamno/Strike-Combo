@@ -60,7 +60,7 @@ const _TABLE := [
 		["evasión_metros", &"evade_distance", 2.5, 0.1, 1.0]]],
 	[&"constitution", "Constitución", "con_", [
 		["salud", &"max_health", 100.0, 10.0, 1.0],
-		["postura", &"max_posture", 50.0, 5.0, 1.0],
+		["postura", &"max_posture", 20.0, 2.0, 1.0],
 		["regeneración_vida_s", &"health_regen", 1.0, 0.1, 1.0],
 		["resistencia", &"max_stamina", 100.0, 10.0, 1.0]]],
 	[&"intelligence", "Inteligencia", "int_", [
@@ -76,7 +76,7 @@ const _TABLE := [
 	[&"charisma", "Carisma", "car_", [
 		["amabilidad", &"kindness", 10.0, 1.0, 1.0],
 		["rencor", &"spite", 10.0, 1.0, 1.0],
-		["valor_postura_s", &"posture_regen", 15.0, 1.5, 1.0],
+		["valor_postura_s", &"posture_regen", 6.0, 0.6, 1.0],
 		["esperanza_stamina_s", &"stamina_regen", 35.0, 3.5, 1.0]]],
 ]
 

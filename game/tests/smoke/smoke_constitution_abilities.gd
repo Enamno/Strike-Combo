@@ -42,10 +42,10 @@ func _run(arena: Node) -> void:
 
 	# --- Inamovible: recupera postura y evita el retroceso ---
 	await _prepare(Vector3(8, 0, 0))
-	_player.stats.poise.reduce(40.0)
+	_player.stats.poise.reduce(_player.stats.poise.maximum * 0.8)
 	before = _player.stats.poise.current
 	await _cast("immovable", 5)
-	_check(_player.stats.poise.current >= before + 24.0, "Inamovible recupera 50% de postura")
+	_check(_player.stats.poise.current >= before + _player.stats.poise.maximum * 0.48, "Inamovible recupera 50% de postura")
 	_player.force_flinch(_bandit)
 	await _wait(2)
 	_check(not _player.is_in_state(&"Flinch"), "Inamovible evita el retroceso")

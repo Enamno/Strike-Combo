@@ -19,7 +19,7 @@ func test_valores_base() -> void:
 	assert_almost_eq(a.move_speed(), 40.0, 0.001, "vel. movimiento")
 	assert_almost_eq(a.move_speed_multiplier(), 1.0, 0.001, "vel. movimiento x")
 	assert_almost_eq(a.max_health(), 100.0, 0.001, "salud")
-	assert_almost_eq(a.max_posture(), 50.0, 0.001, "postura")
+	assert_almost_eq(a.max_posture(), 20.0, 0.001, "postura")
 	assert_almost_eq(a.max_mana(), 100.0, 0.001, "maná")
 	assert_almost_eq(a.stamina_regen(), 35.0, 0.001, "esperanza")
 
@@ -36,12 +36,12 @@ func test_valores_con_80_puntos_de_atributo() -> void:
 	assert_almost_eq(a.physical_penetration(), 20.0, 0.001, "penetración")
 	assert_almost_eq(a.evade_distance(), 4.5, 0.001, "evasión")
 	assert_almost_eq(a.max_health(), 300.0, 0.001, "salud")
-	assert_almost_eq(a.max_posture(), 150.0, 0.001, "postura")
+	assert_almost_eq(a.max_posture(), 60.0, 0.001, "postura")
 	assert_almost_eq(a.health_regen(), 3.0, 0.001, "regen vida")
 	assert_almost_eq(a.cooldown_reduction(), 100.0, 0.001, "enfriamiento")
 	assert_almost_eq(a.mana_regen(), 3.0, 0.001, "regen maná")
 	assert_almost_eq(a.tenacity(), 100.0, 0.001, "tenacidad")
-	assert_almost_eq(a.posture_regen(), 45.0, 0.001, "valor")
+	assert_almost_eq(a.posture_regen(), 18.0, 0.001, "valor")
 	assert_almost_eq(a.stamina_regen(), 105.0, 0.001, "esperanza")
 
 

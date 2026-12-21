@@ -13,8 +13,8 @@ regen_delay = 3.0
 
 [sub_resource type="Resource" id="Pool_poise"]
 script = ExtResource("2_pool")
-maximum = 50.0
-regen_rate = 15.0
+maximum = 20.0
+regen_rate = 6.0
 regen_delay = 2.5
 
 [sub_resource type="Resource" id="Pool_stamina"]
