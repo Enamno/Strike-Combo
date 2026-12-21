@@ -119,11 +119,13 @@ func _on_phase_changed(phase: AttackTimeline.Phase) -> void:
 			_weapon.set_hitbox_active(false)
 
 
-## En el suelo: pequeño avance durante la anticipación y el golpe; quieto en la recuperación.
+## En el suelo: pequeño avance durante la anticipación y el golpe (si wants_attack_lunge);
+## quieto en la recuperación.
 ## En el aire: cada swing lo deja suspendido lo que dura el swing; al dejar de atacar cae.
 func _apply_lunge(delta: float) -> void:
 	if character.is_on_floor():
-		var lunging := _timeline.phase == AttackTimeline.Phase.STARTUP or _timeline.phase == AttackTimeline.Phase.ACTIVE
+		var lunging := (_timeline.phase == AttackTimeline.Phase.STARTUP or _timeline.phase == AttackTimeline.Phase.ACTIVE) \
+				and character.wants_attack_lunge()
 		var horizontal := character.get_facing_direction() * _current_attack().lunge_speed * _speed if lunging else Vector3.ZERO
 		character.velocity.x = horizontal.x
 		character.velocity.z = horizontal.z

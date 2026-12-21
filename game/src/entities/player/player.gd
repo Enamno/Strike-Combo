@@ -48,6 +48,11 @@ func get_attack_direction() -> Vector3:
 	return taunt_direction() if is_taunted() else get_camera_forward()
 
 
+## Golpea quieto si no se mueve; avanza si se mueve (o si está provocado).
+func wants_attack_lunge() -> bool:
+	return is_taunted() or get_input_vector() != Vector2.ZERO
+
+
 ## El jugador ciego no falla: la ceguera le oscurece la pantalla (ver Hud).
 func misses_while_blinded() -> bool:
 	return false

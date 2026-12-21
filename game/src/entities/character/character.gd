@@ -126,6 +126,11 @@ func get_move_direction() -> Vector3:
 	return Vector3.ZERO
 
 
+## ¿Avanza al golpear? (El jugador solo si se está moviendo.)
+func wants_attack_lunge() -> bool:
+	return true
+
+
 ## Hacia dónde salen sus golpes.
 func get_attack_direction() -> Vector3:
 	return get_facing_direction()
