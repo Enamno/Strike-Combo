@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://oi8v1tax3ipq" path="res://src/weapons/shield_data.gd" id="1_shield"]
 [ext_resource type="PackedScene" path="res://src/weapons/shield/wooden_shield.tscn" id="2_scene"]
 [ext_resource type="Script" uid="uid://cr55ifjdvofou" path="res://src/equipment/block_stats.gd" id="9_block"]
+[ext_resource type="Resource" path="res://data/attacks/shield_bash.tres" id="3_bash"]
 
 [sub_resource type="Resource" id="Block"]
 script = ExtResource("9_block")
@@ -14,6 +15,7 @@ move_speed_multiplier = 0.6
 script = ExtResource("1_shield")
 category = 5
 block = SubResource("Block")
+finisher = ExtResource("3_bash")
 display_name = "Escudo de madera"
 weight = 4.0
 scene = ExtResource("2_scene")

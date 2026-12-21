@@ -37,6 +37,13 @@ enum Motion { SWING, THRUST, OVERHEAD, UPPERCUT, SPIN }
 @export var elbow_bend_degrees := 0.0   ## Codo doblado durante el barrido (p. ej. gancho)
 
 
+@export_group("Daño")
+## Multiplica el daño del golpe (y la postura que quita, que sale del daño).
+@export var damage_multiplier := 1.0
+## Multiplica la postura que quita, aparte del daño (p. ej. Empujón de escudo).
+@export var posture_multiplier := 1.0
+
+
 @export_group("Control de masas")
 ## Control que aplica este golpe (p. ej. Repulsión en el remate). Regla de los golpes de
 ## combo: solo funciona si el objetivo no tiene postura (vulnerable) y el golpe no fue bloqueado.

@@ -30,11 +30,21 @@ func test_arma_solo_en_la_izquierda() -> void:
 	assert_eq(_hands(steps), [OFF, OFF, OFF], "ataca con la izquierda")
 
 
-func test_dos_armas_alternan_manos() -> void:
+func test_dos_armas_la_izquierda_remata() -> void:
 	var steps := ComboSequence.build(SWORD, SWORD)
-	assert_eq(_hands(steps), [MAIN, OFF, MAIN], "D, I y remate con la derecha (3 golpes en total)")
-	assert_eq(steps[1].attack, SWORD.combo[1], "la izquierda da el 2.º golpe del combo (revés)")
+	assert_eq(_hands(steps), [MAIN, MAIN, OFF], "la derecha da los golpes y la izquierda remata")
+	assert_eq(steps[1].attack, SWORD.combo[1], "2.º golpe: revés de la derecha")
 	assert_eq(steps[-1].attack.combo_window, 0.0, "termina en el golpe final")
+
+
+func test_espada_y_escudo_remata_con_empujon() -> void:
+	var steps := ComboSequence.build(SWORD, SHIELD)
+	assert_eq(_hands(steps), [MAIN, MAIN, OFF], "tajo y revés con la espada, remate con el escudo")
+	var bash: AttackData = steps[-1].attack
+	assert_eq(bash, SHIELD.finisher, "el remate es el empujón de escudo")
+	assert_true(bash.is_finisher(), "el empujón es un remate")
+	assert_eq(bash.crowd_control.type, CrowdControl.Type.KNOCKBACK, "el empujón aplica Repulsión")
+	assert_true(bash.damage_multiplier < 1.0 and bash.posture_multiplier > 1.0, "poco daño, mucha postura")
 
 
 func test_remates_que_lanzan() -> void:
@@ -56,14 +66,15 @@ const FISTS := preload("res://data/weapons/fists.tres")
 
 
 func test_punos_alternan_manos() -> void:
-	var steps := ComboSequence.build_unarmed(FISTS, true)
+	var steps := ComboSequence.build_unarmed(FISTS, null)
 	assert_eq(_hands(steps), [MAIN, OFF, MAIN], "directo D, directo I, gancho ascendente D")
 	assert_eq(steps[2].attack.motion, AttackData.Motion.UPPERCUT, "el remate es un gancho ascendente")
 
 
-func test_con_escudo_solo_golpea_la_derecha() -> void:
-	var steps := ComboSequence.build_unarmed(FISTS, false)
-	assert_eq(_hands(steps), [MAIN, MAIN, MAIN], "la izquierda sostiene el escudo")
+func test_punos_con_escudo_rematan_con_empujon() -> void:
+	var steps := ComboSequence.build_unarmed(FISTS, SHIELD)
+	assert_eq(_hands(steps), [MAIN, MAIN, OFF], "directo, directo con la derecha y empujón de escudo")
+	assert_eq(steps[-1].attack, SHIELD.finisher, "remata el escudo")
 
 
 # --- Bloqueo -----------------------------------------------------------------

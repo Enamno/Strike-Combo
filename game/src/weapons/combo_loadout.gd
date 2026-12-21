@@ -50,26 +50,33 @@ func learn_hit(weight_class: HandItemData.WeightClass, hit: AttackData) -> bool:
 
 
 ## Golpes que se pueden poner en el combo de este arma (sin repetir).
-func available_hits(weapon: WeaponData) -> Array:
+## off_hand: con un escudo en la izquierda también se puede usar su remate (Empujón).
+func available_hits(weapon: WeaponData, off_hand: HandItemData = null) -> Array:
 	if not has_combo(weapon):
 		return []
 	var hits: Array = []
-	for source: Array in [weapon.combo, learned.get(weapon.weight_class(), [])]:
+	var shield_hits: Array = [off_hand.finisher] if off_hand is ShieldData and off_hand.finisher else []
+	for source: Array in [weapon.combo, learned.get(weapon.weight_class(), []), shield_hits]:
 		for hit in source:
 			if not hit in hits:
 				hits.append(hit)
 	return hits
 
 
+## ¿El jugador armó un combo propio para la clase de este arma?
+func has_custom(weapon: WeaponData) -> bool:
+	return has_combo(weapon) and combos.has(weapon.weight_class())
+
+
 ## Guarda el combo de la clase del arma si es válido. Devuelve "" o el motivo del rechazo
 ## (y no cambia nada).
-func set_combo(weapon: WeaponData, hits: Array, slots: int) -> String:
+func set_combo(weapon: WeaponData, hits: Array, slots: int, off_hand: HandItemData = null) -> String:
 	if not has_combo(weapon):
 		return "Las armas de alcance no tienen combo"
 	var error := validate(hits, slots)
 	if not error.is_empty():
 		return error
-	var available := available_hits(weapon)
+	var available := available_hits(weapon, off_hand)
 	for hit in hits:
 		if not hit in available:
 			return "Aún no sabes ese golpe para esta clase de arma"

@@ -85,7 +85,7 @@ func unlocked_slots() -> int:
 
 func select_weapon(index: int) -> void:
 	_weapon = _weapons[index] if index >= 0 and index < _weapons.size() else null
-	_draft = player.combo_loadout.get_combo(_weapon).duplicate() if _weapon else []
+	_draft = _current_combo() if _weapon else []
 	_fill_hits()
 	_select_hit(null)
 	_refresh()
@@ -138,14 +138,14 @@ func clear_draft() -> void:
 
 
 func save() -> String:
-	var error := player.combo_loadout.set_combo(_weapon, _draft, unlocked_slots())
+	var error := player.combo_loadout.set_combo(_weapon, _draft, unlocked_slots(), _shield())
 	_refresh(error if error != "" else "Combo guardado")
 	return error
 
 
 func reset_to_basic() -> void:
 	player.combo_loadout.clear_combo(_weapon.weight_class())
-	_draft = _weapon.combo.duplicate()
+	_draft = _basic_combo()
 	_refresh("Volvió al combo básico")
 
 
@@ -183,7 +183,7 @@ func _fill_hits() -> void:
 	if _weapon == null:
 		_hit_list.add_child(_label("(no llevas armas con combo)", 14, Color(0.7, 0.7, 0.7)))
 		return
-	for hit: AttackData in player.combo_loadout.available_hits(_weapon):
+	for hit: AttackData in player.combo_loadout.available_hits(_weapon, _shield()):
 		var button := Button.new()
 		button.text = _hit_name(hit) + (FINISHER_MARK if hit.is_finisher() else "")
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -310,3 +310,30 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	return label
+
+
+# --- Escudo -------------------------------------------------------------------
+
+## Escudo en la izquierda, si el arma editada es la de la derecha (o los puños): su
+## Empujón es un golpe disponible y es el remate del combo básico.
+func _shield() -> ShieldData:
+	var equipment := player.equipment
+	var main := equipment.get_item(EquipmentSlot.Slot.MAIN_HAND)
+	if _weapon == null or (main != null and main != _weapon):
+		return null
+	return equipment.get_shield()
+
+
+## Combo básico tal como se usa: con escudo, el remate es el del escudo.
+func _basic_combo() -> Array:
+	var hits := _weapon.combo.duplicate()
+	var shield := _shield()
+	if shield and shield.finisher and not hits.is_empty() and (hits[-1] as AttackData).is_finisher():
+		hits[-1] = shield.finisher
+	return hits
+
+
+## Combo propio si lo hay; si no, el básico (con el remate del escudo si corresponde).
+func _current_combo() -> Array:
+	var loadout := player.combo_loadout
+	return loadout.get_combo(_weapon).duplicate() if loadout.has_custom(_weapon) else _basic_combo()

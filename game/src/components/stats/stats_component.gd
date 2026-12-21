@@ -143,6 +143,9 @@ func roll_damage(attack: AttackData) -> DamageInfo:
 	mark_in_combat()   # se llama al conectar un golpe
 	var info := DamageInfo.create(attack, get_attack_power() * effects.damage_multiplier(),
 			attributes.physical_penetration())
+	if attack:
+		info.amount *= attack.damage_multiplier
+		info.posture_multiplier *= attack.posture_multiplier
 	if attack and effects.consume_ignore_block():   # solo golpes básicos (Rompeguardias)
 		info.ignores_block = true
 	if randf() < attributes.crit_chance():

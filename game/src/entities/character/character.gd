@@ -199,11 +199,10 @@ var combo_loadout: ComboLoadout
 ## Golpes del ataque según lo que hay en cada mano (ver ComboSequence).
 ## Sin ningún arma se usan los puños.
 func get_combo_steps() -> Array[Dictionary]:
+	var off := equipment.get_item(EquipmentSlot.Slot.OFF_HAND) as HandItemData
 	if not equipment.has_any_weapon():
-		var off_free := equipment.is_empty(EquipmentSlot.Slot.OFF_HAND)
-		return ComboSequence.build_unarmed(equipment.unarmed_weapon, off_free, combo_loadout)
+		return ComboSequence.build_unarmed(equipment.unarmed_weapon, off, combo_loadout)
 	var main := equipment.get_item(EquipmentSlot.Slot.MAIN_HAND) as WeaponData
-	var off := equipment.get_item(EquipmentSlot.Slot.OFF_HAND) as WeaponData
 	return ComboSequence.build(main, off, combo_loadout)
 
 

@@ -6,6 +6,7 @@ extends SceneTree
 const SLASH := preload("res://data/attacks/basic_slash.tres")
 const BACKHAND := preload("res://data/attacks/basic_backhand.tres")
 const FINISHER := preload("res://data/attacks/basic_finisher.tres")
+const BASH := preload("res://data/attacks/shield_bash.tres")   # el jugador de la arena lleva escudo
 
 var _errors: Array[String] = []
 
@@ -29,10 +30,10 @@ func _run(arena: Node) -> void:
 	await _wait(2)
 	_check(menu.visible and paused, "J abre el editor y pausa")
 	_check(menu._weapon == weapon, "edita el arma de la mano derecha")
-	_check(menu._draft == weapon.combo, "empieza con el combo actual")
+	_check(menu._draft == [SLASH, BACKHAND, BASH], "empieza con el combo actual: con escudo remata el empujón (%s)" % [menu._draft])
 	await _wait(1)
 	var names: Array = menu._hit_list.get_children().map(func(b: Node) -> String: return (b as Button).text if b is Button else "")
-	_check(names.size() == 3, "3 golpes disponibles, sin repetir (%s)" % [names])
+	_check(names.size() == 4, "3 golpes de espada + empujón de escudo, sin repetir (%s)" % [names])
 	_check(menu._slot_buttons[3].disabled and menu._slot_buttons[4].disabled, "nivel 1: casillas 4 y 5 cerradas")
 
 	# Sin remate al final: no se puede guardar

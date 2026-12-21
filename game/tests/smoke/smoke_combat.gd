@@ -61,7 +61,7 @@ func _run(player: Player) -> void:
 	await _wait(3)
 	_check(_state(player) == &"Attack", "debe poder atacar en el aire")
 
-	# --- Dos espadas: el clic izquierdo alterna manos (D, I, ...) ---
+	# --- Dos espadas: la derecha da los golpes y la izquierda remata (D, D, I) ---
 	await _wait(120)
 	var sword := load("res://data/weapons/sword.tres") as WeaponData
 	player.equipment.equip(sword, EquipmentSlot.Slot.OFF_HAND)
@@ -73,7 +73,17 @@ func _run(player: Player) -> void:
 	_check(attack_state.current_hand == EquipmentSlot.Slot.MAIN_HAND, "el primer golpe es con la derecha")
 	_press("attack_light")
 	await _wait(70)   # el golpe 2 empieza a los 100 frames
-	_check(attack_state.current_hand == EquipmentSlot.Slot.OFF_HAND, "el segundo golpe es con la izquierda")
+	_check(attack_state.current_hand == EquipmentSlot.Slot.MAIN_HAND, "el segundo golpe también es con la derecha")
+	player.stats.stamina.refill()   # las pruebas anteriores la gastaron
+	var reached_finisher := false
+	for i in 16:   # clics seguidos hasta el remate (en la anticipación se ignoran)
+		_press("attack_light")
+		await _wait(15)
+		if player.is_in_state(&"Attack") and attack_state.get_step_index() == 2:
+			reached_finisher = true
+			break
+	_check(reached_finisher, "llega al remate")
+	_check(attack_state.current_hand == EquipmentSlot.Slot.OFF_HAND, "el remate es con la izquierda")
 
 	if _errors.is_empty():
 		print("SMOKE OK: combate funcionando")

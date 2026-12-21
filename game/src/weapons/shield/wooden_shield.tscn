@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://src/weapons/weapon.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://src/components/combat/hitbox.gd" id="2_hitbox"]
+
 [sub_resource type="StandardMaterial3D" id="Material_wood"]
 albedo_color = Color(0.5, 0.33, 0.18, 1)
 
@@ -9,8 +12,19 @@ top_radius = 0.3
 bottom_radius = 0.3
 height = 0.05
 
+[sub_resource type="BoxShape3D" id="Shape_hitbox"]
+size = Vector3(0.7, 1.1, 0.6)
+
 [node name="WoodenShield" type="Node3D"]
+script = ExtResource("1_weapon")
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.12, 0.08)
 mesh = SubResource("Mesh_shield")
+
+[node name="Hitbox" type="Area3D" parent="."]
+script = ExtResource("2_hitbox")
+
+[node name="Shape" type="CollisionShape3D" parent="Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0.1)
+shape = SubResource("Shape_hitbox")

@@ -73,6 +73,7 @@ func _run(arena: Node) -> void:
 	_check(absf(moved - 4.0) < 0.3, "recorre 4 m (avanzó %.2f m)" % moved)
 
 	# --- Pasivas: combo de 3 golpes básicos contra el Bandido ---
+	_player.equipment.unequip(EquipmentSlot.Slot.OFF_HAND)   # solo espada: el Empujón de escudo pega menos a propósito
 	var dealt: Array[float] = []
 	_bandit.hurtbox.hit_received.connect(func(_i, _s, damage, _b): dealt.append(damage))
 
