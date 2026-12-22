@@ -4,11 +4,11 @@
 [ext_resource type="PackedScene" path="res://src/equipment/armor/boots_basic.tscn" id="2_scene"]
 
 ; slot: 2 = Casco, 3 = Pechera, 4 = Rodilleras, 5 = Botas, 6 = Capa (ver EquipmentSlot)
+; tier: 0 = Ligera, 1 = Media, 2 = Pesada (ver ArmorData)
 [resource]
 script = ExtResource("1_armor")
 display_name = "Botas de cuero"
 slot = 5
-weight = 2.0
 scene = ExtResource("2_scene")
-defense = 4.0
-poise_bonus = 2.0
+tier = 1
+attributes = Array[StringName]([&"dexterity"])

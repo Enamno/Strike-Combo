@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 func _run(arena: Node) -> void:
 	var player: Player = arena.get_node("Player")
+	player.equipment.unequip_armor()   # sin sorteo de armadura: valores exactos
 	var dummy: TrainingDummy = arena.get_node("Dummies/TrainingDummy1")
 	var hud: Hud = arena.get_node("Hud")
 

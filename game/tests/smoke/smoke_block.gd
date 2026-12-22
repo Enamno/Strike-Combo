@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 func _run(arena: Node) -> void:
 	var player: Player = arena.get_node("Player")
+	player.equipment.unequip_armor()   # sin sorteo de armadura: valores exactos
 	var front: Node3D = arena.get_node("Dummies/TrainingDummy1")   # frente al jugador (-Z)
 	var behind := Node3D.new()
 	arena.add_child(behind)
@@ -23,7 +24,7 @@ func _run(arena: Node) -> void:
 	await _wait(15)
 
 	var attack := AttackData.new()
-	var hit := DamageInfo.create(attack, 40.0)
+	var hit := DamageInfo.create(attack, 15.0)   # cabe en la postura base (20) sin romperla
 
 	# --- Mantener clic derecho = bloquear (con espada + escudo) ---
 	Input.action_press("block")

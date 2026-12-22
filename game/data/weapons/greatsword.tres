@@ -28,5 +28,4 @@ category = 2
 handedness = 1
 block = SubResource("Block")
 display_name = "Mandoble"
-weight = 12.0
 scene = ExtResource("3_scene")

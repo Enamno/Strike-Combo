@@ -17,7 +17,6 @@ category = 5
 block = SubResource("Block")
 finisher = ExtResource("3_bash")
 display_name = "Escudo de madera"
-weight = 4.0
 scene = ExtResource("2_scene")
 stat_points = Dictionary[StringName, int]({
 &"physical_armor": 4,

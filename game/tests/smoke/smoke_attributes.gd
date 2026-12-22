@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 
 func _run(player: Player) -> void:
+	player.equipment.unequip_armor()   # sin sorteo de armadura: valores exactos
 	await _wait(15)
 	_check(is_equal_approx(player.stats.health.maximum, player.stats.attributes.max_health()), "vida máxima desde Constitución")
 

@@ -147,10 +147,9 @@ func can_afford(stamina_cost: float) -> bool:
 	return stats.can_pay_stamina(stamina_cost)
 
 
-## Multiplicador de velocidad: Destreza × penalización por peso del equipo × efectos activos.
+## Multiplicador de velocidad: Destreza (con los puntos del equipo) × efectos activos.
 func get_speed_multiplier() -> float:
-	return stats.attributes.move_speed_multiplier() * equipment.get_speed_multiplier() \
-			* stats.effects.move_speed_multiplier()
+	return stats.attributes.move_speed_multiplier() * stats.effects.move_speed_multiplier()
 
 
 ## Multiplicador de velocidad de ataque: Destreza × efectos activos (Frenesí, Flujo).
@@ -163,11 +162,11 @@ func get_evade_distance() -> float:
 	return stats.attributes.evade_distance()
 
 
-## Costo de evadir: proporcional a la distancia; sube con el peso del equipo.
+## Costo de evadir: proporcional a la distancia.
 ## Efectos (Danza esquiva) y la pasiva (Pies ligeros) lo pueden bajar.
 func get_evade_cost() -> float:
 	var passive := PassiveAbility.of(self)
-	return get_evade_distance() * evade_stamina_per_meter * equipment.get_dodge_cost_multiplier() \
+	return get_evade_distance() * evade_stamina_per_meter \
 			* stats.effects.evade_cost_multiplier() * (passive.evade_cost_multiplier() if passive else 1.0)
 
 
@@ -220,9 +219,9 @@ func get_attack_cost() -> float:
 	return stats.get_attack_power() * stats.effects.damage_multiplier()
 
 
-## Costo de esquivar: sube con el peso del equipo.
+## Costo de esquivar.
 func get_dodge_cost() -> float:
-	return dodge_stamina_cost * equipment.get_dodge_cost_multiplier()
+	return dodge_stamina_cost
 
 
 ## Hacia dónde mira el cuerpo (el frente es -Z).

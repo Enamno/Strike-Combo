@@ -18,6 +18,7 @@ func _initialize() -> void:
 
 func _run(arena: Node) -> void:
 	var player: Player = arena.get_node("Player")
+	player.equipment.unequip_armor()   # sin sorteo de armadura: valores exactos
 	var abilities := player.abilities
 	abilities.ability_cast.connect(func(_s, _a): _cast_count += 1)
 	abilities.cast_interrupted.connect(func(_s, _a): _interrupt_count += 1)

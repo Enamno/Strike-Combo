@@ -17,7 +17,9 @@ func _initialize() -> void:
 
 func _run(arena: Node) -> void:
 	var player: Player = arena.get_node("Player")
+	player.equipment.unequip_armor()   # sin sorteo de armadura: valores exactos
 	var enemy: Enemy = arena.get_node("Enemies/Bandit")
+	enemy.equipment.unequip_armor()
 	enemy.block_chance = 0.0
 	enemy.dodge_chance = 0.0
 
@@ -37,6 +39,8 @@ func _run(arena: Node) -> void:
 	enemy.block_chance = 1.0
 	enemy.start_attack_cooldown()
 	enemy._attack_cooldown_left = 10.0   # que no ataque durante esta parte
+	player.stats.poise.refill()
+	await _wait_until(func() -> bool: return player.is_in_state(&"Move"), 180)   # que salga del aturdimiento
 	player.global_position = enemy.global_position + enemy.get_facing_direction() * 1.5
 	await _wait(5)
 	_press("attack_light")

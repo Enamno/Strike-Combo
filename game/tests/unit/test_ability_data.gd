@@ -54,6 +54,21 @@ func test_dano_magico_usa_defensa_magica() -> void:
 	target.free()
 
 
+func test_multiplicador_de_dano_tras_la_armadura() -> void:
+	var target := StatsComponent.new()
+	target.data = load("res://data/stats/player_stats.tres")
+	var a := Attributes.new()
+	a.strength = 80   # mucha armadura
+	target.attributes = a
+	target.setup()
+	var normal := DamageInfo.create(null, 10.0)
+	var half := DamageInfo.create(null, 10.0)
+	half.damage_scale = 0.5
+	assert_almost_eq(target.mitigate(half), target.mitigate(normal) * 0.5, 0.001,
+			"×0,5 vale la mitad de un golpe normal aunque haya armadura")
+	target.free()
+
+
 func test_golpe_de_energia_cargado() -> void:
 	var ability := load("res://data/abilities/intelligence/energy_strike.tres") as AreaAbility
 	assert_true(ability != null, "energy_strike.tres carga")

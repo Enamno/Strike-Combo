@@ -1,55 +1,81 @@
-## Tests del equipamiento: totales, defensa, peso y su efecto en las stats.
+## Tests del equipamiento: sorteo de armaduras, puntos de las piezas y reglas de las manos.
 extends "res://tests/test_case.gd"
 
 
-func _armor(slot: EquipmentSlot.Slot, weight: float, defense: float, poise: float) -> ArmorData:
+func _armor(tier: ArmorData.Tier, attributes: Array[StringName] = [&"strength"]) -> ArmorData:
 	var armor := ArmorData.new()
-	armor.slot = slot
-	armor.weight = weight
-	armor.defense = defense
-	armor.poise_bonus = poise
+	armor.slot = EquipmentSlot.Slot.HELMET
+	armor.tier = tier
+	armor.attributes = attributes
 	return armor
 
 
-func test_suma_totales() -> void:
-	var items := [
-		_armor(EquipmentSlot.Slot.HELMET, 4.0, 8.0, 5.0),
-		_armor(EquipmentSlot.Slot.CHEST, 6.0, 12.0, 8.0),
-		null,   # espacio vacío
-	]
-	var summary := EquipmentStats.calculate(items, 50.0)
-	assert_almost_eq(summary.total_weight, 10.0, 0.001, "peso")
-	assert_almost_eq(summary.total_defense, 20.0, 0.001, "defensa")
-	assert_almost_eq(summary.total_poise_bonus, 13.0, 0.001, "postura")
-	assert_almost_eq(summary.load_ratio, 0.2, 0.001, "carga")
+func _sum(points: Dictionary) -> int:
+	var total := 0
+	for stat in points:
+		total += points[stat]
+	return total
 
 
-func test_armas_pesan_pero_no_dan_defensa() -> void:
-	var sword := load("res://data/weapons/sword.tres") as WeaponData
-	var summary := EquipmentStats.calculate([sword], 50.0)
-	assert_almost_eq(summary.total_weight, sword.weight, 0.001, "peso de la espada")
-	assert_almost_eq(summary.total_defense, 0.0, 0.001, "sin defensa")
+func test_sorteo_da_un_punto_neto() -> void:
+	var rng := RandomNumberGenerator.new()
+	for tier in [ArmorData.Tier.LIGHT, ArmorData.Tier.MEDIUM, ArmorData.Tier.HEAVY]:
+		for i in 200:
+			rng.seed = i
+			var points := _armor(tier).roll(rng)
+			assert_eq(_sum(points), 1, "1 punto neto (tier %d)" % tier)
 
 
-func test_defensa_reduce_el_dano() -> void:
-	var stats := StatsComponent.new()
-	stats.data = load("res://data/stats/player_stats.tres")
-	stats.setup()
-	stats.bonus_armor = 10.0   # armadura total = 10 base + 10 del equipo
-	var info := DamageInfo.create(AttackData.new(), 20.0)
-	var dealt := stats.apply_damage(stats.mitigate(info))
-	assert_almost_eq(dealt, 10.0, 0.001, "20² / (20 + 20)")
-	assert_almost_eq(stats.health.current, 90.0, 0.001, "vida restante")
-	stats.free()
+func test_sorteo_respeta_las_reglas() -> void:
+	var rng := RandomNumberGenerator.new()
+	var stats := Attributes.stats_of(&"strength")
+	for i in 300:
+		rng.seed = i
+		var points := _armor(ArmorData.Tier.HEAVY).roll(rng)
+		var positives := 0
+		var negatives := 0
+		var positive_stats := 0
+		for stat in points:
+			assert_true(stats.has(stat), "solo stats del atributo")
+			assert_ne(points[stat], 0, "sin stats en 0 (un stat no recibe + y − a la vez)")
+			if points[stat] > 0:
+				positives += points[stat]
+				positive_stats += 1
+			else:
+				negatives -= points[stat]
+		assert_eq(positives, 4, "pesada +4")
+		assert_eq(negatives, 3, "pesada −3")
+		assert_true(positive_stats <= ArmorData.MAX_POSITIVE_STATS, "positivos en 3 stats como mucho")
 
 
-func test_bonus_de_postura_mantiene_lleno() -> void:
-	var config := PoolConfig.new()
-	config.maximum = 50.0
-	var poise := ResourcePool.new(config)
-	poise.set_max_bonus(10.0)
-	assert_almost_eq(poise.maximum, 60.0, 0.001, "nuevo máximo")
-	assert_almost_eq(poise.current, 60.0, 0.001, "si estaba lleno, sigue lleno")
+func test_casco_elige_entre_fuerza_e_inteligencia() -> void:
+	var helmet := load("res://data/armor/iron_helmet.tres") as ArmorData
+	var strength := Attributes.stats_of(&"strength")
+	var intelligence := Attributes.stats_of(&"intelligence")
+	var seen := {}
+	var rng := RandomNumberGenerator.new()
+	for i in 100:
+		rng.seed = i
+		var stats: Array = helmet.roll(rng).keys()
+		var in_strength := stats.all(func(s: StringName) -> bool: return strength.has(s))
+		var in_intelligence := stats.all(func(s: StringName) -> bool: return intelligence.has(s))
+		assert_true(in_strength or in_intelligence, "un solo atributo por pieza")
+		seen[in_strength] = true
+	assert_eq(seen.size(), 2, "salen ambos atributos")
+
+
+func test_la_pieza_concreta_guarda_su_sorteo() -> void:
+	var instance := ItemInstance.new(_armor(ArmorData.Tier.MEDIUM))
+	assert_eq(_sum(instance.rolled_points), 1, "sorteada al obtenerla")
+	var summary := EquipmentStats.calculate([instance])
+	assert_eq(summary.stat_points, instance.get_stat_points(), "el resumen usa el sorteo")
+
+
+func test_negativos_bajan_el_stat() -> void:
+	var a := Attributes.new()
+	var base := a.move_speed()
+	a.equipment_points = {&"move_speed": -3}
+	assert_true(a.move_speed() < base, "−3 velocidad de movimiento la baja")
 
 
 func test_equipo_inicial_del_jugador() -> void:
@@ -124,7 +150,7 @@ func test_restricciones_de_mano() -> void:
 func test_puntos_por_nivel_segun_manos() -> void:
 	var greatsword := ItemInstance.new(load("res://data/weapons/greatsword.tres"))
 	var sword := ItemInstance.new(load("res://data/weapons/sword.tres"))
-	var helmet := ItemInstance.new(_armor(EquipmentSlot.Slot.HELMET, 1.0, 1.0, 0.0))
+	var helmet := ItemInstance.new(_armor(ArmorData.Tier.LIGHT))
 	for item in [greatsword, sword, helmet]:
 		item.level = 20
 	assert_eq(greatsword.unspent_points(), 38, "dos manos: +2 por nivel")
@@ -140,7 +166,7 @@ func test_repartir_puntos_suma_a_la_base() -> void:
 	assert_true(item.add_point(&"physical_damage"), "pone el 2º punto")
 	assert_false(item.add_point(&"physical_damage"), "ya no quedan")
 	assert_eq(item.points_in(&"physical_damage"), 6, "base 4 + 2")
-	var summary := EquipmentStats.calculate([item], 50.0)
+	var summary := EquipmentStats.calculate([item])
 	assert_eq(summary.stat_points[&"physical_damage"], 6, "el resumen usa los puntos de la pieza")
 
 

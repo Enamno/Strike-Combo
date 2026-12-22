@@ -23,5 +23,4 @@ stat_points = Dictionary[StringName, int]({
 })
 block = SubResource("Block")
 display_name = "Espada"
-weight = 5.0
 scene = ExtResource("6_scene")

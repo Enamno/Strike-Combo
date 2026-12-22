@@ -38,7 +38,7 @@ enum Motion { SWING, THRUST, OVERHEAD, UPPERCUT, SPIN }
 
 
 @export_group("Daño")
-## Multiplica el daño del golpe (y la postura que quita, que sale del daño).
+## Multiplica el daño del golpe tras la armadura (y la postura que quita, que sale del daño).
 @export var damage_multiplier := 1.0
 ## Multiplica la postura que quita, aparte del daño (p. ej. Empujón de escudo).
 @export var posture_multiplier := 1.0

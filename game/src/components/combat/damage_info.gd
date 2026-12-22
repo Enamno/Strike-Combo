@@ -8,6 +8,9 @@ var amount := 0.0             ## Ataque A (sin crítico hasta apply_critical)
 var penetration := 0.0        ## Se resta a la armadura del objetivo
 var is_critical := false
 var crit_multiplier := 1.0    ## Se aplica al final del cálculo (tras habilidad y pasiva)
+## Multiplica el daño DESPUÉS de la armadura (p. ej. Empujón de escudo ×0,5): así vale la
+## misma fracción de un golpe normal contra cualquier armadura.
+var damage_scale := 1.0
 
 enum Type { PHYSICAL, MAGIC }
 var type := Type.PHYSICAL      ## Físico: contra armadura física. Mágico: contra defensa mágica

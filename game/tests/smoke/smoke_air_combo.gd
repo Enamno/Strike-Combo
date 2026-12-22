@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 func _run(arena: Node) -> void:
 	var player: Player = arena.get_node("Player")
+	player.equipment.unequip_armor()   # sin sorteo de armadura: valores exactos
 	await _wait(15)
 
 	# --- Swing en el aire: queda suspendido ---

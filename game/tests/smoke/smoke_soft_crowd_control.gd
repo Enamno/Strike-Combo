@@ -16,7 +16,9 @@ func _initialize() -> void:
 
 func _run(arena: Node) -> void:
 	var player: Player = arena.get_node("Player")
+	player.equipment.unequip_armor()   # sin sorteo de armadura: valores exactos
 	var enemy: Enemy = arena.get_node("Enemies/Bandit")
+	enemy.equipment.unequip_armor()
 	var hud: Hud = arena.get_node("Hud")
 	enemy.stats.attributes = Attributes.new()
 	player.global_position = enemy.global_position + Vector3(0, 0, 20)   # lejos: que no pelee

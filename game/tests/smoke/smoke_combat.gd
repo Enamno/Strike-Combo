@@ -15,6 +15,7 @@ func _initialize() -> void:
 
 
 func _run(player: Player) -> void:
+	player.equipment.unequip_armor()   # sin sorteo de armadura: valores exactos
 	await _wait(15)   # deja que el personaje caiga al suelo
 
 	# --- Combo completo: 3 golpes encadenados en la fase activa de cada uno ---

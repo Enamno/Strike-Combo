@@ -28,7 +28,9 @@ func _initialize() -> void:
 
 func _run(arena: Node) -> void:
 	var player: Player = arena.get_node("Player")
+	player.equipment.unequip_armor()   # sin sorteo de armadura: valores exactos
 	var enemy: Enemy = arena.get_node("Enemies/Bandit")
+	enemy.equipment.unequip_armor()
 	enemy.block_chance = 0.0
 	enemy.dodge_chance = 0.0
 	enemy.recover_below_stamina = 0.0   # no se aleja a recuperarse: sigue pegado

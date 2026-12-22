@@ -8,7 +8,7 @@
 ## - Sin ningún arma: se usan los puños (las manos libres reciben una hitbox de puño).
 ##
 ## También coloca el visual de cada pieza en sus sockets (dentro del cuerpo)
-## y aplica defensa, postura, peso y los puntos por estadística de cada pieza a las stats.
+## y aplica los puntos por estadística de cada pieza a las stats.
 class_name EquipmentComponent
 extends Node
 
@@ -20,12 +20,6 @@ const OFF_HAND := EquipmentSlot.Slot.OFF_HAND
 @export var stats: StatsComponent
 @export var sockets_root: Node3D   ## Nodo bajo el cual se buscan los sockets (a cualquier profundidad)
 @export var wielder: Node3D        ## Personaje dueño (las armas ignoran sus propias hurtbox)
-
-@export_group("Peso")
-@export var carry_capacity := 60.0
-@export_range(0.0, 1.0) var speed_penalty := 0.2           ## Velocidad perdida con carga completa
-@export_range(0.0, 1.0) var stamina_regen_penalty := 0.4   ## Regeneración perdida con carga completa
-@export var dodge_cost_penalty := 0.6                      ## Costo extra de esquiva con carga completa
 
 @export_group("Sin armas")
 @export var unarmed_weapon: WeaponData   ## Puños: se usan si no hay ningún arma en las manos
@@ -91,6 +85,13 @@ func unequip(slot: EquipmentSlot.Slot, notify := true) -> void:
 		_recalculate()
 		_refresh_fists()
 		equipment_changed.emit(slot, null)
+
+
+## Quita todas las piezas de armadura (p. ej. tests que necesitan stats sin sorteo).
+func unequip_armor() -> void:
+	for slot in _items.keys():
+		if _items[slot] is ArmorData:
+			unequip(slot)
 
 
 func can_equip(item: EquipmentData, slot: int) -> bool:
@@ -178,20 +179,6 @@ func add_experience(slot: int, amount: float) -> void:
 		instance.add_experience(amount)
 
 
-# --- Efectos del peso --------------------------------------------------------
-
-func get_speed_multiplier() -> float:
-	return maxf(0.3, 1.0 - speed_penalty * summary.load_ratio)
-
-
-func get_stamina_regen_multiplier() -> float:
-	return maxf(0.1, 1.0 - stamina_regen_penalty * summary.load_ratio)
-
-
-func get_dodge_cost_multiplier() -> float:
-	return 1.0 + dodge_cost_penalty * summary.load_ratio
-
-
 # --- Interno -----------------------------------------------------------------
 
 func _resolve_slot(item: EquipmentData, slot: int) -> int:
@@ -255,10 +242,7 @@ func _refresh_fists() -> void:
 
 
 func _recalculate() -> void:
-	summary = EquipmentStats.calculate(_instances.values(), carry_capacity)
+	summary = EquipmentStats.calculate(_instances.values())
 	if stats == null or stats.health == null:
 		return
-	stats.bonus_armor = summary.total_defense
 	stats.set_equipment_points(summary.stat_points)
-	stats.poise.set_max_bonus(summary.total_poise_bonus)
-	stats.stamina.set_regen_modifier(&"equipment", get_stamina_regen_multiplier())

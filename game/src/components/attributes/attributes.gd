@@ -112,6 +112,16 @@ static func layout() -> Array:
 	return rows
 
 
+## Los 4 stats (nombres de método) de un atributo, p. ej. &"strength" -> [&"physical_damage", ...].
+static func stats_of(attribute: StringName) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for row in _TABLE:
+		if row[0] == attribute:
+			for stat in row[3]:
+				result.append(stat[1])
+	return result
+
+
 static func _pretty(raw: String) -> String:
 	var units := {"_%": " (%)", "_x": " (x)", "_s": " (/s)", "_metros": " (m)"}
 	var suffix := ""

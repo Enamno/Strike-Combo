@@ -118,14 +118,16 @@ Todos los espacios son opcionales.
 - **Sin armas: puños** (directo D, directo I, gancho D). Con solo escudo, golpea el puño derecho.
 - **Clic derecho siempre bloquea**: se usa el mejor bloqueo entre ambas manos (escudo > armas > sin armas).
 
-- **Armadura:** la del equipo se suma a la armadura física (10 base + Fuerza). Daño final = `A² / (A + D)`, con `D = max(0, armadura − penetración)`.
+- **Armadura física:** 10 base + Fuerza. Daño final = `A² / (A + D)`, con `D = max(0, armadura − penetración)`.
+- **Piezas de armadura:** cada una va asociada a un atributo (casco: Fuerza o Inteligencia, pechera:
+  Constitución, rodilleras: Sabiduría, botas: Destreza, capa: Carisma) y da 1 punto neto, sorteado al
+  obtenerla: ligera +1, media +2/−1, pesada +4/−3. Los positivos caen en hasta 3 stats del atributo;
+  los negativos, en stats sin positivos.
 - **Ataque:** daño físico (Fuerza) + bono del arma (espada +5, mandoble +12). Cada golpe cuesta esa misma cantidad de stamina al lanzarlo.
 - **Bloqueo:** cuesta 1 de stamina por cada punto de daño absorbido.
 - **Postura:** baja con el daño recibido (tras armadura y bloqueo). Con postura, los golpes no te interrumpen.
   En 0 quedas **vulnerable**: no puedes bloquear y cada golpe te provoca un **retroceso** (0,45 s sin acciones, empuje 0,5 m).
-  Dejas de ser vulnerable al recuperar el 50 %. La armadura también da postura extra.
-- **Peso:** respecto a la capacidad de carga (60). Con carga completa: −20 % velocidad,
-  −40 % regeneración de stamina, +60 % costo de esquiva.
+  Dejas de ser vulnerable al recuperar el 50 %.
 - **Atributos:** cada personaje con un `Attributes` (data/attributes/) saca de ahí vida, stamina, maná, postura,
   sus regeneraciones, velocidad de movimiento y de ataque, y distancia de evasión.
 - **Fuera de combate:** la vida y el maná solo se regeneran tras 5 s sin dar ni recibir daño.

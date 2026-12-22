@@ -4,11 +4,11 @@
 [ext_resource type="PackedScene" path="res://src/equipment/armor/helmet_basic.tscn" id="2_scene"]
 
 ; slot: 2 = Casco, 3 = Pechera, 4 = Rodilleras, 5 = Botas, 6 = Capa (ver EquipmentSlot)
+; tier: 0 = Ligera, 1 = Media, 2 = Pesada (ver ArmorData)
 [resource]
 script = ExtResource("1_armor")
 display_name = "Casco de hierro"
 slot = 2
-weight = 4.0
 scene = ExtResource("2_scene")
-defense = 8.0
-poise_bonus = 5.0
+tier = 2
+attributes = Array[StringName]([&"strength", &"intelligence"])

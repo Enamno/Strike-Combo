@@ -19,7 +19,6 @@ var mana: ResourcePool
 var poise: ResourcePool
 
 ## Armadura extra del equipo. La asigna EquipmentComponent.
-var bonus_armor := 0.0
 
 ## Efectos temporales activos (Furia, Piel de hierro...).
 var effects := ActiveEffects.new()
@@ -144,7 +143,7 @@ func roll_damage(attack: AttackData) -> DamageInfo:
 	var info := DamageInfo.create(attack, get_attack_power() * effects.damage_multiplier(),
 			attributes.physical_penetration())
 	if attack:
-		info.amount *= attack.damage_multiplier
+		info.damage_scale = attack.damage_multiplier   # tras la armadura (ver mitigate)
 		info.posture_multiplier *= attack.posture_multiplier
 	if attack and effects.consume_ignore_block():   # solo golpes básicos (Rompeguardias)
 		info.ignores_block = true
@@ -167,7 +166,7 @@ func roll_magic_damage(power_multiplier := 1.0) -> DamageInfo:
 # --- Defensa ---
 
 func get_physical_armor() -> float:
-	return (attributes.physical_armor() + bonus_armor) * effects.armor_multiplier()
+	return attributes.physical_armor() * effects.armor_multiplier()
 
 
 ## Daño que llega tras la defensa: A² / (A + D), con penetración.
@@ -176,7 +175,7 @@ func get_physical_armor() -> float:
 func mitigate(info: DamageInfo) -> float:
 	var defense := attributes.magic_defense() if info.type == DamageInfo.Type.MAGIC else get_physical_armor()
 	defense *= 1.0 - info.armor_ignore
-	return StatFormulas.mitigate(info.amount, defense, info.penetration)
+	return StatFormulas.mitigate(info.amount, defense, info.penetration) * info.damage_scale
 
 
 ## Aplica daño ya mitigado. La postura baja lo mismo que la vida (× posture_multiplier,

@@ -20,6 +20,8 @@ func _initialize() -> void:
 func _run(arena: Node) -> void:
 	_player = arena.get_node("Player")
 	_bandit = arena.get_node("Enemies/Bandit")
+	_player.equipment.unequip_armor()   # sin sorteo de armadura: valores exactos
+	_bandit.equipment.unequip_armor()
 	_bandit.block_chance = 0.0
 	_bandit.dodge_chance = 0.0
 	await _wait(15)

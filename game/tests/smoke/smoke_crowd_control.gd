@@ -19,6 +19,8 @@ func _run(arena: Node) -> void:
 	var player: Player = arena.get_node("Player")
 	var enemy: Enemy = arena.get_node("Enemies/Bandit")
 	enemy.stats.attributes = Attributes.new()
+	player.equipment.unequip_armor()   # sin sorteo de armadura: valores exactos
+	enemy.equipment.unequip_armor()
 	player.global_position = enemy.global_position + Vector3(0, 0, 20)   # lejos: que no pelee
 	await _wait(10)
 
@@ -60,7 +62,7 @@ func _run(arena: Node) -> void:
 	await _wait(25)
 	var health_before := enemy.stats.health.current
 	var poise_before := enemy.stats.poise.current
-	enemy.hurtbox.receive_hit(DamageInfo.create(AttackData.new(), 15.0), player)
+	enemy.hurtbox.receive_hit(DamageInfo.create(AttackData.new(), 8.0), player)   # ×4 cabe en la postura
 	var health_lost := health_before - enemy.stats.health.current
 	var poise_lost := poise_before - enemy.stats.poise.current
 	_check(health_lost > 0.0 and is_equal_approx(poise_lost, health_lost * 4.0), "en el aire la postura baja ×4 (%.2f vs %.2f)" % [poise_lost, health_lost])
@@ -196,7 +198,11 @@ func _run(arena: Node) -> void:
 	_check(attacked, "el provocado ataca al lanzador")
 	_check(enemy.stats.health.current < enemy_hp, "los golpes llegan al lanzador")
 	await _wait(150)   # termina la provocación (y el combo en curso)
-	_check(not player.is_taunted() and player.is_in_state(&"Move"), "al terminar vuelve al control normal")
+	for i in 120:   # el bandido puede seguir pegándole (retroceso): esperar a que se recupere
+		if not player.is_taunted() and player.is_in_state(&"Move"):
+			break
+		await physics_frame
+	_check(not player.is_taunted() and player.is_in_state(&"Move"), "al terminar vuelve al control normal (%s)" % player.state_machine.current_state.name)
 
 	if _errors.is_empty():
 		print("SMOKE OK: control de masas funcionando")

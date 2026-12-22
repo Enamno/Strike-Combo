@@ -44,13 +44,10 @@ func _bind(stats: StatsComponent) -> void:
 	stats.stamina.exhausted_changed.connect(_on_exhausted_changed)
 
 
-## Ej.: "Peso 20 / 60 (33 %) · Armadura 40"
+## Ej.: "Armadura 14 · Def. mágica 11"
 func _update_equipment_label() -> void:
-	var equipment := player.equipment
-	var summary := equipment.summary
-	_equipment_label.text = "Peso %d / %d (%d %%) · Armadura %d" % [
-		summary.total_weight, equipment.carry_capacity,
-		roundi(summary.load_ratio * 100.0), roundi(player.stats.get_physical_armor()),
+	_equipment_label.text = "Armadura %d · Def. mágica %d" % [
+		roundi(player.stats.get_physical_armor()), roundi(player.stats.attributes.magic_defense()),
 	]
 
 

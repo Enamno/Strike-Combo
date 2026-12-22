@@ -22,10 +22,22 @@ const XP_GROWTH := 1.2
 @export var experience := 0.0
 ## Puntos que puso el jugador: nombre del método de Attributes -> puntos.
 @export var added_points: Dictionary[StringName, int] = {}
+## Puntos sorteados al obtener la pieza (armaduras, ver ArmorData.roll). Quedan fijos.
+@export var rolled_points: Dictionary[StringName, int] = {}
 
 
 func _init(base: EquipmentData = null) -> void:
 	data = base
+	if base is ArmorData:
+		rolled_points.assign(base.roll())
+
+
+## Puntos de la pieza sin lo repartido por el jugador: base + sorteo.
+func _base_points() -> Dictionary:
+	var result := data.stat_points.duplicate()
+	for stat in rolled_points:
+		result[stat] = result.get(stat, 0) + rolled_points[stat]
+	return result
 
 
 static func experience_to_next(from_level: int) -> float:
@@ -78,7 +90,7 @@ func unspent_points() -> int:
 
 ## Puntos de la pieza en un stat: base + repartidos.
 func points_in(stat: StringName) -> int:
-	return data.stat_points.get(stat, 0) + added_points.get(stat, 0)
+	return _base_points().get(stat, 0) + added_points.get(stat, 0)
 
 
 func can_add_point(stat: StringName) -> bool:
@@ -94,7 +106,7 @@ func add_point(stat: StringName) -> bool:
 
 ## Todos los puntos de la pieza (base + repartidos), como EquipmentData.stat_points.
 func get_stat_points() -> Dictionary:
-	var result := data.stat_points.duplicate()
+	var result := _base_points()
 	for stat in added_points:
 		result[stat] = result.get(stat, 0) + added_points[stat]
 	return result
