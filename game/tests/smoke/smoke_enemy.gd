@@ -54,6 +54,12 @@ func _run(arena: Node) -> void:
 	await _wait_until(func() -> bool: return enemy.is_in_state(&"Recover"), 120)
 	_check(enemy.is_in_state(&"Recover"), "agotado debe alejarse a recuperarse")
 
+	# --- Destello al recibir un golpe ---
+	enemy.hurtbox.receive_hit(DamageInfo.create(AttackData.new(), 1.0), player)
+	_check(enemy.body._material.emission_energy_multiplier > 0.0, "el cuerpo brilla al recibir un golpe")
+	await _wait(20)
+	_check(is_zero_approx(enemy.body._material.emission_energy_multiplier), "el destello se apaga")
+
 	# --- Muere y reaparece ---
 	enemy.stats.health.reduce(1000.0)
 	await _wait(2)

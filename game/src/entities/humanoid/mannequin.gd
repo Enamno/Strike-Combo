@@ -37,6 +37,7 @@ const HIT_SHOULDER := Vector3(-25.0, 0.0, 45.0)  ## Brazos abiertos hacia atrás
 @export var stride_frequency := 2.4    ## Radianes del ciclo de paso por metro recorrido
 @export var leg_swing_degrees := 28.0
 @export var arm_swing_degrees := 18.0
+@export var flash_energy := 1.5   ## Brillo del destello al recibir un golpe
 
 @onready var _chest: Node3D = $Hips/Chest
 @onready var _shoulders := {ArmSide.RIGHT: $Hips/Chest/ShoulderR, ArmSide.LEFT: $Hips/Chest/ShoulderL}
@@ -46,6 +47,8 @@ const HIT_SHOULDER := Vector3(-25.0, 0.0, 45.0)  ## Brazos abiertos hacia atrás
 
 var _busy := {ArmSide.RIGHT: false, ArmSide.LEFT: false}   ## Brazo ocupado (golpe o guardia)
 var _tweens := {}
+var _material: StandardMaterial3D   ## Material del cuerpo (propio de esta instancia)
+var _flash_tween: Tween
 var _phase := 0.0
 
 
@@ -57,10 +60,24 @@ func _ready() -> void:
 
 ## Material propio por instancia (el de la escena se comparte entre todos los maniquíes).
 func _apply_body_color() -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = body_color
+	_material = StandardMaterial3D.new()
+	_material.albedo_color = body_color
+	_material.emission_enabled = true
+	_material.emission_energy_multiplier = 0.0
 	for path in ["Hips/Chest/Torso", "Hips/Chest/ShoulderR/UpperArm", "Hips/Chest/ShoulderL/UpperArm"]:
-		(get_node(path) as MeshInstance3D).material_override = material
+		(get_node(path) as MeshInstance3D).material_override = _material
+
+
+## Destello al recibir un golpe: el cuerpo brilla con 'color' y se apaga en 'duration' s.
+func flash(color := Color.WHITE, duration := 0.15) -> void:
+	if _material == null:
+		return
+	if _flash_tween:
+		_flash_tween.kill()
+	_material.emission = color
+	_material.emission_energy_multiplier = flash_energy
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(_material, "emission_energy_multiplier", 0.0, duration)
 
 
 func _process(delta: float) -> void:

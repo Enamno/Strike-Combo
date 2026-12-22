@@ -90,6 +90,9 @@ var _taunt_until_frame := 0
 var is_vulnerable := false
 ## Color de los números del daño que recibe este personaje.
 var received_damage_color := DamageNumber.COLOR_RECEIVED
+## Destello del cuerpo al recibir un golpe (ver Mannequin.flash).
+var hit_flash_color := Color(1.0, 0.95, 0.9)
+var blocked_flash_color := Color(0.6, 0.8, 1.0)
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 ## Quién participó en la pelea contra este personaje (reparte su experiencia al morir).
@@ -391,6 +394,7 @@ func respawn() -> void:
 ## que la rompe) provoca el retroceso.
 func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: bool) -> void:
 	var position_above := global_position + Vector3.UP * 2.0
+	body.flash(blocked_flash_color if blocked else hit_flash_color)
 	if blocked and damage < 0.5:
 		DamageNumber.spawn_text(get_parent(), position_above, "BLOQUEADO", Color(0.75, 0.85, 1.0))
 	else:
