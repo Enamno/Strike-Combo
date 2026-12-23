@@ -4,6 +4,18 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud/hud.tscn" id="2_hud"]
 [ext_resource type="Script" path="res://src/debug/equipment_debug.gd" id="3_equipment_debug"]
 [ext_resource type="Script" path="res://src/world/blockout/blockout_building.gd" id="4_building"]
+[ext_resource type="Script" path="res://src/world/vegetation/grass_field.gd" id="5_grass"]
+[ext_resource type="Material" path="res://assets/materials/grass.tres" id="m_grass"]
+[ext_resource type="Material" path="res://assets/materials/dirt_road.tres" id="m_dirt_road"]
+[ext_resource type="Material" path="res://assets/materials/cobblestone.tres" id="m_cobblestone"]
+[ext_resource type="Material" path="res://assets/materials/stone_wall.tres" id="m_stone_wall"]
+[ext_resource type="Material" path="res://assets/materials/plaster_green.tres" id="m_plaster_green"]
+[ext_resource type="Material" path="res://assets/materials/roof_tiles.tres" id="m_roof_tiles"]
+[ext_resource type="Material" path="res://assets/materials/wood_planks.tres" id="m_wood_planks"]
+[ext_resource type="Material" path="res://assets/materials/red_brick.tres" id="m_red_brick"]
+[ext_resource type="Material" path="res://assets/materials/plaster_purple.tres" id="m_plaster_purple"]
+[ext_resource type="Material" path="res://assets/materials/plaster_blue.tres" id="m_plaster_blue"]
+[ext_resource type="Material" path="res://assets/materials/plaster_red.tres" id="m_plaster_red"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 
@@ -16,15 +28,6 @@ sky = SubResource("Sky")
 ambient_light_source = 3
 tonemap_mode = 2
 
-[sub_resource type="StandardMaterial3D" id="Material_ground"]
-albedo_color = Color(0.33, 0.42, 0.28, 1)
-
-[sub_resource type="StandardMaterial3D" id="Material_street"]
-albedo_color = Color(0.45, 0.42, 0.38, 1)
-
-[sub_resource type="StandardMaterial3D" id="Material_plaza"]
-albedo_color = Color(0.58, 0.56, 0.52, 1)
-
 [sub_resource type="StandardMaterial3D" id="Material_plot"]
 albedo_color = Color(0.5, 0.38, 0.25, 1)
 
@@ -32,15 +35,15 @@ albedo_color = Color(0.5, 0.38, 0.25, 1)
 albedo_color = Color(0.3, 0.33, 0.3, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ground"]
-material = SubResource("Material_ground")
+material = ExtResource("m_grass")
 size = Vector3(140, 1, 140)
 
 [sub_resource type="BoxMesh" id="BoxMesh_street"]
-material = SubResource("Material_street")
+material = ExtResource("m_dirt_road")
 size = Vector3(8, 0.04, 52)
 
 [sub_resource type="BoxMesh" id="BoxMesh_plaza"]
-material = SubResource("Material_plaza")
+material = ExtResource("m_cobblestone")
 size = Vector3(32, 0.04, 32)
 
 [sub_resource type="BoxMesh" id="BoxMesh_plot"]
@@ -131,6 +134,9 @@ script = ExtResource("4_building")
 title = "Ayuntamiento"
 size = Vector3(20, 9, 14)
 color = Color(0.75, 0.72, 0.65, 1)
+wall_material = ExtResource("m_stone_wall")
+roof_material = ExtResource("m_roof_tiles")
+trim_material = ExtResource("m_wood_planks")
 
 [node name="School" type="StaticBody3D" parent="Buildings"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, 0)
@@ -138,6 +144,9 @@ script = ExtResource("4_building")
 title = "Escuela"
 size = Vector3(20, 6, 12)
 color = Color(0.75, 0.55, 0.4, 1)
+wall_material = ExtResource("m_red_brick")
+roof_material = ExtResource("m_roof_tiles")
+trim_material = ExtResource("m_wood_planks")
 
 [node name="FoodShop" type="StaticBody3D" parent="Buildings"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 0, 24)
@@ -145,6 +154,9 @@ script = ExtResource("4_building")
 title = "Comida"
 size = Vector3(10, 5, 8)
 color = Color(0.5, 0.65, 0.4, 1)
+wall_material = ExtResource("m_plaster_green")
+roof_material = ExtResource("m_roof_tiles")
+trim_material = ExtResource("m_wood_planks")
 
 [node name="ClothingShop" type="StaticBody3D" parent="Buildings"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 0, 38)
@@ -152,6 +164,9 @@ script = ExtResource("4_building")
 title = "Ropa"
 size = Vector3(10, 5, 8)
 color = Color(0.6, 0.45, 0.65, 1)
+wall_material = ExtResource("m_plaster_purple")
+roof_material = ExtResource("m_roof_tiles")
+trim_material = ExtResource("m_wood_planks")
 
 [node name="EquipmentShop" type="StaticBody3D" parent="Buildings"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, 24)
@@ -159,6 +174,9 @@ script = ExtResource("4_building")
 title = "Equipamiento"
 size = Vector3(10, 5, 8)
 color = Color(0.4, 0.55, 0.7, 1)
+wall_material = ExtResource("m_plaster_blue")
+roof_material = ExtResource("m_roof_tiles")
+trim_material = ExtResource("m_wood_planks")
 
 [node name="WeaponShop" type="StaticBody3D" parent="Buildings"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, 38)
@@ -166,6 +184,9 @@ script = ExtResource("4_building")
 title = "Armas"
 size = Vector3(10, 5, 8)
 color = Color(0.7, 0.4, 0.35, 1)
+wall_material = ExtResource("m_plaster_red")
+roof_material = ExtResource("m_roof_tiles")
+trim_material = ExtResource("m_wood_planks")
 
 [node name="HousePlots" type="Node3D" parent="."]
 
@@ -200,6 +221,10 @@ mesh = SubResource("BoxMesh_plot")
 [node name="Plot8" type="MeshInstance3D" parent="HousePlots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 44)
 mesh = SubResource("BoxMesh_plot")
+
+[node name="Grass" type="Node3D" parent="." node_paths=PackedStringArray("keep_clear")]
+script = ExtResource("5_grass")
+keep_clear = [NodePath("../Roads"), NodePath("../Buildings"), NodePath("../HousePlots")]
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 58)

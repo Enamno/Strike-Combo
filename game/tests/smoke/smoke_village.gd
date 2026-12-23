@@ -35,6 +35,12 @@ func _run(village: Node) -> void:
 		_check(not player.test_move(front, -motion), "%s: se entra por la puerta" % building.title)
 		_check(player.test_move(back, motion), "%s: la pared de atrás bloquea" % building.title)
 
+	var grass: GrassField = village.get_node("Grass")
+	_check(grass.get_child_count() > 0, "hay pasto")
+	for point: Vector2 in [Vector2(0, 40), Vector2(0, 0), Vector2(0, -24), Vector2(-10, 24), Vector2(34, 44)]:
+		_check(grass.is_blocked(point), "sin pasto en %s" % point)
+	_check(not grass.is_blocked(Vector2(50, 0)), "crece pasto en el terreno libre")
+
 	if _errors.is_empty():
 		print("SMOKE OK: pueblo recorrible y edificios con entrada")
 	else:

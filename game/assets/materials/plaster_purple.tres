@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/surfaces/relief_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_diff_painted.jpg" id="2_color"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_nor_gl_painted.jpg" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_rough.jpg" id="4_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_disp.jpg" id="5_height"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_color")
+shader_parameter/normal_texture = ExtResource("3_normal")
+shader_parameter/roughness_texture = ExtResource("4_rough")
+shader_parameter/height_texture = ExtResource("5_height")
+shader_parameter/tint = Vector3(0.52, 0.38, 0.6)
+shader_parameter/repeats_per_meter = 0.33
+shader_parameter/depth = 0.01
+shader_parameter/normal_strength = 1.0

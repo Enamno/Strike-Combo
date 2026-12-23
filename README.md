@@ -36,7 +36,8 @@ proyect/
     ├── project.godot
     ├── assets/                 Recursos externos (sin lógica)
     │   ├── models/             Modelos 3D (.glb)
-    │   ├── textures/
+    │   ├── textures/           Una carpeta por textura: original + versión *_painted (origen y licencia en CREDITS.md)
+    │   ├── materials/          Materiales del mapa hechos con esas texturas
     │   ├── audio/
     │   └── fonts/
     ├── data/                   Datos de balanceo (.tres) — se editan sin tocar código
@@ -58,7 +59,7 @@ proyect/
     │   │   ├── abilities/      AbilityComponent: 4 activas (1-4) + 1 pasiva, enfriamientos y costos
     │   │   ├── combat/         Hitbox (hace daño), Hurtbox (recibe daño)
     │   │   └── equipment/      EquipmentComponent: equipa piezas y aplica sus efectos
-    │   ├── debug/              Herramientas de desarrollo (EquipmentDebug: teclas F1–F5)
+    │   ├── debug/              Herramientas de desarrollo (EquipmentDebug: teclas F1–F5; texture_painter: genera las texturas *_painted)
     │   ├── equipment/          EquipmentSlot, EquipmentData, HandItemData, ArmorData, BlockStats, EquipmentStats
     │   │   └── armor/          Visuales provisorios de cada armadura
     │   ├── entities/
@@ -71,6 +72,8 @@ proyect/
     │   │   └── enemies/        Enemy (IA táctica)
     │   │       └── states/     Chase (perseguir/atacar), Recover (alejarse a recuperar), EnemyAttack
     │   ├── world/              Piezas del mapa
+    │   │   ├── surfaces/       relief_surface: shader de suelos y muros con profundidad aparente (parallax)
+    │   │   ├── vegetation/     GrassField: pasto 3D con viento (densidad ajustable)
     │   │   └── blockout/       BlockoutBuilding: edificio provisorio hueco con puerta y letrero
     │   ├── weapons/            Weapon, WeaponData, ShieldData, AttackData, AttackTimeline, ComboSequence
     │   │   ├── sword/          Espada (una mano)
