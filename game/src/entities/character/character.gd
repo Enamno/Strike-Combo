@@ -86,7 +86,7 @@ var idle_state := &"Move":
 ## Quién lo provocó (Provocación) y hasta qué frame de física dura.
 var taunt_source: Character
 var _taunt_until_frame := 0
-## Sin postura: puede actuar pero no bloquear, y cada golpe le provoca un retroceso.
+## Sin postura: puede actuar y bloquear, pero cada golpe que no bloquee le provoca un retroceso.
 var is_vulnerable := false
 ## Color de los números del daño que recibe este personaje.
 var received_damage_color := DamageNumber.COLOR_RECEIVED
@@ -99,6 +99,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var contributions := ContributionTracker.new()
 var _fall_knockdown := CrowdControl.new()   ## Derribo por caída (ver _ready)
 var _fall_peak_y := NAN   ## Punto más alto desde que dejó el suelo (NAN = en el suelo)
+var _air_attack_direction := Vector3.ZERO   ## Ver aim_attack()
 var _suspend_left := 0.0   ## Tiempo que le queda suspendido en el aire (ver suspend_in_air)
 var _spawn_transform: Transform3D
 
@@ -137,6 +138,21 @@ func wants_attack_lunge() -> bool:
 ## Hacia dónde salen sus golpes.
 func get_attack_direction() -> Vector3:
 	return get_facing_direction()
+
+
+## Hacia dónde va el golpe. En el suelo cada golpe apunta de nuevo; en el aire queda fijada
+## la dirección del primero hasta volver a tocar el suelo (no hay dónde apoyarse para girar).
+func aim_attack() -> Vector3:
+	if is_on_floor():
+		return get_attack_direction()
+	if _air_attack_direction == Vector3.ZERO:
+		_air_attack_direction = get_attack_direction()
+	return _air_attack_direction
+
+
+## ¿Ya golpeó en este salto? Entonces no puede girar hasta caer.
+func is_air_attack_locked() -> bool:
+	return _air_attack_direction != Vector3.ZERO
 
 
 ## ¿Quiere seguir bloqueando?
@@ -178,7 +194,6 @@ func get_evade_direction() -> Vector3:
 	return -get_facing_direction()
 
 
-## Estando vulnerable (sin postura) no se puede bloquear.
 ## Cuánto se multiplica la pérdida de postura de un golpe según el estado actual.
 func get_posture_loss_multiplier() -> float:
 	if not is_on_floor():
@@ -190,8 +205,9 @@ func get_posture_loss_multiplier() -> float:
 	return posture_loss_idle
 
 
+## Bloquear depende solo de la stamina (y de tener los pies en el suelo), no de la postura.
 func can_block() -> bool:
-	return not is_vulnerable and is_on_floor()
+	return not stats.stamina.is_depleted() and is_on_floor()
 
 
 ## Combos armados por el jugador con golpes sueltos (null = los básicos de cada arma).
@@ -273,6 +289,7 @@ func apply_gravity(delta: float) -> void:
 	_track_fall()
 	if is_on_floor():
 		_suspend_left = 0.0
+		_air_attack_direction = Vector3.ZERO
 	elif _suspend_left > 0.0:
 		_suspend_left -= delta
 		velocity.y = 0.0
@@ -392,7 +409,7 @@ func respawn() -> void:
 # --- Señales -----------------------------------------------------------------
 
 ## Muestra el daño recibido (o "BLOQUEADO"). Si queda sin postura (incluido el golpe
-## que la rompe) provoca el retroceso.
+## que la rompe) y no lo bloqueó, provoca el retroceso.
 func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: bool) -> void:
 	var position_above := global_position + Vector3.UP * 2.0
 	body.flash(blocked_flash_color if blocked else hit_flash_color)
@@ -405,6 +422,7 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 
 	# Levantado: cada golpe lo mantiene suspendido. Levantado o derribado: el retroceso no lo saca.
 	if is_in_state(&"Launched"):
+		body.model.play_air_hit()
 		var attacker_swing: float = source.swing_time if source is Character else 1.0
 		suspend_in_air(attacker_swing + air_hit_suspend_margin)
 		return
@@ -420,7 +438,7 @@ func _on_hit_received(info: DamageInfo, source: Node3D, damage: float, blocked: 
 		return
 
 	var from_behind := not hurtbox.is_within_front_arc(source, front_arc_degrees)
-	if is_vulnerable or from_behind or info.force_flinch:
+	if (is_vulnerable and not blocked) or from_behind or info.force_flinch:
 		force_flinch(source)
 
 
@@ -486,15 +504,13 @@ func _on_guard_broken() -> void:
 	state_machine.transition_to(&"Stagger", {"duration": guard_break_duration})
 
 
-## Postura en 0: queda vulnerable (sin bloqueo). El golpe que la rompe y cada golpe
-## siguiente provocan retroceso; perderla sin recibir un golpe no lo provoca.
+## Postura en 0: queda vulnerable. El golpe que la rompe y cada golpe siguiente sin
+## bloquear provocan retroceso; perderla sin recibir un golpe no lo provoca.
 func _on_poise_broken() -> void:
 	if is_dead():
 		return
 	_set_vulnerable(true)
 	DamageNumber.spawn_text(get_parent(), global_position + Vector3.UP * 2.3, "¡VULNERABLE!", Color(1.0, 0.45, 0.8))
-	if is_in_state(&"Block"):
-		state_machine.transition_to(idle_state)
 
 
 func _on_poise_changed(current: float, maximum: float) -> void:

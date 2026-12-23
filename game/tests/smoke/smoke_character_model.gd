@@ -59,6 +59,23 @@ func _run() -> void:
 	_check(model._action_weight > 0.9, "el golpe se anima")
 	await _wait_seconds(1.2)
 	_check(is_zero_approx(model._action_weight), "y al terminar vuelve a la pose normal")
+
+	# Retroceso: la animación ocupa todo el tiempo sin control y termina con él
+	player.force_flinch(null)
+	await _wait_seconds(player.flinch_duration * 0.8)
+	_check(player.is_in_state(&"Flinch") and model._action_weight > 0.9, "sigue trastabillando durante el retroceso")
+	while player.is_in_state(&"Flinch"):
+		await process_frame
+	await _wait_seconds(0.3)
+	_check(is_zero_approx(model._action_weight), "al recuperar el control ya no queda animación de golpe")
+
+	# En el aire, golpea con el torso y lleva las piernas recogidas
+	player.velocity.y = 6.5
+	await _wait_seconds(0.25)
+	player.state_machine.transition_to(&"Attack")
+	await _wait_seconds(0.4)
+	_check(not player.is_on_floor() and model._action_weight > 0.9 and model._legs_weight < 0.1 and model._tuck > 0.9,
+			"el golpe aéreo no planta las piernas")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 	if _errors.is_empty():

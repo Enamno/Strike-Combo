@@ -28,6 +28,8 @@ func _run(arena: Node) -> void:
 	_check(_state(player) == &"Attack", "debe atacar en el aire")
 	_check(player.is_suspended(), "el swing debe suspenderlo")
 	var height := player.global_position.y
+	var facing := player.get_facing_direction()
+	player._camera_rig.rotation.y += PI * 0.5   # mira a otro lado en pleno combo
 
 	# --- Encadena el 2º golpe: sigue arriba durante todo el combo ---
 	await _wait(30)
@@ -36,11 +38,15 @@ func _run(arena: Node) -> void:
 	_check(_state(player) == &"Attack" and player.get_node("StateMachine/Attack").get_step_index() == 1, "debe encadenar el 2º golpe en el aire")
 	_check(is_equal_approx(player.global_position.y, height), "encadenando no debe caer (%.2f → %.2f)" % [height, player.global_position.y])
 
+	_check(player.get_facing_direction().is_equal_approx(facing), "el 2º golpe aéreo sigue hacia donde empezó el combo")
+
 	# --- Al dejar de atacar: cae con la gravedad ---
 	await _wait(int(player.swing_time * 60) + 20)
 	_check(player.global_position.y < height, "tras la suspensión debe caer")
+	_check(player.is_on_floor() or player.get_facing_direction().is_equal_approx(facing), "cayendo tampoco gira")
 	await _wait(120)
 	_check(player.is_on_floor() and not player.is_suspended(), "debe volver al suelo")
+	_check(not player.get_facing_direction().is_equal_approx(facing), "en el suelo vuelve a girar")
 
 	if _errors.is_empty():
 		print("SMOKE OK: combo aéreo funcionando")

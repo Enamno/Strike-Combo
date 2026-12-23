@@ -169,8 +169,8 @@ func play_attack(side: ArmSide, attack: AttackData, speed := 1.0) -> void:
 
 
 ## Recibir un golpe (retroceso): el torso se echa atrás y los brazos se abren.
-func play_hit(duration: float) -> void:
-	model.play_hit(duration)
+func play_hit(duration: float, from_behind := false) -> void:
+	model.play_hit(duration, from_behind)
 	var hit_time := minf(0.08, duration * 0.3)
 	var chest := create_tween()
 	chest.tween_property(_chest, "rotation_degrees:x", HIT_CHEST_TILT, hit_time)

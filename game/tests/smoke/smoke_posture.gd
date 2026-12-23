@@ -45,8 +45,20 @@ func _run(arena: Node) -> void:
 
 	Input.action_press("block")
 	await _wait(5)
-	_check(_state(player) != &"Block", "vulnerable no puede bloquear")
+	_check(_state(player) == &"Block", "sin postura también puede bloquear")
+	player.stats.stamina.refill()
+	var guard_source := Node3D.new()
+	arena.add_child(guard_source)
+	guard_source.global_position = player.global_position + player.get_facing_direction() * 1.5
+	player.hurtbox.receive_hit(hit, guard_source)
+	await _wait(2)
+	_check(_state(player) == &"Block", "un golpe bloqueado sin postura no provoca retroceso")
+	player.stats.stamina.reduce(player.stats.stamina.current)
+	await _wait(2)
+	_check(_state(player) != &"Block", "sin stamina no puede bloquear")
 	Input.action_release("block")
+	player.stats.stamina.refill()
+	await _wait(2)
 
 	# --- Golpe estando vulnerable: retroceso, sin acciones ---
 	var start := player.global_position

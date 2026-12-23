@@ -6,12 +6,21 @@
 ##
 ## Capas de la animación, de abajo hacia arriba:
 ##   caminar/correr según la velocidad → salto → guardia (torso) → acción → manos cerradas
+## La acción se mezcla por separado en torso y piernas: en el aire el torso golpea y las
+## piernas siguen recogidas; al retroceder, las piernas dan pasos hacia atrás.
 ##
 ## La ropa sigue al equipo: cada pieza puesta muestra sus prendas; sin pieza, ropa de pueblo.
 class_name CharacterModel
 extends Node3D
 
 enum Sex { MALE, FEMALE }
+## Qué hacen las piernas durante una acción.
+enum Legs {
+	CLIP,     ## Lo que diga la animación
+	GROUNDED, ## La animación en el suelo; en el aire, recogidas
+	STEPS,    ## Caminan si el cuerpo se desplaza; quietas, la animación
+	FREE,     ## Siempre libres (la acción es solo del torso)
+}
 
 const SCENES := {
 	Sex.MALE: preload("res://assets/models/characters/male.scn"),
@@ -56,6 +65,10 @@ const GUARD_TIME := 0.4     ## Instante de "sword_block" que se usa como guardia
 const FADE_IN := 0.1
 const FADE_OUT := 0.2
 const FLASH_ALPHA := 0.65
+const HIPS := Vector3(0.0, 0.95, 0.0)   ## Centro de giro de las inclinaciones
+const AIR_WINDUP := 0.22   ## Inclinación (rad) hacia atrás al preparar un golpe en el aire...
+const AIR_STRIKE := -0.38  ## ...y hacia delante al descargarlo
+const LAND_MIN_AIR_TIME := 0.3
 
 var sex := Sex.MALE
 var hair := "Hair_SimpleParted"
@@ -81,9 +94,17 @@ var _hold := false          # se queda en la última pose hasta stop_action()
 var _slot := 0              # las acciones alternan entre dos nodos para fundirse entre sí
 var _slot_blend := 0.0
 var _action_weight := 0.0
+var _legs := Legs.CLIP
+var _legs_weight := 1.0     # cuánto manda la animación sobre las piernas
+var _lean: Array = []       # inclinación del cuerpo: [[segundo real, radianes], ...]
+var _lean_now := 0.0
+var _tuck := 0.0            # piernas recogidas (golpe en el aire)
+var _airborne := false
+var _air_time := 0.0
 var _guard_weight := 0.0
 var _guarding := false
 var _air_weight := 0.0
+var _facing := PI          # orientación del modelo
 var _turn := 0.0            # giro extra del modelo (esquiva y golpe giratorio)
 var _spin := Vector3.ZERO   # [inicio, fin, sentido] del giro completo
 
@@ -157,18 +178,35 @@ func play_attack(right: bool, attack: AttackData, speed: float) -> void:
 	if not right and ANIMATIONS.has_animation(clip + "_left"):
 		clip += "_left"
 	_play(clip, [[0.0, 0.0], [startup, strike[0]], [hit_end, strike[1]], [hit_end + attack.recovery_time / speed, strike[2]]])
+	_legs = Legs.GROUNDED
+	if _airborne:
+		_lean = [[0.0, 0.0], [startup * 0.8, AIR_WINDUP], [hit_end, AIR_STRIKE], [hit_end + attack.recovery_time / speed, 0.0]]
 	if attack.motion == AttackData.Motion.SPIN:
 		_spin = Vector3(startup * 0.6, hit_end + 0.1 / speed, 1.0 if right else -1.0)
 
 
-## Golpe recibido: se encoge rápido y se recompone durante el resto del retroceso.
-func play_hit(duration: float) -> void:
-	_play("hit", [[0.0, 0.0], [0.1, 0.16], [duration, 0.33]])
+## Golpe recibido: el impacto lo dobla de inmediato, trastabilla mientras dura el empuje y se
+## recompone justo al terminar el retroceso. Por la espalda, el impacto lo echa hacia delante.
+func play_hit(duration: float, from_behind := false) -> void:
+	if _airborne:
+		play_fling(duration)
+		return
+	if from_behind:
+		_play("hit_head", [[0.0, 0.0], [duration, 0.43]])
+		_lean = [[0.0, 0.0], [0.1, -0.45], [duration * 0.5, -0.32], [duration, 0.0]]
+	else:
+		_play("stagger", [[0.0, 0.06], [0.08, 0.17], [duration * 0.5, 0.38], [duration, 0.58]])
+	_legs = Legs.STEPS
 
 
-## Sale despedido (repulsión, levantamiento): queda en el aire hasta el final.
+## Sale despedido: queda suspendido de espaldas hasta stop_action() (lo llama el estado al salir).
 func play_fling(duration: float) -> void:
-	_play("knockback", [[0.0, 0.0], [0.2, 0.2], [duration, 0.42]])
+	_play("knockback", [[0.0, 0.04], [0.15, 0.13], [maxf(duration, 0.3), 0.26]], true)
+
+
+## Golpe recibido mientras está en el aire: sacudida corta y sigue suspendido.
+func play_air_hit() -> void:
+	_play("knockback", [[0.0, 0.05], [0.12, 0.16], [0.9, 0.26]], true)
 
 
 func play_stagger(duration: float) -> void:
@@ -217,8 +255,10 @@ func flash(color: Color, duration: float) -> void:
 
 func _play(clip: String, keys: Array, hold := false, upper_body := false) -> void:
 	_slot = 1 - _slot
-	(_graph.get_node("clip_%d" % _slot) as AnimationNodeAnimation).animation = clip
-	(_graph.get_node("action") as AnimationNodeBlend2).filter_enabled = upper_body
+	for part: String in ["torso", "legs"]:
+		(_graph.get_node("%s_clip_%d" % [part, _slot]) as AnimationNodeAnimation).animation = clip
+	_legs = Legs.FREE if upper_body else Legs.CLIP
+	_lean = []
 	_keys = keys
 	_elapsed = 0.0
 	_hold = hold
@@ -231,11 +271,17 @@ func _play(clip: String, keys: Array, hold := false, upper_body := false) -> voi
 
 ## Lo llama el Mannequin cada cuadro con la velocidad en el espacio del cuerpo.
 func update(delta: float, local_velocity: Vector3, airborne: bool) -> void:
+	if airborne:
+		_air_time += delta
+	elif _airborne:
+		_land(Vector2(local_velocity.x, local_velocity.z).length())
+	_airborne = airborne
 	var running := false
 	if not _keys.is_empty():
 		_elapsed += delta
 		running = _hold or _elapsed < _keys[-1][0]
-		_tree["parameters/seek_%d/seek_request" % _slot] = _clip_time()
+		for part: String in ["torso", "legs"]:
+			_tree["parameters/%s_seek_%d/seek_request" % [part, _slot]] = _along(_keys)
 		if not running:
 			_keys = []
 	_action_weight = move_toward(_action_weight, 1.0 if running else 0.0, delta / (FADE_IN if running else FADE_OUT))
@@ -244,6 +290,10 @@ func update(delta: float, local_velocity: Vector3, airborne: bool) -> void:
 	_air_weight = move_toward(_air_weight, 1.0 if airborne else 0.0, delta / 0.15)
 
 	var speed := Vector2(local_velocity.x, local_velocity.z).length()
+	_legs_weight = move_toward(_legs_weight, _legs_target(speed), delta / 0.12)
+	var striking := running and _legs == Legs.GROUNDED and airborne
+	_tuck = move_toward(_tuck, 1.0 if striking else 0.0, delta / 0.15)
+	_lean_now = _along(_lean) if running and not _lean.is_empty() else move_toward(_lean_now, 0.0, delta * 3.0)
 	var backwards := local_velocity.z > 0.3 * speed and speed > 0.2
 	_tree["parameters/move/blend_position"] = minf(speed, 7.0)
 	_tree["parameters/pace/scale"] = (-1.0 if backwards else 1.0) * maxf(1.0, speed / 7.0)
@@ -251,10 +301,16 @@ func update(delta: float, local_velocity: Vector3, airborne: bool) -> void:
 	_tree["parameters/guard/blend_amount"] = _guard_weight * (1.0 - _action_weight)
 	if not has_shield():
 		_tree["parameters/guard_seek/seek_request"] = GUARD_TIME   # hoja en alto, quieta
-	_tree["parameters/swap/blend_amount"] = _slot_blend
-	_tree["parameters/action/blend_amount"] = _action_weight
-	_root.rotation.y = PI + _model_turn(local_velocity, speed, backwards, delta)
-	_cape.velocity = local_velocity.rotated(Vector3.UP, -_root.rotation.y)
+	_tree["parameters/tuck/blend_amount"] = _tuck
+	for part: String in ["torso", "legs"]:
+		_tree["parameters/%s_swap/blend_amount" % part] = _slot_blend
+	_tree["parameters/torso/blend_amount"] = _action_weight
+	_tree["parameters/legs/blend_amount"] = _action_weight * _legs_weight
+	_facing = PI + _model_turn(local_velocity, speed, backwards, delta)
+	# Se inclina girando en las caderas; 'lean' positivo = hacia atrás
+	_root.basis = Basis(Vector3.RIGHT, _lean_now) * Basis(Vector3.UP, _facing)
+	_root.position = HIPS - _root.basis * HIPS
+	_cape.velocity = local_velocity.rotated(Vector3.UP, -_facing)
 
 
 ## Las piernas apuntan hacia donde camina aunque el cuerpo mire a otro lado (bloqueo, emisión).
@@ -269,15 +325,35 @@ func _model_turn(velocity: Vector3, speed: float, backwards: bool, delta: float)
 		if backwards:
 			target = wrapf(target + PI, -PI, PI)
 		target = clampf(target, -1.0, 1.0)
-	return lerp_angle(_root.rotation.y - PI, target, clampf(delta * 10.0, 0.0, 1.0))
+	return lerp_angle(_facing - PI, target, clampf(delta * 10.0, 0.0, 1.0))
 
 
-func _clip_time() -> float:
-	for i in range(1, _keys.size()):
-		if _elapsed <= _keys[i][0]:
-			return remap(_elapsed, _keys[i - 1][0], _keys[i][0], _keys[i - 1][1], _keys[i][1]) \
-					if _keys[i][0] > _keys[i - 1][0] else _keys[i][1]
-	return _keys[-1][1]
+func _legs_target(speed: float) -> float:
+	match _legs:
+		Legs.GROUNDED:
+			return 0.0 if _airborne else 1.0
+		Legs.STEPS:
+			return 1.0 - smoothstep(0.2, 0.8, speed)
+		Legs.FREE:
+			return 0.0
+	return 1.0
+
+
+## Flexiona al caer; si ya va caminando o hace otra cosa, sigue de largo.
+func _land(speed: float) -> void:
+	if _air_time > LAND_MIN_AIR_TIME and speed < 1.0 and _keys.is_empty():
+		_play("land", [[0.0, 0.16], [0.4, 0.95]])
+		_legs = Legs.STEPS
+	_air_time = 0.0
+
+
+## Valor de una curva [[segundo, valor], ...] en el instante actual de la acción.
+func _along(curve: Array) -> float:
+	for i in range(1, curve.size()):
+		if _elapsed <= curve[i][0]:
+			return remap(_elapsed, curve[i - 1][0], curve[i][0], curve[i - 1][1], curve[i][1]) \
+					if curve[i][0] > curve[i - 1][0] else curve[i][1]
+	return curve[-1][1]
 
 
 # --- Construcción ---------------------------------------------------------------
@@ -289,7 +365,7 @@ func _build() -> void:
 	if _root:
 		_root.free()
 	_root = SCENES[sex].instantiate()
-	_root.rotation.y = PI   # el modelo mira a +Z; el juego, a -Z
+	_root.rotation.y = _facing   # el modelo mira a +Z; el juego, a -Z
 	add_child(_root)
 	_skeleton = _root.get_node(SKELETON)
 	for piece: MeshInstance3D in _pieces():
@@ -429,20 +505,24 @@ func _build_tree() -> void:
 	_graph.add_node("move", move)
 	_graph.add_node("pace", AnimationNodeTimeScale.new())
 	_graph.connect_node("pace", 0, "move")
-	_layer("air", "pace", _add_clip("air_clip", "jump"))
+	_layer("tuck", _add_clip("air_clip", "jump"), _add_clip("tuck_clip", "air"))
+	_layer("air", "pace", "tuck")
 
 	_add_clip("guard_clip", "shield_idle")
 	_graph.add_node("guard_seek", AnimationNodeTimeSeek.new())
 	_graph.connect_node("guard_seek", 0, "guard_clip")
 	_layer("guard", "air", "guard_seek", _bones_under("spine_01"))
-	for i in 2:
-		_add_clip("clip_%d" % i, "slash_a")
-		_graph.add_node("seek_%d" % i, AnimationNodeTimeSeek.new())
-		_graph.connect_node("seek_%d" % i, 0, "clip_%d" % i)
-	_layer("swap", "seek_0", "seek_1")
-	_layer("action", "guard", "swap", _bones_under("spine_01"))
-	(_graph.get_node("action") as AnimationNodeBlend2).filter_enabled = false
-	_layer("fist_r", "action", _add_clip("fist_clip_r", "sword_idle"), _bones_under("hand_r", false))
+	var torso := _bones_under("spine_01")
+	var legs := _bones_under("pelvis").filter(func(bone: String) -> bool: return not bone in torso)
+	for part: String in ["torso", "legs"]:
+		for i in 2:
+			var clip := _add_clip("%s_clip_%d" % [part, i], "slash_a")
+			_graph.add_node("%s_seek_%d" % [part, i], AnimationNodeTimeSeek.new())
+			_graph.connect_node("%s_seek_%d" % [part, i], 0, clip)
+		_layer(part + "_swap", part + "_seek_0", part + "_seek_1")
+	_layer("torso", "guard", "torso_swap", torso)
+	_layer("legs", "torso", "legs_swap", legs)
+	_layer("fist_r", "legs", _add_clip("fist_clip_r", "sword_idle"), _bones_under("hand_r", false))
 	_layer("fist_l", "fist_r", _add_clip("fist_clip_l", "sword_idle"), _bones_under("hand_l", false))
 	_graph.connect_node("output", 0, "fist_l")
 

@@ -56,13 +56,20 @@ const CLIPS := {
 	"slash_c": ["Sword_Regular_C"], "chop": ["TreeChopping_Loop"],
 	"jab": ["Punch_Jab"], "cross": ["Punch_Cross"], "hook": ["Melee_Hook", "Melee_Hook_Rec"],
 	"shield_bash": ["Shield_OneShot"], "sword_block": ["Sword_Block"],
+	"hit_head": ["Hit_Head"], "air": ["Jump_Loop"], "land": ["NinjaJump_Land"], 
 	"hit": ["Hit_Chest"], "knockback": ["Hit_Knockback"], "stagger": ["Idle_Shield_Break"],
 	"death": ["Death01"], "get_up": ["LayToIdle"],
 	"cast": ["Spell_Simple_Enter"], "cast_release": ["Spell_Simple_Shoot"], "talk": ["Idle_Talking_Loop"],
 }
-const LOOPS := ["idle", "sword_idle", "shield_idle", "walk", "jog", "sprint", "jump", "talk"]
+const LOOPS := ["air", "idle", "sword_idle", "shield_idle", "walk", "jog", "sprint", "jump", "talk"]
 const MIRRORED := ["slash_a", "slash_b", "slash_c", "cross", "hook"]   ## Versión zurda: "<nombre>_left"
 const FPS := 30.0
+## Piernas en el aire, una recogida y la otra estirada. Grados desde la vertical (positivo =
+## hacia delante): [muslo, pantorrilla, punta del pie hacia abajo] de la izquierda y la derecha.
+const AIR_LEGS := {
+	"jump": [[42.0, -28.0, 20.0], [-10.0, -26.0, 35.0]],
+	"air": [[74.0, -22.0, 22.0], [-24.0, -32.0, 42.0]],
+}
 
 
 func _initialize() -> void:
@@ -73,6 +80,8 @@ func _initialize() -> void:
 		_build_leather()
 		_build_model("Male")
 		_build_model("Female")
+		_build_animations()
+	elif "animations" in OS.get_cmdline_user_args():
 		_build_animations()
 	quit()
 
@@ -378,6 +387,8 @@ func _build_animations() -> void:
 	for clip: String in CLIPS:
 		var animation := _join(CLIPS[clip].map(func(n: String) -> Array: return sources[n]), target)
 		animation.loop_mode = Animation.LOOP_LINEAR if clip in LOOPS else Animation.LOOP_NONE
+		if AIR_LEGS.has(clip):
+			_pose_air_legs(animation, target, AIR_LEGS[clip])
 		library.add_animation(clip, animation)
 		if clip in MIRRORED:
 			library.add_animation(clip + "_left", _mirror(animation, target))
@@ -420,6 +431,33 @@ func _join(parts: Array, target: Skeleton3D) -> Animation:
 		offset += source.length
 	result.length = offset
 	return result
+
+
+## Reemplaza las piernas de un clip por la pose de AIR_LEGS, con un vaivén leve.
+func _pose_air_legs(animation: Animation, skeleton: Skeleton3D, angles: Array) -> void:
+	for bone: String in ["thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"]:   # antes de agregar: borrar corre los índices
+		var old := animation.find_track(NodePath("Skeleton3D:" + bone), Animation.TYPE_ROTATION_3D)
+		if old >= 0:
+			animation.remove_track(old)
+	for side in 2:
+		var suffix := "_l" if side == 0 else "_r"
+		var tracks: Array[int] = []
+		for bone: String in ["thigh", "calf", "foot"]:
+			var path := NodePath("Skeleton3D:" + bone + suffix)
+			tracks.append(animation.add_track(Animation.TYPE_ROTATION_3D))
+			animation.track_set_path(tracks[-1], path)
+		for frame in 9:
+			var time := animation.length * frame / 8.0
+			var sway := sin(TAU * frame / 8.0 + side * PI) * 3.0
+			var poses := _pose(animation, skeleton, time)
+			var parent := poses[skeleton.find_bone("pelvis")].basis.orthonormalized()
+			for i in 3:
+				var bone := skeleton.find_bone(["thigh", "calf", "foot"][i] + suffix)
+				var angle: float = angles[side][i] + sway if i < 2 else angles[side][1] - angles[side][2] + sway
+				var turn := Basis(Vector3.RIGHT, -deg_to_rad(angle))
+				var goal := turn * skeleton.get_bone_global_rest(bone).basis.orthonormalized()
+				animation.rotation_track_insert_key(tracks[i], time, (parent.inverse() * goal).get_rotation_quaternion())
+				parent = goal
 
 
 ## Pose global de cada hueso en un instante.

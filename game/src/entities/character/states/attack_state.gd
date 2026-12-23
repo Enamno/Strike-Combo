@@ -93,7 +93,7 @@ func _start_step() -> void:
 
 	character.swing_time = attack.get_total_time() / _speed
 	character.suspend_in_air(character.swing_time)   # combo aéreo: encadenar golpes lo mantiene arriba
-	character.snap_facing(character.get_attack_direction())
+	character.snap_facing(character.aim_attack())
 	_weapon.begin_attack(attack)
 	var side := Mannequin.ArmSide.RIGHT if current_hand == EquipmentSlot.Slot.MAIN_HAND else Mannequin.ArmSide.LEFT
 	character.body.play_attack(side, attack, _speed)

@@ -34,6 +34,7 @@ func physics_update(delta: float) -> void:
 	if player.is_on_floor():
 		var direction := player.get_move_direction()
 		player.accelerate_towards(direction, player.get_move_speed(direction, delta), delta)
-	player.face_direction(player.get_desired_facing(), delta)
+	if not player.is_air_attack_locked():
+		player.face_direction(player.get_desired_facing(), delta)
 
 	player.move_and_slide()

@@ -27,3 +27,7 @@ func physics_update(delta: float) -> void:
 	character.move_and_slide()
 	if _elapsed >= MIN_TIME_BEFORE_LANDING and character.is_on_floor():
 		state_machine.transition_to(character.idle_state)
+
+
+func exit() -> void:
+	character.body.model.stop_action()
