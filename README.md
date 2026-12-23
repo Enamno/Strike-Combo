@@ -47,7 +47,7 @@ proyect/
     │   ├── attacks/            AttackData: un archivo por golpe del combo
     │   └── abilities/          AbilityData: un archivo por habilidad (4 activas + 1 pasiva por atributo)
     ├── scenes/
-    │   └── levels/             Niveles / escenarios de prueba
+    │   └── levels/             Niveles: test_arena (combate), village (pueblo inicial, provisorio)
     ├── src/                    Código (.gd) y escenas (.tscn) de cada sistema
     │   ├── abilities/          AbilityData (costo, enfriamiento, emisión, arma requerida), AreaAbility (golpes en área), AbilityLibrary (catálogo), AbilityBalance (fórmula de eficiencia; ver docs/Spell Balance.xlsx)
     │   ├── core/
@@ -70,6 +70,8 @@ proyect/
     │   │   ├── training_dummy/ Muñeco de práctica (se reinicia solo; ataque opcional para practicar el bloqueo)
     │   │   └── enemies/        Enemy (IA táctica)
     │   │       └── states/     Chase (perseguir/atacar), Recover (alejarse a recuperar), EnemyAttack
+    │   ├── world/              Piezas del mapa
+    │   │   └── blockout/       BlockoutBuilding: edificio provisorio hueco con puerta y letrero
     │   ├── weapons/            Weapon, WeaponData, ShieldData, AttackData, AttackTimeline, ComboSequence
     │   │   ├── sword/          Espada (una mano)
     │   │   ├── greatsword/     Mandoble (dos manos)
