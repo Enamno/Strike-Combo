@@ -61,7 +61,7 @@ proyect/
     │   │   ├── abilities/      AbilityComponent: 4 activas (1-4) + 1 pasiva, enfriamientos y costos
     │   │   ├── combat/         Hitbox (hace daño), Hurtbox (recibe daño)
     │   │   └── equipment/      EquipmentComponent: equipa piezas y aplica sus efectos
-    │   ├── debug/              Herramientas de desarrollo (EquipmentDebug: teclas F1–F5; texture_painter: genera las texturas *_painted; character_builder: arma cuerpos y animaciones)
+    │   ├── debug/              Herramientas de desarrollo (EquipmentDebug: teclas F1–F6; texture_painter: genera las texturas *_painted; character_builder: arma cuerpos, armaduras y animaciones)
     │   ├── equipment/          EquipmentSlot, EquipmentData, HandItemData, ArmorData, BlockStats, EquipmentStats
     │   │   └── armor/          Visuales provisorios de cada armadura
     │   ├── entities/

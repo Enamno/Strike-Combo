@@ -7,7 +7,8 @@
 ##   godot --headless --path game --import
 ##   godot --headless --path game --script res://src/debug/character_builder/character_builder.gd -- models
 ##
-## Genera: male.scn y female.scn (esqueleto + todas las piezas) y humanoid.res (animaciones).
+## Genera: male.scn y female.scn (esqueleto + todas las piezas), ranger_leather.tres (el traje en
+## cuero) y humanoid.res (animaciones). Las placas, el casco y la capa los hace ArmorPatterns.
 extends SceneTree
 
 const SOURCE := "res://../builds/descargas/"
@@ -67,7 +68,9 @@ const FPS := 30.0
 func _initialize() -> void:
 	if "textures" in OS.get_cmdline_user_args():
 		_build_textures()
+		_build_armor_textures()
 	if "models" in OS.get_cmdline_user_args():
+		_build_leather()
 		_build_model("Male")
 		_build_model("Female")
 		_build_animations()
@@ -143,6 +146,8 @@ func _build_model(sex: String) -> void:
 	model.name = sex
 	var materials := {}
 	var skeleton: Skeleton3D
+	var body: Array = []   # [malla, skin] del cuerpo y del zapato: moldes de la armadura
+	var shoe: Array = []
 	var sources := [OUTFITS + sex + "_Ranger.gltf", OUTFITS + sex + "_Peasant.gltf", BODIES + "Superhero_%s_FullBody.gltf" % sex]
 	for style: String in HAIRSTYLES[sex]:
 		sources.append(HAIR + style + ".gltf")
@@ -160,7 +165,10 @@ func _build_model(sex: String) -> void:
 			if not materials.has(source_material):
 				materials[source_material] = _material(source_material, sex)
 			var skin := _named_skin(mesh_node.skin, _skeleton_of(scene))
+			if piece == "Peasant_Feet":
+				shoe = [_cut_mesh(mesh_node.mesh, Callable()), skin]
 			if piece.to_lower().begins_with("superhero"):
+				body = [_cut_mesh(mesh_node.mesh, Callable()), skin]
 				# Bajo la ropa no hace falta piel (además la atravesaría): solo cabeza y manos
 				_add_piece(skeleton, "Head", _cut_mesh(mesh_node.mesh, _is_head), skin, materials[source_material])
 				_add_piece(skeleton, "Face", _cut_mesh(mesh_node.mesh, _is_face), skin, materials[source_material])
@@ -168,11 +176,119 @@ func _build_model(sex: String) -> void:
 			else:
 				_add_piece(skeleton, piece, _cut_mesh(mesh_node.mesh, Callable()), skin, materials[source_material])
 		scene.free()
+	_add_armor(skeleton, ArmorPatterns.new(skeleton, body[1], body[0], shoe[0], shoe[1]), body[1])
 	var packed := PackedScene.new()
 	packed.pack(model)
 	ResourceSaver.save(packed, OUT + sex.to_lower() + ".scn", ResourceSaver.FLAG_COMPRESS)
 	print(sex, ": ", skeleton.get_children().map(func(n: Node) -> String: return n.name))
 	model.free()
+
+
+# --- Armadura propia ------------------------------------------------------------
+
+func _save_image(image: Image, texture_name: String) -> void:
+	image.save_jpg(ProjectSettings.globalize_path(OUT + "textures/" + texture_name + ".jpg"), 0.93)
+
+
+func _build_armor_textures() -> void:
+	# El traje de explorador en cuero: el verde pasa a marrón conservando luces y sombras
+	var suit := Image.load_from_file(ProjectSettings.globalize_path(OUT + "textures/ranger_color.jpg"))
+	for y in suit.get_height():
+		for x in suit.get_width():
+			var c := suit.get_pixel(x, y)
+			var green := clampf((c.g - maxf(c.r, c.b)) / maxf(c.g, 0.02) * 4.0, 0.0, 1.0)
+			var light := c.get_luminance()
+			suit.set_pixel(x, y, c.lerp(Color(light * 1.0, light * 0.62, light * 0.38), green))
+	_save_image(suit, "ranger_leather_color")
+
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.012
+	_save_surface("steel", 256, 1.2, func(x: int, y: int) -> float:   # martillado con rayas finas
+			return 0.6 + 0.3 * noise.get_noise_2d(x * 2, y * 2) + 0.06 * noise.get_noise_2d(x * 1.5, y * 60), 0.82, 1.0)
+	_save_surface("leather", 256, 3.0, func(x: int, y: int) -> float:
+			return 0.6 + 0.35 * noise.get_noise_2d(x * 7, y * 7) + 0.2 * noise.get_noise_2d(x * 22, y * 22), 0.7, 1.0)
+	_save_surface("cloth", 256, 3.0, func(x: int, y: int) -> float:   # trama
+			var weave := sin(x * TAU / 8.0) if (x / 8 + y / 8) % 2 == 0 else sin(y * TAU / 8.0)
+			return 0.6 + 0.12 * weave + 0.25 * noise.get_noise_2d(x * 3, y * 3), 0.75, 1.0)
+	_save_surface("mail", 256, 6.0, func(x: int, y: int) -> float:   # filas de anillos entrelazados
+			var best := 0.0
+			for row in range(-1, 2):
+				var line := floori(y / 16.0) + row
+				var shift := 16.0 if posmod(line, 2) == 1 else 0.0
+				for side in range(-1, 2):
+					var center := Vector2((floorf((x - shift) / 32.0) + side) * 32.0 + 16.0 + shift, line * 16.0 + 8.0)
+					var away := absf(center.distance_to(Vector2(x, y)) - 12.0)
+					best = maxf(best, 1.0 - away / 4.0)
+			return maxf(best, 0.0), 0.25, 1.0)
+
+
+## Guarda "<nombre>_color" (gris, se tiñe en el material) y "<nombre>_normal" desde un relieve.
+func _save_surface(surface: String, size: int, bump: float, height: Callable, dark: float, light: float) -> void:
+	var relief := Image.create(size, size, false, Image.FORMAT_RGB8)
+	var color := Image.create(size, size, false, Image.FORMAT_RGB8)
+	for y in size:
+		for x in size:
+			# Mezcla con la copia desplazada cerca del borde para que se repita sin costura
+			var h: float = height.call(x, y)
+			if surface != "mail":
+				var u := smoothstep(size - 48.0, size, x)
+				var v := smoothstep(size - 48.0, size, y)
+				h = lerpf(lerpf(h, height.call(x - size, y), u), lerpf(height.call(x, y - size), height.call(x - size, y - size), u), v)
+			h = clampf(h, 0.0, 1.0)
+			relief.set_pixel(x, y, Color(h, h, h))
+			var shade := lerpf(dark, light, h)
+			color.set_pixel(x, y, Color(shade, shade, shade))
+	relief.bump_map_to_normal_map(bump)
+	_save_image(color, surface + "_color")
+	_save_image(relief, surface + "_normal")
+
+
+func _build_leather() -> void:
+	var leather := _material("MI_Ranger", "").duplicate() as ORMMaterial3D
+	leather.albedo_texture = _texture("ranger_leather_color")
+	ResourceSaver.save(leather, OUT + "ranger_leather.tres")
+
+
+func _armor_material(surface: String) -> StandardMaterial3D:
+	var look: Array = {   # color, metal, aspereza, metros por repetición, relieve
+		"steel": [Color(0.58, 0.6, 0.64), 0.75, 0.42, 0.35, 0.5],
+		"mail": [Color(0.5, 0.51, 0.54), 0.6, 0.5, 0.06, 1.0],
+		"leather": [Color(0.4, 0.24, 0.14), 0.0, 0.65, 0.18, 0.8],
+		"cloth": [Color(0.34, 0.1, 0.09), 0.0, 0.95, 0.2, 0.7],
+	}[surface]
+	var material := StandardMaterial3D.new()
+	material.albedo_color = look[0]
+	material.albedo_texture = _texture(surface + "_color")
+	material.vertex_color_use_as_albedo = true   # bordes gastados más claros
+	material.metallic = look[1]
+	material.roughness = look[2]
+	material.uv1_scale = Vector3.ONE / look[3]
+	material.normal_enabled = true
+	material.normal_texture = _texture(surface + "_normal")
+	material.normal_scale = look[4]
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return material
+
+
+func _add_armor(skeleton: Skeleton3D, patterns: ArmorPatterns, skin: Skin) -> void:
+	var materials := {}
+	for surface in ["steel", "mail", "leather", "cloth"]:
+		materials[surface] = _armor_material(surface)
+	var pieces := patterns.build()
+	for piece: String in pieces:
+		_add_piece(skeleton, piece, pieces[piece][1], skin, materials[pieces[piece][0]])
+	# La capa lleva sus propios huesos: los mueve CapeSway
+	var cape_skin := Skin.new()
+	cape_skin.add_named_bind("spine_03", skeleton.get_bone_global_rest(skeleton.find_bone("spine_03")).affine_inverse())
+	for i in ArmorPatterns.CAPE_BONES:
+		var parent := skeleton.find_bone("cape_%d" % i if i > 0 else "spine_03")
+		var bone := skeleton.add_bone("cape_%d" % (i + 1))
+		var rest := Transform3D(Basis.IDENTITY, patterns.cape_joint(i))
+		skeleton.set_bone_parent(bone, parent)
+		skeleton.set_bone_rest(bone, skeleton.get_bone_global_rest(parent).affine_inverse() * rest)
+		cape_skin.add_named_bind("cape_%d" % (i + 1), rest.affine_inverse())
+	skeleton.reset_bone_poses()
+	_add_piece(skeleton, "Cape", patterns.cape(cape_skin), cape_skin, materials["cloth"])
 
 
 func _copy_skeleton(source: Skeleton3D) -> Skeleton3D:
@@ -326,7 +442,9 @@ func _pose(animation: Animation, skeleton: Skeleton3D, time: float) -> Array[Tra
 ## Versión en espejo (izquierda ↔ derecha): refleja la pose global y corrige con la de reposo.
 func _mirror(source: Animation, skeleton: Skeleton3D) -> Animation:
 	var flip := Transform3D(Basis.from_scale(Vector3(-1.0, 1.0, 1.0)), Vector3.ZERO)
-	var count := skeleton.get_bone_count()
+	var count := skeleton.find_bone("cape_1")   # los huesos de la capa van al final y no se animan
+	if count == -1:
+		count = skeleton.get_bone_count()
 	var twins: Array[int] = []
 	var fixes: Array[Basis] = []
 	for i in count:

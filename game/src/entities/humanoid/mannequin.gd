@@ -90,7 +90,7 @@ func _sync_socket(slot: EquipmentSlot.Slot, socket: Node3D) -> void:
 	if slot == EquipmentSlot.Slot.MAIN_HAND or slot == EquipmentSlot.Slot.OFF_HAND:
 		model.set_held("r" if slot == EquipmentSlot.Slot.MAIN_HAND else "l", item)
 		return
-	model.set_worn(slot, item != null)
+	model.set_worn(slot, item.get_meta("tier", ArmorData.Tier.LIGHT) if item else CharacterModel.NOTHING)
 	for socket_name in EquipmentSlot.SOCKET_NAMES[slot]:   # el modelo ya muestra la prenda
 		for visual in find_child(socket_name, true, false).get_children():
 			visual.visible = false

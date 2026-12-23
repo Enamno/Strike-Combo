@@ -20,7 +20,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 13
 text = "WASD mover · Shift correr · Espacio saltar · Clic izq. atacar · Clic der. bloquear (mantener) · Ctrl esquivar · Esc mouse · 1-4 habilidades · K menú de habilidades · J combos · C personaje · O gráficos
-[Prueba] F1 Espada+Escudo · F2 Dos espadas · F3 Mandoble · F4 Sin armas · F5 Quitar/poner armadura"
+[Prueba] F1 Espada+Escudo · F2 Dos espadas · F3 Mandoble · F4 Sin armas · F5 Quitar/poner armadura · F6 Ligera/media/pesada"
 
 [node name="Stats" type="VBoxContainer" parent="."]
 anchors_preset = 2

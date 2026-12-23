@@ -27,15 +27,30 @@ const STRIKES := {
 	"jab": [0.12, 0.2, 0.7], "cross": [0.16, 0.24, 0.8], "hook": [0.2, 0.28, 0.9],
 	"shield_bash": [0.03, 0.2, 0.8],
 }
-## Prendas [con la pieza puesta, sin ella] por espacio de equipo.
+const NOTHING := -1
+const LIGHT := ArmorData.Tier.LIGHT
+const MEDIUM := ArmorData.Tier.MEDIUM
+const HEAVY := ArmorData.Tier.HEAVY
+## Prendas por espacio de equipo, según el peso de la pieza puesta (NOTHING = sin pieza).
+## Ligera = tela; media = las mismas prendas en cuero y con refuerzos; pesada = malla y placas.
 const CLOTHES := {
-	EquipmentSlot.Slot.HELMET: [["Ranger_Head_Hood", "Face"], ["Hair", "Head"]],
-	EquipmentSlot.Slot.CHEST: [["Ranger_Body", "Ranger_Body_Belts", "Ranger_Arms", "Ranger_Arms_Bracer"],
-			["Peasant_Body", "Peasant_Arms", "Hands"]],
-	EquipmentSlot.Slot.KNEES: [["Ranger_Legs", "Ranger_Feet_Knee"], ["Peasant_Legs"]],
-	EquipmentSlot.Slot.BOOTS: [["Ranger_Feet_Boots"], ["Peasant_Feet"]],
-	EquipmentSlot.Slot.CAPE: [["Ranger_Acc_Pauldron"], []],
+	EquipmentSlot.Slot.HELMET: {
+		NOTHING: ["Hair", "Head"], LIGHT: ["Ranger_Head_Hood", "Face"],
+		MEDIUM: ["Medium_Helm", "Head"], HEAVY: ["Heavy_Helm", "Heavy_Coif", "Head"]},
+	EquipmentSlot.Slot.CHEST: {
+		NOTHING: ["Peasant_Body", "Peasant_Arms", "Hands"], LIGHT: ["Ranger_Body", "Ranger_Arms"],
+		MEDIUM: ["Ranger_Body", "Ranger_Body_Belts", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Acc_Pauldron"],
+		HEAVY: ["Heavy_Mail", "Heavy_Chest", "Heavy_Arms", "Heavy_Gloves"]},
+	EquipmentSlot.Slot.KNEES: {
+		NOTHING: ["Peasant_Legs"], LIGHT: ["Ranger_Legs"],
+		MEDIUM: ["Ranger_Legs", "Ranger_Feet_Knee"], HEAVY: ["Heavy_Legs_Mail", "Heavy_Legs"]},
+	EquipmentSlot.Slot.BOOTS: {
+		NOTHING: ["Peasant_Feet"], LIGHT: ["Ranger_Feet_Boots"],
+		MEDIUM: ["Ranger_Feet_Boots"], HEAVY: ["Heavy_Boots", "Heavy_Feet"]},
+	EquipmentSlot.Slot.CAPE: {
+		NOTHING: [], LIGHT: ["Cape", "Cape_Mantle"], MEDIUM: ["Cape", "Cape_Mantle"], HEAVY: ["Cape", "Cape_Mantle"]},
 }
+const LEATHER := preload("res://assets/models/characters/ranger_leather.tres")
 const ALWAYS := ["Eyes", "Eyebrows"]
 const GUARD_TIME := 0.4     ## Instante de "sword_block" que se usa como guardia
 const FADE_IN := 0.1
@@ -50,12 +65,14 @@ var _root: Node3D
 var _skeleton: Skeleton3D
 var _tree: AnimationTree
 var _graph: AnimationNodeBlendTree
-var _worn := {}             # EquipmentSlot.Slot -> bool
+var _worn := {}             # EquipmentSlot.Slot -> ArmorData.Tier (o NOTHING)
 var _held := {}             # "r"/"l" -> Node3D con la copia visible del arma
 var _attachments := {}      # nombre -> Node3D donde se cuelga cada cosa
 var _flash_material := StandardMaterial3D.new()
 var _flash_tween: Tween
 var _two_hand: TwoHandGrip
+var _cape: CapeSway
+var _tinted := {}           # material original -> copia teñida
 
 # Acción en curso: el tiempo del clip se obtiene de _keys = [[segundo real, segundo del clip], ...]
 var _keys: Array = []
@@ -88,8 +105,9 @@ func set_appearance(new_sex: Sex, new_hair: String) -> void:
 		_build()
 
 
-func set_worn(slot: EquipmentSlot.Slot, worn: bool) -> void:
-	_worn[slot] = worn
+## Viste un espacio con una pieza de ese peso (NOTHING = sin pieza).
+func set_worn(slot: EquipmentSlot.Slot, tier: int) -> void:
+	_worn[slot] = tier
 	_refresh_clothes()
 
 
@@ -236,6 +254,7 @@ func update(delta: float, local_velocity: Vector3, airborne: bool) -> void:
 	_tree["parameters/swap/blend_amount"] = _slot_blend
 	_tree["parameters/action/blend_amount"] = _action_weight
 	_root.rotation.y = PI + _model_turn(local_velocity, speed, backwards, delta)
+	_cape.velocity = local_velocity.rotated(Vector3.UP, -_root.rotation.y)
 
 
 ## Las piernas apuntan hacia donde camina aunque el cuerpo mire a otro lado (bloqueo, emisión).
@@ -273,15 +292,8 @@ func _build() -> void:
 	_root.rotation.y = PI   # el modelo mira a +Z; el juego, a -Z
 	add_child(_root)
 	_skeleton = _root.get_node(SKELETON)
-	var tinted := {}
 	for piece: MeshInstance3D in _pieces():
 		piece.material_overlay = _flash_material
-		if cloth_tint != Color.WHITE and (piece.name.begins_with("Ranger") or piece.name.begins_with("Peasant")):
-			var original := piece.mesh.surface_get_material(0) as BaseMaterial3D
-			if not tinted.has(original):
-				tinted[original] = original.duplicate()
-				tinted[original].albedo_color = cloth_tint
-			piece.material_override = tinted[original]
 	_build_attachments()
 	_build_tree()
 	for side: String in _held:
@@ -297,17 +309,44 @@ func _pieces() -> Array[Node]:
 func _refresh_clothes() -> void:
 	if _skeleton == null:
 		return
-	var shown := ALWAYS.duplicate()
+	var shown := {}   # prenda -> peso de la pieza a la que pertenece
+	for piece: String in ALWAYS:
+		shown[piece] = NOTHING
 	for slot: EquipmentSlot.Slot in CLOTHES:
-		shown.append_array(CLOTHES[slot][0 if _worn.get(slot, false) else 1])
-	for piece in _pieces():
+		var tier: int = _worn.get(slot, NOTHING)
+		for piece: String in CLOTHES[slot][tier]:
+			shown[piece] = tier
+	for piece: MeshInstance3D in _pieces():
 		if piece.name.begins_with("Hair"):
 			piece.visible = "Hair" in shown and (piece.name == hair)
 		elif piece.name == &"Hands":   # la camisa del hombre deja los antebrazos a la vista
 			piece.visible = "Hands" in shown and sex == Sex.MALE
 		else:
-			piece.visible = shown.any(func(prefix: String) -> bool:
-					return piece.name == prefix or (prefix.begins_with("Ranger") and piece.name.to_lower() in [prefix.to_lower() + "s", prefix.to_lower() + "pads"]))
+			var key := _garment(piece.name)
+			piece.visible = key in shown
+			if piece.visible:
+				piece.material_override = _material_for(piece, shown[key])
+
+
+## Nombre común de una prenda: los paquetes escriben algunas distinto en cada cuerpo.
+func _garment(piece: String) -> String:
+	if piece.to_lower().begins_with("ranger_feet_knee"):
+		return "Ranger_Feet_Knee"
+	return piece.trim_suffix("s") if piece.begins_with("Ranger_Acc") else piece
+
+
+## Cuero para las piezas medias del traje, y el tinte propio del personaje (null = el original).
+func _material_for(piece: MeshInstance3D, tier: int) -> Material:
+	var suit := piece.name.begins_with("Ranger")
+	if not suit and not piece.name.begins_with("Peasant"):
+		return null
+	var material: BaseMaterial3D = LEATHER if suit and tier == MEDIUM else piece.mesh.surface_get_material(0)
+	if cloth_tint == Color.WHITE:
+		return material
+	if not _tinted.has(material):
+		_tinted[material] = material.duplicate()
+		_tinted[material].albedo_color = cloth_tint
+	return _tinted[material]
 
 
 ## Puntos donde cuelgan las armas. Se calculan de la pose de reposo (brazos en cruz, palmas
@@ -316,6 +355,8 @@ func _build_attachments() -> void:
 	_attachments.clear()
 	_two_hand = TwoHandGrip.new()
 	_skeleton.add_child(_two_hand)
+	_cape = CapeSway.new()
+	_skeleton.add_child(_cape)
 	for side: String in ["r", "l"]:
 		var hand := _rest("hand_" + side)
 		var knuckles := _rest("middle_01_" + side).origin

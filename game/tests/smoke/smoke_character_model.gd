@@ -28,6 +28,14 @@ func _run() -> void:
 	_check(_shows(model, "Ranger_Body") and not _shows(model, "Peasant_Body"), "con pechera, lleva el traje")
 	_check(model._held.has("r") and model.has_shield(), "muestra la espada y el escudo iniciales")
 
+	_check(_shows(model, "Cape") and _shows(model, "Medium_Helm") == false and _shows(model, "Heavy_Helm"), "casco de hierro y capa a la vista")
+	var debug: EquipmentDebug = arena.find_children("*", "EquipmentDebug", true, false)[0]
+	for look: Array in [[0, "Ranger_Head_Hood"], [1, "Medium_Helm"], [2, "Heavy_Chest"]]:
+		debug.equip_set(look[0])
+		await _wait(3)
+		_check(_shows(model, look[1]), "conjunto %d muestra %s" % look)
+	_check(not _shows(model, "Ranger_Body") and _shows(model, "Head"), "la coraza reemplaza al traje y la cara queda visible")
+
 	player.equipment.unequip_armor()
 	await _wait(3)
 	_check(_shows(model, "Peasant_Body") and not _shows(model, "Ranger_Body"), "sin armadura, ropa de pueblo")

@@ -205,6 +205,8 @@ func _spawn_visuals(item: EquipmentData, slot: int) -> void:
 	for socket_name in EquipmentSlot.SOCKET_NAMES[slot]:
 		var visual := _spawn_in_socket(item.scene, socket_name, slot, item as WeaponData)
 		if visual:
+			if item is ArmorData:
+				visual.set_meta("tier", item.tier)   # el modelo se viste según el peso
 			spawned.append(visual)
 	_visuals[slot] = spawned
 
