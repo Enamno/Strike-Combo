@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://src/debug/equipment_debug.gd" id="3_equipment_debug"]
 [ext_resource type="Script" path="res://src/world/blockout/blockout_building.gd" id="4_building"]
 [ext_resource type="Script" path="res://src/world/vegetation/grass_field.gd" id="5_grass"]
+[ext_resource type="Environment" path="res://assets/environments/warm_afternoon.tres" id="6_environment"]
 [ext_resource type="Material" path="res://assets/materials/grass.tres" id="m_grass"]
 [ext_resource type="Material" path="res://assets/materials/dirt_road.tres" id="m_dirt_road"]
 [ext_resource type="Material" path="res://assets/materials/cobblestone.tres" id="m_cobblestone"]
@@ -16,17 +17,6 @@
 [ext_resource type="Material" path="res://assets/materials/plaster_purple.tres" id="m_plaster_purple"]
 [ext_resource type="Material" path="res://assets/materials/plaster_blue.tres" id="m_plaster_blue"]
 [ext_resource type="Material" path="res://assets/materials/plaster_red.tres" id="m_plaster_red"]
-
-[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
-
-[sub_resource type="Sky" id="Sky"]
-sky_material = SubResource("SkyMaterial")
-
-[sub_resource type="Environment" id="Environment"]
-background_mode = 2
-sky = SubResource("Sky")
-ambient_light_source = 3
-tonemap_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="Material_plot"]
 albedo_color = Color(0.5, 0.38, 0.25, 1)
@@ -63,10 +53,13 @@ size = Vector3(140, 4, 2)
 [node name="Village" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment")
+environment = ExtResource("6_environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 10, 0)
+rotation = Vector3(-0.4, -0.71, 0)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.7
+light_angular_distance = 0.5
 shadow_enabled = true
 directional_shadow_max_distance = 120.0
 

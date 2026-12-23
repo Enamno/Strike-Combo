@@ -29,4 +29,5 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	ALBEDO = mix(root_color, mix(tip_color, dry_color, dryness * 0.6), height);
 	ROUGHNESS = 1.0;
+	BACKLIGHT = tip_color * height * 0.5;   // el sol bajo atraviesa la punta
 }

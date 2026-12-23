@@ -38,6 +38,7 @@ proyect/
     │   ├── models/             Modelos 3D (.glb)
     │   ├── textures/           Una carpeta por textura: original + versión *_painted (origen y licencia en CREDITS.md)
     │   ├── materials/          Materiales del mapa hechos con esas texturas
+    │   ├── environments/       Ambientes: cielo, luz ambiental y neblina (warm_afternoon)
     │   ├── audio/
     │   └── fonts/
     ├── data/                   Datos de balanceo (.tres) — se editan sin tocar código
