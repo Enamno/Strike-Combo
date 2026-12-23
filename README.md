@@ -61,7 +61,7 @@ proyect/
     │   │   ├── abilities/      AbilityComponent: 4 activas (1-4) + 1 pasiva, enfriamientos y costos
     │   │   ├── combat/         Hitbox (hace daño), Hurtbox (recibe daño)
     │   │   └── equipment/      EquipmentComponent: equipa piezas y aplica sus efectos
-    │   ├── debug/              Herramientas de desarrollo (EquipmentDebug: teclas F1–F5; texture_painter: genera las texturas *_painted)
+    │   ├── debug/              Herramientas de desarrollo (EquipmentDebug: teclas F1–F5; texture_painter: genera las texturas *_painted; character_builder: arma cuerpos y animaciones)
     │   ├── equipment/          EquipmentSlot, EquipmentData, HandItemData, ArmorData, BlockStats, EquipmentStats
     │   │   └── armor/          Visuales provisorios de cada armadura
     │   ├── entities/
@@ -69,7 +69,7 @@ proyect/
     │   │   │   └── states/     Estados compartidos: Attack, Block, Dodge, Stagger, Dead, Cast (habilidades)
     │   │   ├── player/         Player, CameraRig
     │   │   │   └── states/     Move + versiones con input de Attack y Block
-    │   │   ├── humanoid/       Mannequin: cuerpo articulado + animación por código
+    │   │   ├── humanoid/       CharacterModel: cuerpo visible con ropa y animaciones; Mannequin: guía invisible que lleva armas y golpes
     │   │   ├── training_dummy/ Muñeco de práctica (se reinicia solo; ataque opcional para practicar el bloqueo)
     │   │   └── enemies/        Enemy (IA táctica)
     │   │       └── states/     Chase (perseguir/atacar), Recover (alejarse a recuperar), EnemyAttack

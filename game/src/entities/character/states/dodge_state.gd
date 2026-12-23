@@ -15,6 +15,7 @@ func enter(msg: Dictionary = {}) -> void:
 	_direction = character.get_move_direction()
 	if _direction == Vector3.ZERO:
 		_direction = -character.get_facing_direction()
+	character.body.model.play_roll(character.visual.global_basis.inverse() * _direction, character.dodge_duration + character.dodge_recovery)
 
 
 func exit() -> void:

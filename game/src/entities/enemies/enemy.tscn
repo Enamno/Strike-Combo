@@ -132,6 +132,8 @@ script = ExtResource("20_dead")
 [node name="Body" parent="Visual" node_paths=PackedStringArray("body") instance=ExtResource("21_mannequin")]
 body = NodePath("../..")
 body_color = Color(0.75, 0.15, 0.15, 1)
+hair = "Hair_Buzzed"
+cloth_tint = Color(1, 0.42, 0.34, 1)
 
 [node name="StatusLabel" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)

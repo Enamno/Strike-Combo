@@ -30,6 +30,7 @@ func _ready() -> void:
 	progression = CharacterLevel.new()
 	progression.level = starting_level
 	combo_loadout = ComboLoadout.new()
+	PlayerAppearance.apply(body.model, PlayerAppearance.load_sex())
 
 
 func _physics_process(delta: float) -> void:

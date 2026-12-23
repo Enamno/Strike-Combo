@@ -4,27 +4,15 @@
 class_name KnockdownState
 extends CharacterState
 
-const FALL_TIME := 0.25     ## Lo que tarda en caer
 const GET_UP_TIME := 0.5    ## Lo que tarda en levantarse (fijo, sin acciones)
-const LYING_ANGLE := -90.0  ## Inclinación del cuerpo tendido (grados en X)
 
 var _remaining := 0.0
-var _tween: Tween
 
 
 func enter(msg: Dictionary = {}) -> void:
 	var lying: float = msg.get("duration", 1.0)
 	_remaining = lying + GET_UP_TIME
-	_tween = character.create_tween()
-	_tween.tween_property(character.body, "rotation_degrees:x", LYING_ANGLE, FALL_TIME)
-	_tween.tween_interval(maxf(0.0, lying - FALL_TIME))
-	_tween.tween_property(character.body, "rotation_degrees:x", 0.0, GET_UP_TIME)
-
-
-func exit() -> void:
-	if _tween:
-		_tween.kill()
-	character.body.rotation_degrees.x = 0.0
+	character.body.model.play_knockdown(lying, GET_UP_TIME)
 
 
 func physics_update(delta: float) -> void:

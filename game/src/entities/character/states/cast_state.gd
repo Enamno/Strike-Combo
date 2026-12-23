@@ -39,11 +39,13 @@ func enter(msg: Dictionary = {}) -> void:
 		return
 	_remaining = _ability.get_cast_time(character.stats.attributes)
 	_total = _remaining
+	character.body.model.play_cast(_total)
 	character.snap_facing(character.get_attack_direction())
 
 
 func exit() -> void:
 	if not _finished and _ability:   # interrumpida
+		character.body.model.stop_action()
 		character.abilities.start_cooldown(_slot)
 		character.abilities.cast_interrupted.emit(_slot, _ability)
 
@@ -69,6 +71,7 @@ func physics_update(delta: float) -> void:
 
 func _release() -> void:
 	_finished = true
+	character.body.model.play_cast_release()
 	character.abilities.start_cooldown(_slot, true)
 	_ability.activate(character)
 	character.abilities.ability_cast.emit(_slot, _ability)

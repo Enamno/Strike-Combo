@@ -34,6 +34,7 @@ func enter(msg: Dictionary = {}) -> void:
 	# Frenado lineal: recorre 'distance' en '_duration' → velocidad inicial 2d/T
 	_start_speed = 2.0 * distance / _duration
 	character.body.play_hit(_duration)
+	character.body.model.play_fling(_duration)
 
 
 func physics_update(delta: float) -> void:

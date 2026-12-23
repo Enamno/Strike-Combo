@@ -10,9 +10,7 @@ func enter(_msg: Dictionary = {}) -> void:
 	character.hurtbox.invulnerable = true
 	character.hurtbox.block = null
 	character.body.end_attacks()
-	# Cae hacia atrás (rota el cuerpo visual desde los pies).
-	character.create_tween().tween_property(character.visual, "rotation_degrees:x", 90.0, 0.4) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	character.body.model.play_death()
 
 
 func physics_update(delta: float) -> void:

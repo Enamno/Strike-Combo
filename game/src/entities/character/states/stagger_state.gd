@@ -9,6 +9,7 @@ var _remaining := 0.0
 
 func enter(msg: Dictionary = {}) -> void:
 	_remaining = msg.get("duration", 1.0)
+	character.body.model.play_stagger(_remaining)
 
 
 func physics_update(delta: float) -> void:

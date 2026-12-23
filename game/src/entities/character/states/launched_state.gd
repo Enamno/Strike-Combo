@@ -16,6 +16,7 @@ func enter(msg: Dictionary = {}) -> void:
 	# Tiro vertical: sube y baja en air_time → v = g · t / 2
 	character.velocity = Vector3(0.0, character.gravity_strength() * air_time * 0.5, 0.0)
 	character.body.play_hit(air_time)
+	character.body.model.play_fling(air_time)
 
 
 func physics_update(delta: float) -> void:

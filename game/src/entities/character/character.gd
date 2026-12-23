@@ -374,6 +374,7 @@ func try_use_ability(slot: int) -> bool:
 
 
 func respawn() -> void:
+	body.model.stop_action()
 	contributions.clear()
 	_fall_peak_y = NAN
 	taunt_source = null

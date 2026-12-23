@@ -1,4 +1,5 @@
-## Cuerpo humanoide articulado (provisorio, hecho con formas simples).
+## Cuerpo humanoide articulado que lleva las armas y sus golpes. No se ve: lo que se dibuja
+## es su CharacterModel, que sigue los mismos movimientos con animaciones de verdad.
 ##
 ## Anima por código, sin archivos de animación:
 ## - Piernas: ciclo de paso según la velocidad del CharacterBody3D; pose de salto en el aire.
@@ -38,6 +39,10 @@ const HIT_SHOULDER := Vector3(-25.0, 0.0, 45.0)  ## Brazos abiertos hacia atrás
 @export var leg_swing_degrees := 28.0
 @export var arm_swing_degrees := 18.0
 @export var flash_energy := 1.5   ## Brillo del destello al recibir un golpe
+@export_group("Aspecto")
+@export var sex := CharacterModel.Sex.MALE
+@export var hair := "Hair_SimpleParted"
+@export var cloth_tint := Color.WHITE   ## Tiñe la ropa del modelo
 
 @onready var _chest: Node3D = $Hips/Chest
 @onready var _shoulders := {ArmSide.RIGHT: $Hips/Chest/ShoulderR, ArmSide.LEFT: $Hips/Chest/ShoulderL}
@@ -50,12 +55,45 @@ var _tweens := {}
 var _material: StandardMaterial3D   ## Material del cuerpo (propio de esta instancia)
 var _flash_tween: Tween
 var _phase := 0.0
+var model: CharacterModel   ## Cuerpo visible; el maniquí queda oculto y lleva los golpes
 
 
 func _ready() -> void:
+	_build_model()
 	_apply_body_color()
 	for side in ArmSide.values():
 		_set_arm(side, _idle_shoulder(side), IDLE_ELBOW)
+
+
+## Oculta las formas simples y pone el modelo, que copia el equipo colgado de los sockets.
+func _build_model() -> void:
+	for mesh in find_children("*", "MeshInstance3D", true, false):
+		mesh.visible = false
+	model = CharacterModel.new()
+	model.name = "Model"
+	model.sex = sex
+	model.hair = hair
+	model.cloth_tint = cloth_tint
+	add_child(model)
+	for slot: EquipmentSlot.Slot in EquipmentSlot.SOCKET_NAMES:
+		var socket := find_child(EquipmentSlot.SOCKET_NAMES[slot][0], true, false)
+		socket.child_entered_tree.connect(func(_n: Node) -> void: _sync_socket.call_deferred(slot, socket))
+		socket.child_exiting_tree.connect(func(_n: Node) -> void: _sync_socket.call_deferred(slot, socket))
+		_sync_socket.call_deferred(slot, socket)   # lo equipado antes de existir el modelo
+
+
+func _sync_socket(slot: EquipmentSlot.Slot, socket: Node3D) -> void:
+	if not is_inside_tree():
+		return
+	var items := socket.get_children().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
+	var item: Node3D = items.back() if not items.is_empty() else null
+	if slot == EquipmentSlot.Slot.MAIN_HAND or slot == EquipmentSlot.Slot.OFF_HAND:
+		model.set_held("r" if slot == EquipmentSlot.Slot.MAIN_HAND else "l", item)
+		return
+	model.set_worn(slot, item != null)
+	for socket_name in EquipmentSlot.SOCKET_NAMES[slot]:   # el modelo ya muestra la prenda
+		for visual in find_child(socket_name, true, false).get_children():
+			visual.visible = false
 
 
 ## Material propio por instancia (el de la escena se comparte entre todos los maniquíes).
@@ -74,6 +112,7 @@ func flash(color := Color.WHITE, duration := 0.15) -> void:
 		return
 	if _flash_tween:
 		_flash_tween.kill()
+	model.flash(color, duration)
 	_material.emission = color
 	_material.emission_energy_multiplier = flash_energy
 	_flash_tween = create_tween()
@@ -89,6 +128,8 @@ func _process(delta: float) -> void:
 	_phase += delta * speed * stride_frequency
 	_animate_legs(delta, speed, airborne)
 	_animate_free_arms(speed)
+	var local_velocity := global_basis.inverse() * body.velocity if body else Vector3.ZERO
+	model.update(delta, local_velocity, airborne)
 
 
 # --- API para los estados -----------------------------------------------------
@@ -96,6 +137,7 @@ func _process(delta: float) -> void:
 ## Golpe con un brazo, sincronizado con los tiempos del AttackData.
 ## speed = velocidad de ataque (2.0 = el golpe dura la mitad).
 func play_attack(side: ArmSide, attack: AttackData, speed := 1.0) -> void:
+	model.play_attack(side == ArmSide.RIGHT, attack, speed)
 	var startup := attack.startup_time / speed
 	var active := attack.active_time / speed
 	var recovery := attack.recovery_time / speed
@@ -128,6 +170,7 @@ func play_attack(side: ArmSide, attack: AttackData, speed := 1.0) -> void:
 
 ## Recibir un golpe (retroceso): el torso se echa atrás y los brazos se abren.
 func play_hit(duration: float) -> void:
+	model.play_hit(duration)
 	var hit_time := minf(0.08, duration * 0.3)
 	var chest := create_tween()
 	chest.tween_property(_chest, "rotation_degrees:x", HIT_CHEST_TILT, hit_time)
@@ -144,6 +187,7 @@ func play_hit(duration: float) -> void:
 
 ## Vuelve rápido a la pose de reposo (al salir del ataque antes de tiempo).
 func end_attacks() -> void:
+	model.stop_action()
 	for side in ArmSide.values():
 		if _busy[side]:
 			var tween := _new_tween(side)
@@ -152,6 +196,7 @@ func end_attacks() -> void:
 
 
 func set_guard(active: bool) -> void:
+	model.set_guard(active)
 	for side in ArmSide.values():
 		var tween := _new_tween(side)
 		if active:

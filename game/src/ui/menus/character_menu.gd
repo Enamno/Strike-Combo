@@ -13,6 +13,7 @@ const GOLD := Color(1, 0.85, 0.4)
 const GREY := Color(0.75, 0.75, 0.75)
 const GREEN := Color(0.6, 0.9, 0.6)
 
+var _sex_button: Button
 var player: Player
 var allocation: PointAllocation
 
@@ -84,6 +85,15 @@ func discard() -> void:
 	_refresh()
 
 
+## Cambia entre cuerpo de hombre y de mujer (solo aspecto) y lo recuerda.
+func _toggle_sex() -> void:
+	var is_male := player.body.model.sex == CharacterModel.Sex.MALE
+	var sex := CharacterModel.Sex.FEMALE if is_male else CharacterModel.Sex.MALE
+	PlayerAppearance.apply(player.body.model, sex)
+	PlayerAppearance.save_sex(sex)
+	_refresh()
+
+
 func toggle_expanded(attribute: StringName) -> void:
 	_expanded[attribute] = not _expanded.get(attribute, false)
 	_refresh.call_deferred()   # diferido: el botón pulsado se reconstruye
@@ -114,6 +124,7 @@ func _refresh() -> void:
 	_confirm_button.disabled = not allocation.has_changes()
 	_discard_button.disabled = not allocation.has_changes()
 	_fill_attributes()
+	_sex_button.text = "Cuerpo: %s   (cambiar)" % ("Mujer" if player.body.model.sex == CharacterModel.Sex.FEMALE else "Hombre")
 	_fill_summary()
 
 
@@ -224,7 +235,14 @@ func _build() -> void:
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 10)
 	margin.add_child(root)
-	root.add_child(_label("Personaje   ·   C o Esc para cerrar", 20, Color.WHITE))
+	var header := HBoxContainer.new()
+	var title := _label("Personaje   ·   C o Esc para cerrar", 20, Color.WHITE)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	_sex_button = Button.new()
+	_sex_button.pressed.connect(_toggle_sex)
+	header.add_child(_sex_button)
+	root.add_child(header)
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
