@@ -53,7 +53,8 @@ proyect/
     ├── src/                    Código (.gd) y escenas (.tscn) de cada sistema
     │   ├── abilities/          AbilityData (costo, enfriamiento, emisión, arma requerida), AreaAbility (golpes en área), AbilityLibrary (catálogo), AbilityBalance (fórmula de eficiencia; ver docs/Spell Balance.xlsx)
     │   ├── core/
-    │   │   └── state_machine/  Máquina de estados genérica
+    │   │   ├── state_machine/  Máquina de estados genérica
+    │   │   └── graphics/       GraphicsQuality (niveles y escalones), AutoQuality (cuándo bajar o subir para 60 FPS)
     │   ├── components/         Piezas reutilizables entre personajes
     │   │   ├── attributes/     Attributes (6 atributos → 24 estadísticas), StatFormulas (daño, reducciones)
     │   │   ├── stats/          StatsComponent, ResourcePool, PoolConfig, StatsData
@@ -83,7 +84,7 @@ proyect/
     │   │   └── fist/           Puño (hitbox; se usa sin armas)
     │   └── ui/
     │       ├── hud/            HUD del jugador (barras, aviso de agotado, AbilityBar)
-    │       ├── menus/          AbilityMenu (tecla K: ver y equipar habilidades)
+    │       ├── menus/          AbilityMenu (K), ComboMenu (J), CharacterMenu (C), GraphicsMenu (O: calidad gráfica)
     │       ├── components/     StatBar (barra reutilizable), AbilitySlotView (espacio de habilidad), ScaledTextLabel (valores escalados en naranja + globo con %)
     │       └── world/          UI en el mundo 3D: DamageNumber
     ├── export_presets.cfg      Presets de exportación (Windows, Linux)
@@ -107,6 +108,7 @@ proyect/
 | Clic derecho (mantener) | Bloquear: frontal, cuesta stamina; sin stamina se rompe la guardia |
 | 1 – 5 | *(prueba)* 1 Espada+Escudo · 2 Dos espadas · 3 Mandoble · 4 Sin armas · 5 Armadura |
 | Ctrl | Esquivar con invencibilidad breve (sin dirección = paso atrás) |
+| O | Opciones gráficas: Automática (60 FPS), Alta, Media, Baja |
 | Esc | Liberar / capturar el mouse |
 
 Las acciones se definen en `game/project.godot` (sección `[input]`) y se pueden editar en *Proyecto → Configuración del proyecto → Mapa de entrada*.

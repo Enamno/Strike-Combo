@@ -12,8 +12,7 @@ uniform float repeats_per_meter = 0.33;
 uniform float depth = 0.05;               // hundimiento máximo, en metros
 uniform float normal_strength = 1.0;
 uniform float cavity_shadow : hint_range(0.0, 1.0) = 0.6;   // oscurece las juntas
-uniform float fade_start = 14.0;          // el parallax se apaga entre estas distancias
-uniform float fade_end = 24.0;
+global uniform float relief_distance;   // el parallax se apaga al llegar aquí (GraphicsQuality)
 
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -42,7 +41,7 @@ void fragment() {
 
 	// Avanza por el rayo de la cámara hasta tocar el relieve
 	vec3 to_eye = CAMERA_POSITION_WORLD - world_position;
-	float fade = 1.0 - smoothstep(fade_start, fade_end, length(to_eye));
+	float fade = 1.0 - smoothstep(relief_distance * 0.6, relief_distance, length(to_eye));
 	to_eye = normalize(to_eye);
 	if (fade > 0.0 && depth > 0.0) {
 		float slope = max(dot(to_eye, face), 0.2);

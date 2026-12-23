@@ -3,10 +3,11 @@
 class_name GrassField
 extends Node3D
 
+const GROUP := &"grass_field"   ## GraphicsQuality ajusta el pasto por este grupo
 const SHADER := preload("res://src/world/vegetation/grass_blade.gdshader")
 const CELL := 10.0          ## Lado de cada cuadro (m)
 const BLADES := 5           ## Briznas por mata
-const VIEW_DISTANCE := 42.0 ## Igual a fade_end del shader
+const VIEW_DISTANCE := 42.0 ## Distancia por defecto; la cambia set_quality()
 
 @export var area := Vector2(136.0, 136.0)
 ## Matas por metro cuadrado: el valor que más pesa en el rendimiento.
@@ -16,9 +17,12 @@ const VIEW_DISTANCE := 42.0 ## Igual a fade_end del shader
 @export var keep_clear: Array[Node3D] = []
 
 var _blocked: Array[Rect2] = []
+var _cells: Array[MultiMeshInstance3D] = []
+var _material: ShaderMaterial
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	for parent in keep_clear:
 		for child in parent.get_children():
 			if child is Node3D:
@@ -29,6 +33,15 @@ func _ready() -> void:
 	for x in ceili(area.x / CELL):
 		for z in ceili(area.y / CELL):
 			_add_cell(Vector2(x, z) * CELL - area / 2.0, mesh, random)
+
+
+## Hasta qué distancia se ve el pasto (m) y qué fracción de las matas se dibuja (0 a 1).
+func set_quality(distance: float, amount: float) -> void:
+	_material.set_shader_parameter("fade_start", distance * 0.62)
+	_material.set_shader_parameter("fade_end", distance)
+	for cell in _cells:
+		cell.visibility_range_end = distance + CELL
+		cell.multimesh.visible_instance_count = roundi(cell.multimesh.instance_count * amount)
 
 
 ## True si en ese punto del mundo (x, z) no debe crecer pasto.
@@ -75,6 +88,7 @@ func _add_cell(corner: Vector2, mesh: Mesh, random: RandomNumberGenerator) -> vo
 	cell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cell.visibility_range_end = VIEW_DISTANCE + CELL
 	add_child(cell)
+	_cells.append(cell)
 
 
 ## Mata: varias briznas de 3 triángulos, inclinadas hacia afuera.
@@ -96,7 +110,7 @@ func _build_tuft(random: RandomNumberGenerator) -> ArrayMesh:
 			tool.set_normal(Vector3.UP)
 			tool.set_uv(Vector2(0.5, heights[p]))
 			tool.add_vertex(points[p])
-	var material := ShaderMaterial.new()
-	material.shader = SHADER
-	tool.set_material(material)
+	_material = ShaderMaterial.new()
+	_material.shader = SHADER
+	tool.set_material(_material)
 	return tool.commit()
